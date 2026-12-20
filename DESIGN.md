@@ -202,7 +202,7 @@ White, mist, cream, mint, rose, sky, stone (light); night, black, plum, forest (
 
 The page is a single sheet, max 70rem wide and centred, with a 16px minimum side gutter that grows with the safe-area inset. The sheet is a flex column (gap `sheet-gap`); `main` inside it is a flex column with `section-gap` between sections.
 
-The title sheet is a flex column: the claim; what the font does in plain words, a dim line under it, and three ways in; then the proof strip between two dashed rules. It stands closer to the bed than two sections stand to each other (0.6 of the section gap), so the top of the bed shows in the first screen of a laptop.
+The title sheet is a flex column: the claim; what the font does in plain words, a dim line under it, and three ways in; then the proof strip between two dashed rules, with the file strip inside them under its caption. It stands closer to the bed than two sections stand to each other (0.6 of the section gap), so the top of the bed shows in the first screen of a laptop.
 
 The hero is a two-column grid (`minmax(0, 1.8fr) minmax(16rem, 1fr)`): the bed on the left, the network instrument column on the right, sticky at 1rem from the top. Below 980px it becomes one column, and the instrument is no longer sticky and no wider than 30rem, so its drawing keeps the page's scale.
 
@@ -266,7 +266,8 @@ Quiet slabs that warm to ink on hover.
 ### Title sheet
 - **The claim:** the page's one `h1`, at Display size.
 - **The proof strip:** a line that types itself and the font's reply to it, between two dashed rules, with a dim caption of what just happened at the left and a quiet "Pause" at the right. Eight lines in turn: an answer, a fix, a sum, joy, sarcasm, word order, hurry, a finished thought. It is the README's picture of a conversation, drawn live by the font. "Stop motion" and a reader's wish for less motion hold it still on one line.
-- **The definition:** straight under the claim, since a first-time reader asks what this is before anything else. One sentence that says what was made (a font with a small language model and a neural network built into its font tables; "small" stays, since it is no large language model), one that lists what it does, at Definition size and at most 56ch wide; then a dim paragraph on what the tables hold and on using it. Table by table is under "The model is in the font".
+- **The definition:** straight under the claim, since a first-time reader asks what this is before anything else. One sentence that says what was made (a font with a small language model and a neural network built into its font tables; "small" stays, since it is no large language model), one that lists what it does, at Definition size and at most 56ch wide; then a dim paragraph on how little of the file is letters, and on using it. Table by table is under "The model is in the font".
+- **The file strip:** under the proof strip's caption and inside its dashed rules, the font file drawn to scale, like the colour bar at the edge of a press sheet: one row of patches 0.8rem high and 2px apart, each as wide as its share of the bytes of `Hunch-Regular.ttf` (measured from the file when the pages are built). A patch is drawn the way the page already draws that part: solid `ink` for the letters, 1px hairlines of `ink` for what it says, the seven tone inks in stripes for the tones, `--accent` for the network, `dim` for the sliver that is left. When the line above is whole, the parts that did something to it are at full strength and the others at 0.26; what is lit is read off the line (a reply, a tone of 0.3 or more), never listed by hand. Under the patches a key of four small links, each a swatch, a name and a share, in `dim` and in `ink` when its part is lit (the name changes colour, never opacity); pointing at a name lights its patch, and the link goes to the section that shows that part. Then one dim line that says what this is. It is the page's answer to "built into its font tables": under a quarter of the file is letters.
 - **The ways in:** under the definition, one Go button, "Type into it" (it scrolls to the press and puts the caret in the pad), and two quiet underlined links, "Learn it by typing" and "Draw a tone".
 
 ### Bed
@@ -311,10 +312,10 @@ Quiet slabs that warm to ink on hover.
 - A definition list ruled like the proof sheet: the failing kind in `ink` at body size in a column of up to 17rem, and what happens beside it in small dim type. One column below 760px. Failures are stated with the line that fails.
 
 ### Foot
-- After a section's gap and a rule with a section cross: the name at title size in `ink`; the slug; the colophon in small dim type; one row of small dim links back to each part of the page (ink on hover, at least 33px tall to touch); and the page's own controls, the switch that makes the page follow the writing and the eleven colour swatches. (Until 5.64 the switch and the swatches stood in the head, above everything.)
+- After a section's gap and a rule with a section cross: the name at title size in `ink`; the slug; the colophon in small dim type; one row of small dim links back to each part of the page and, last, to the source (ink on hover, at least 33px tall to touch); and the page's own controls, the switch that makes the page follow the writing and the eleven colour swatches. (Until 5.64 the switch and the swatches stood in the head, above everything.)
 
 ### Tables of words
-- **The four tables** ("The model is in the font"): a real table of three columns, the font table's name in `ink` at body size, what it holds in small dim type, what comes out in small `ink`. Text is set to the left and wraps; rows are divided by 1px rules.
+- **The five tables** ("The model is in the font"): a real table of three columns, the font table's name in `ink` at body size with its size in the file under it in small dim type, what it holds in small dim type, what comes out in small `ink`. Text is set to the left and wraps; rows are divided by 1px rules.
 - **By the numbers:** the README's own table, read from `README.md` when the pages are built (`tools/specimen.py`), so the two cannot disagree: what was measured at the left in small dim type, the figure at the right at body size in `--accent-text`.
 
 ### Slug

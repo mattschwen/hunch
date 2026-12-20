@@ -9,6 +9,28 @@ Entries before "Ready to open the source" refer to sections of the README that n
 Speed is [docs/performance.md](docs/performance.md), Limits [docs/limits.md](docs/limits.md), the
 network [docs/network.md](docs/network.md), and the rest are listed in [docs/README.md](docs/README.md).
 
+## The site after 5.71: the font file, to scale (20 December)
+
+The project is open source now, at [github.com/mattschwen/hunch](https://github.com/mattschwen/hunch),
+and the home page did not say so. It also said that a model is built into the font's tables without
+showing it. Only the site changes here, so there is no new number: the fonts are those of 5.71.
+
+- **The font file, drawn to scale, under the line that types itself.** A strip like the colour bar at
+  the edge of a press sheet: the letters are 22% of `Hunch-Regular.ttf`, what it says 37%, its seven
+  tones 30%, how it reads 10%. When the line above is whole, the parts that did something to it are
+  lit: a reply lights what it says, a tone lights the network and the tones. What is lit is read off
+  the line, not listed by hand, and the widths are measured from the file when the pages are built
+  (`file_parts` in `tools/specimen.py`). Each name in the key goes to the section that shows that part.
+- **The way to the source.** "Source" in the head and the foot; under "Put it on a page" a new part,
+  "Build it yourself", with the three lines that fetch it and serve it; and the foot names the two
+  licences. "Free to try; made as a demonstration" is now "Free, and open source".
+- **The tables say how large they are**, and GPOS, which holds the word-order corrections, has a row
+  of its own: five tables, where there were four.
+- The grey paragraph under the definition no longer repeats the table's figures: it says that the
+  letters are under a quarter of the file.
+- The two buttons that copy a block say what they copy. Two new browser checks: the strip is to scale
+  and lights what each of its eight lines used, and each button copies its own block (81 checks).
+
 ## Hunch 5.71: taught again, with data that can be given away (17 December)
 
 The network is taught again from the start without Jev, the model that judged every line until now. An

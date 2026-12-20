@@ -245,6 +245,36 @@ details.apart[open] { display: flex; flex-direction: column; gap: 0.9rem; paddin
 @media (max-width: 760px) { .stage .live { white-space: pre-wrap; overflow-wrap: break-word; min-height: 2.8em; } }
 .stage .said { font-size: var(--s-1); color: var(--dim); }
 .stage .row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 2.4rem; }
+/* The font file, to scale: the colour bar a press sheet carries at its edge.  Each patch is a part of the file, as wide
+   as its share of the bytes, and drawn the way this page draws that part: solid for the letters (solid is what you
+   type), hairlines for what it says, the seven inks for the tones, the accent for the network.  When the line above is
+   whole, the parts that did something to it are lit and the others fall back; their names in the key do the same in
+   colour, never in opacity, so every name stays readable.  With no script, all of it is lit. */
+.file { margin: 0.35rem 0 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.file .bar { display: flex; gap: 2px; height: 0.8rem; }
+.file .bar i { flex: 1 1 0; min-width: 1px; transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+.file [data-part="letters"] i, .file .bar [data-part="letters"] { background: var(--ink); }
+.file [data-part="says"] i, .file .bar [data-part="says"] { background: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 4px); }
+.file [data-part="tones"] i, .file .bar [data-part="tones"] { background: repeating-linear-gradient(90deg, var(--m-joy) 0 5px, var(--m-calm) 5px 10px, var(--m-anger) 10px 15px, var(--m-sad) 15px 20px, var(--m-fear) 20px 25px, var(--m-urgent) 25px 30px, var(--m-sarcasm) 30px 35px); }
+.file [data-part="reads"] i, .file .bar [data-part="reads"] { background: var(--accent); }
+.file .bar [data-part="rest"] { background: var(--dim); }
+.file[data-live] .bar i { opacity: 0.26; }
+.file[data-live~="letters"] .bar [data-part="letters"], .file[data-live~="says"] .bar [data-part="says"],
+.file[data-live~="tones"] .bar [data-part="tones"], .file[data-live~="reads"] .bar [data-part="reads"] { opacity: 1; }
+/* pointing at a name in the key, or reaching it with the keyboard, lights its part */
+.file:has(.key [data-part="letters"] a:is(:hover, :focus-visible)) .bar [data-part="letters"], .file:has(.key [data-part="says"] a:is(:hover, :focus-visible)) .bar [data-part="says"],
+.file:has(.key [data-part="tones"] a:is(:hover, :focus-visible)) .bar [data-part="tones"], .file:has(.key [data-part="reads"] a:is(:hover, :focus-visible)) .bar [data-part="reads"] { opacity: 1; }
+.file .key { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 1.6rem; font-size: var(--s-1); font-variant-numeric: tabular-nums; }
+.file .key a { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0; color: var(--dim); text-decoration: none; }
+.file .key i { flex: none; width: 0.8rem; height: 0.8rem; }
+.file .key b { font-weight: 400; }
+.file .key a:hover,
+.file[data-live~="letters"] .key [data-part="letters"] a, .file[data-live~="says"] .key [data-part="says"] a,
+.file[data-live~="tones"] .key [data-part="tones"] a, .file[data-live~="reads"] .key [data-part="reads"] a { color: var(--ink); }
+.file figcaption { font-size: var(--s-1); color: var(--dim); }
+.nw { white-space: nowrap; }
+.stilled .file .bar i { transition: none; }
+@media (prefers-reduced-motion: reduce) { .file .bar i { transition: none; } }
 .what { display: flex; flex-direction: column; align-items: flex-start; gap: 0.9rem; }
 .lede { font-size: clamp(1.15rem, 2.1vw, 1.5rem); line-height: 1.4; max-width: 56ch; }
 .plain { color: var(--dim); max-width: 64ch; }
@@ -376,10 +406,12 @@ td { white-space: nowrap; }
 th[scope="row"], thead th:first-child { text-align: left; padding-left: 0; }
 thead th { color: var(--dim); border-top: 0; }
 td.own { color: var(--accent-text); }
-/* the four tables of the font: its name in ink, what it holds, what comes out; words, so set to the left and free to wrap */
+/* the five tables of the font: its name in ink and its size under it, what it holds, what comes out; words, so set to the
+   left and free to wrap */
 table.anatomy { max-width: none; }
 table.anatomy th, table.anatomy td { text-align: left; vertical-align: baseline; white-space: normal; padding: 0.7rem 1.5rem 0.7rem 0; }
 table.anatomy tbody th { font-size: var(--s0); color: var(--ink); white-space: nowrap; }
+table.anatomy .size { display: block; font-size: var(--s-1); color: var(--dim); }
 table.anatomy td { color: var(--dim); min-width: 11rem; }
 table.anatomy td:last-child { color: var(--ink); padding-right: 0; }
 /* the README's figures: what was measured at the left, the figure at the right in the accent */
@@ -399,10 +431,10 @@ table.numbers kbd { margin: 0; }
 .get > div { display: flex; flex-direction: column; gap: 0.8rem; min-width: 0; }
 /* beside a margin head: the font and the pages side by side, and under them the snippet at its full width, unscrolled */
 @media (min-width: 981px) {
-  .get { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "font more" "code code"; }
-  .get > div:nth-child(1) { grid-area: font; } .get > div:nth-child(2) { grid-area: code; } .get > div:nth-child(3) { grid-area: more; }
+  .get { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "font more" "code code" "src src"; }
+  .get > div:nth-child(1) { grid-area: font; } .get > div:nth-child(2) { grid-area: code; } .get > div:nth-child(3) { grid-area: src; } .get > div:nth-child(4) { grid-area: more; }
 }
-#copy { align-self: flex-start; }
+#copy, #copy-clone { align-self: flex-start; }
 /* what the browser draws of its own: a sideways scroll of the snippet or the table, in the sheet's hairline */
 pre, .scroll { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 pre { margin: 0; padding: 1rem 1.1rem; background: var(--wash); border: 1px solid var(--line); border-radius: min(var(--round), 0.6em); overflow-x: auto; font: inherit; font-size: var(--s-1); line-height: 1.6; }
@@ -452,7 +484,7 @@ footer nav a:hover { color: var(--ink); }
     <a class="name" href="#top" id="top">hunch</a>
     <div class="reach">
       <nav aria-label="On this page">
-        <a href="#try">The press</a><a href="#does">What it says</a><a href="#feels">What it feels</a><a href="#draw">Draw a tone</a><a href="#inside">Inside</a><a href="#get">Get it</a>
+        <a href="#try">The press</a><a href="#does">What it says</a><a href="#feels">What it feels</a><a href="#draw">Draw a tone</a><a href="#inside">Inside</a><a href="#get">Get it</a><a href="https://github.com/mattschwen/hunch">Source</a>
       </nav>
       <button type="button" class="quiet" id="still-all">Stop motion</button>
     </div>
@@ -460,24 +492,26 @@ footer nav a:hover { color: var(--ink); }
 
   <main>
   <!-- The title sheet: what this is, for someone who has never seen it.  The claim, what the font is and does in
-       plain words (table by table under "The model is in the font"), three ways in, and the font proving it. -->
+       plain words (table by table under "The model is in the font"), three ways in, the font proving it, and under that
+       the font file drawn to scale, like the colour bar at the edge of a press sheet, with the part at work lit. -->
   <div class="cover" id="about">
     <h1 class="net-letters">The font that reads what you type.</h1>
     <div class="what">
       <p class="lede"><b>Hunch is a font with a small language model and a neural network built into its font tables.</b> As you type, it finishes your words, answers simple questions, does sums, marks misspellings, and changes its letters to fit the mood of the line.</p>
-      <p class="plain">Font tables usually hold ligatures and letter widths. These also hold 51,000 word contexts, 2,400 answers and a network that knows %%NETFEATS%% words, all run by your browser's text engine. It works offline, and nothing you type is sent anywhere.</p>
+      <p class="plain">Font tables usually hold ligatures and letter widths. In this file the letters are under a quarter: the rest is what it says and how it reads you, all run by your browser's text engine. It works offline, and nothing you type is sent anywhere.</p>
       <div class="ways">
         <a class="btn go" href="#try" id="to-press">Type into it</a>
         <a href="guide.html">Learn it by typing</a>
         <a href="#draw">Draw a tone</a>
       </div>
     </div>
-    <div class="stage" role="group" aria-label="A line that types itself, and what the font says back">
+    <div class="stage" role="group" aria-label="A line that types itself, what the font says back, and the part of the font file that did it">
       <div class="live" id="live" data-hunch data-hunch-eager data-follow-from aria-hidden="true">who are you?</div>
       <div class="row">
         <span class="said" id="said">It answered. Only the solid letters were typed.</span>
         <button type="button" class="quiet" id="hold" aria-pressed="false">Pause</button>
       </div>
+      %%FILEBAR%%
     </div>
   </div>
 
@@ -595,13 +629,14 @@ footer nav a:hover { color: var(--ink); }
       <p>While text is laid out it can only swap glyphs by rule, move them, and bend their outlines along variation axes. Hunch does everything with those three: its small language model and its neural network are compiled into font tables.</p>
       <div class="scroll">
         <table class="anatomy">
-          <caption class="vh">The four font tables Hunch uses: what each holds, and what comes out of it</caption>
+          <caption class="vh">The five font tables Hunch uses: how large each is, what it holds, and what comes out of it</caption>
           <thead><tr><th scope="col">Table</th><th scope="col">What it holds</th><th scope="col">What comes out</th></tr></thead>
           <tbody>
-            <tr><th scope="row">GSUB</th><td>51,000 word contexts, 2,400 answers, 800 fixes</td><td>A hairline reply, with no width</td></tr>
-            <tr><th scope="row">HVAR</th><td>The network's first layer, as glyph widths on a hidden axis: laying out the line adds them up</td><td>Twelve sums, which the page measures and writes back as axes</td></tr>
-            <tr><th scope="row">avar 2</th><td>The second layer: thresholds and weights</td><td>Seven tone axes, and two readings no letter is drawn by</td></tr>
-            <tr><th scope="row">gvar</th><td>Every outline, bent by every tone with a pen of its own</td><td>Letters that feel</td></tr>
+            <tr><th scope="row">GSUB <span class="size">%%SIZE_GSUB%%</span></th><td>51,000 word contexts, 2,400 answers, 800 fixes</td><td>A hairline reply, with no width</td></tr>
+            <tr><th scope="row">HVAR <span class="size">%%SIZE_HVAR%%</span></th><td>The network's first layer, as glyph widths on a hidden axis: laying out the line adds them up</td><td>Twelve sums, which the page measures and writes back as axes</td></tr>
+            <tr><th scope="row">GPOS <span class="size">%%SIZE_GPOS%%</span></th><td>Word order: %%NETORDER%% corrections to a word, by what stands before it</td><td><q>great</q> weighs one thing, and another after <q>oh</q></td></tr>
+            <tr><th scope="row">avar 2 <span class="size">%%SIZE_AVAR%%</span></th><td>The second layer: thresholds and weights</td><td>Seven tone axes, and two readings no letter is drawn by</td></tr>
+            <tr><th scope="row">gvar <span class="size">%%SIZE_GVAR%%</span></th><td>Every outline, bent by every tone with a pen of its own</td><td>Letters that feel</td></tr>
           </tbody>
         </table>
       </div>
@@ -653,7 +688,15 @@ footer nav a:hover { color: var(--ink); }
           <pre id="snippet">&lt;script src="hunch.js" data-font="Hunch-Regular.woff2"&gt;&lt;/script&gt;
 &lt;p data-hunch&gt;thank y&lt;/p&gt;
 &lt;div data-hunch contenteditable&gt;&lt;/div&gt;</pre>
-          <button type="button" id="copy">Copy</button>
+          <button type="button" id="copy" data-copies="snippet">Copy the snippet</button>
+        </div>
+        <div>
+          <h3 class="sub net-letters">Build it yourself</h3>
+          <p>The fonts, the build, the training sentences and these pages are open, at <a href="https://github.com/mattschwen/hunch">github.com/mattschwen/hunch</a>. Three lines set it up and serve all of it on your own machine; <code>make all</code> builds the fonts again from nothing.</p>
+          <pre id="clone">git clone https://github.com/mattschwen/hunch.git
+cd hunch
+make setup &amp;&amp; make play</pre>
+          <button type="button" id="copy-clone" data-copies="clone">Copy the commands</button>
         </div>
         <div>
           <h3 class="sub net-letters">More to open</h3>
@@ -674,9 +717,9 @@ footer nav a:hover { color: var(--ink); }
   <footer>
     <a class="name" href="#top">hunch</a>
     <p class="slug" aria-label="Printed with"><span>Hunch %%VERSION%%</span><span>%%GLYPHS%% glyphs</span><span>%%AXES%% variation axes</span><span>%%NETFEATS%% words with learned weights</span><span>%%WOFF2MB%% MB</span><span>0 requests to a model</span></p>
-    <p>Outlines, words and weights made for this font. Checked on a Mac in Chrome, Firefox, Safari and CoreText, and in Safari on a simulated iPhone.</p>
+    <p>Outlines, words and weights made for this font, and all of it open: the fonts under the SIL Open Font License, the rest under MIT. Checked on a Mac in Chrome, Firefox, Safari and CoreText, and in Safari on a simulated iPhone.</p>
     <nav aria-label="Back to a part of this page">
-      <a href="#try">The press</a><a href="#does">What it says</a><a href="#feels">What it feels</a><a href="#draw">Draw a tone</a><a href="#inside">Inside</a><a href="#get">Get it</a>
+      <a href="#try">The press</a><a href="#does">What it says</a><a href="#feels">What it feels</a><a href="#draw">Draw a tone</a><a href="#inside">Inside</a><a href="#get">Get it</a><a href="https://github.com/mattschwen/hunch">Source</a>
     </nav>
     <div class="looks">
       <button type="button" class="quiet" id="tone" aria-pressed="true">The page follows the writing: <b id="tone-name">plain</b></button>
@@ -793,6 +836,17 @@ footer nav a:hover { color: var(--ink); }
     ['send it asap, the deadline is today', 'It heard hurry, and leaned into it.'],
     ['thank y', 'It finished the thought.']
   ];
+  // Under the line, the font file to scale (see .file): the letters are lit while a line is typed, and with them, once
+  // the line is whole, the parts of the file that did something to it.  That is read off the line, not written here:
+  // a hairline reply is the work of the part that says, a tone the work of the network and of the tones' outlines.
+  var fileBar = byId('file');
+  function atWork(parts) { if (fileBar) { fileBar.setAttribute('data-live', 'letters' + (parts ? ' ' + parts : '')); } }
+  function didWork(text) {
+    var h = window.Hunch && window.Hunch.of ? window.Hunch.of(live) : null, tones = tonesOf(text), parts = [];
+    if (h && h.reply().trim()) { parts.push('says'); }
+    if (tones && Math.max.apply(null, tones) >= 0.3) { parts.push('reads tones'); }      // (0.3: where the page takes a tone, src/follow.js)
+    return parts.join(' ');
+  }
   function rest() {                            // nothing moves: the whole line, and what it shows
     var line = SHOW[at % SHOW.length];
     clearTimeout(timer);
@@ -800,6 +854,7 @@ footer nav a:hover { color: var(--ink); }
     live.textContent = line[0];
     typed(live);
     said.textContent = line[1];
+    atWork(didWork(line[0]));
     if (!wrote && document.activeElement !== pad) { follow(tonesOf(line[0]), line[0]); }
   }
   function play() {
@@ -809,6 +864,7 @@ footer nav a:hover { color: var(--ink); }
     live.textContent = '';
     typed(live);
     said.textContent = ' ';
+    atWork('');
     (function key() {
       if (paused) { return; }
       i++;
@@ -816,7 +872,7 @@ footer nav a:hover { color: var(--ink); }
       typed(live);
       if (!wrote && document.activeElement !== pad) { follow(tonesOf(live.textContent), live.textContent); }
       if (i < line[0].length) { timer = setTimeout(key, 55 + 40 * Math.random()); return; }
-      timer = setTimeout(function () { said.textContent = line[1]; }, 450);
+      timer = setTimeout(function () { said.textContent = line[1]; atWork(didWork(line[0])); }, 450);
       hop = setTimeout(function () { if (!paused) { at++; play(); } }, 3600);
     })();
   }
@@ -1188,11 +1244,15 @@ footer nav a:hover { color: var(--ink); }
     caretToEnd(pad.lastChild || pad);
   });
 
-  // ---- the snippet ----
-  byId('copy').addEventListener('click', function () {
-    var text = byId('snippet').textContent, done = function () { byId('copy').textContent = 'Copied'; setTimeout(function () { byId('copy').textContent = 'Copy'; }, 1600); };
-    function select() { var r = document.createRange(); r.selectNodeContents(byId('snippet')); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); byId('copy').textContent = 'Selected: press copy'; }
-    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, select); } else { select(); }
+  // ---- the snippet, and the lines that fetch and build the source ----
+  Array.prototype.forEach.call(document.querySelectorAll('button[data-copies]'), function (button) {
+    button.addEventListener('click', function () {
+      var from = byId(button.getAttribute('data-copies')), text = from.textContent, name = button.getAttribute('data-name') || button.textContent;
+      button.setAttribute('data-name', name);      // (its own words, to put back: a second press may come while it says Copied)
+      function done() { button.textContent = 'Copied'; setTimeout(function () { button.textContent = name; }, 1600); }
+      function select() { var r = document.createRange(); r.selectNodeContents(from); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); button.textContent = 'Selected: press copy'; }
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, select); } else { select(); }
+    });
   });
 
   // ---- start once the font can be measured ----

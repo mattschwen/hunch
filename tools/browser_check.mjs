@@ -507,6 +507,43 @@ try {
   const mute = cards.filter(c => !c[1]);
   check('each sample on the website says what the font adds to it', cards.length >= 8 && mute.length === 0 && cards[0][0] === 'thank y' && /^\(Hunch adds: ou for(; read as joy)?\)$/.test(cards[0][1]),     // (since 5.53 the network hears thanks as glad)
     mute.length ? 'nothing said after: ' + mute.map(c => c[0]).join(', ') : cards.length + ' samples; "' + cards[0][0] + '" ' + cards[0][1]);
+  // The strip under the line that types itself: the font file to scale, with the parts lit that the line used.
+  // Each patch must be as wide as its share of the file, and what is lit must be what the font did to the line:
+  // a reply lights "what it says", a tone lights the network and the tones.  The line is stopped and stepped
+  // with its own Pause button (stopped, it stands whole), so all eight lines are seen.
+  const strip = await page(`(async () => { const f = document.getElementById('file'), hold = document.getElementById('hold'), live = document.getElementById('live');
+    if (!f || !hold || !live) { return null; }
+    const wait = ms => new Promise(r => setTimeout(r, ms)), bar = [...f.querySelectorAll('.bar i')], all = bar.reduce((n, i) => n + Number(i.style.flexGrow), 0);
+    const wide = bar.reduce((n, i) => n + i.getBoundingClientRect().width, 0);
+    const off = Math.max(...bar.map(i => Math.abs(i.getBoundingClientRect().width / wide - Number(i.style.flexGrow) / all)));
+    const key = [...f.querySelectorAll('.key li')].map(li => [li.dataset.part, parseInt(li.querySelector('b').textContent, 10), li.querySelector('a').getAttribute('href')]);
+    const seen = [];
+    if (hold.getAttribute('aria-pressed') !== 'true') { hold.click(); }
+    for (let n = 0; n < 8; n++) {
+      await wait(120);
+      const text = live.textContent, tones = Hunch.net.fromFont(Hunch.net.sums(text)) || Hunch.net.tones(Hunch.net.sums(text));
+      seen.push([text, f.getAttribute('data-live'), !!Hunch.of(live).reply().trim(), Math.max(...tones) >= 0.3]);
+      if (n === 7) { await wait(700); }
+      else { hold.click(); hold.click(); }
+    }
+    const lit = Object.fromEntries(bar.map(i => [i.dataset.part, Number(getComputedStyle(i).opacity)]));
+    hold.click();
+    return { off, key, seen, lit, targets: key.every(k => document.querySelector(k[2])) };
+  })()`);
+  const stripWrong = strip ? strip.seen.filter(([, live, says, tone]) => live !== 'letters' + (says ? ' says' : '') + (tone ? ' reads tones' : '')) : [];
+  const stripLast = strip ? strip.seen[7][1].split(' ') : [];
+  check('the strip under the first line is the font file to scale, and lights the parts each line used',
+    !!strip && strip.off < 0.01 && strip.key.length === 4 && strip.targets && Math.abs(strip.key.reduce((n, k) => n + k[1], 0) - 99.5) <= 1.5 &&
+    new Set(strip.seen.map(x => x[0])).size === 8 && stripWrong.length === 0 &&
+    strip.seen.some(x => x[2] && !x[3]) && strip.seen.some(x => x[3]) &&
+    Object.entries(strip.lit).every(([part, o]) => part === 'rest' ? o < 0.5 : (stripLast.includes(part) ? o === 1 : o < 0.5)),
+    !strip ? 'no strip' : 'widths off by at most ' + (100 * strip.off).toFixed(2) + '% of the bar; ' + strip.key.map(k => k[0] + ' ' + k[1] + '%').join(', ') + '; ' +
+      (stripWrong.length ? 'wrongly lit: ' + stripWrong.map(x => '"' + x[0] + '" ' + x[1]).join('; ') : strip.seen.filter(x => x[2]).length + ' lines lit a reply, ' + strip.seen.filter(x => x[3]).length + ' a tone'));
+  // the two blocks to copy: each button copies the block named on it
+  const copies = await page(`[...document.querySelectorAll('button[data-copies]')].map(b => [b.getAttribute('data-copies'), (document.getElementById(b.getAttribute('data-copies')) || {}).textContent || ''])`);
+  check('the page offers its snippet and the lines that fetch the source, each with a button that copies it',
+    copies.length === 2 && /data-hunch/.test(copies[0][1]) && /^git clone https:\/\/github\.com\/mattschwen\/hunch\.git\ncd hunch\nmake setup && make play$/.test(copies[1][1]),
+    copies.map(c => c[0] + ': ' + c[1].split('\n').length + ' lines').join(', '));
   // (4.5 to 1, or 3 to 1 for type of 24 px and up: WCAG AA.  Labels hung outside a bar are judged
   // against the page, not the bar they belong to.)
   const CONTRAST = `(() => { const cv = document.createElement('canvas'); cv.width = cv.height = 1; const cx = cv.getContext('2d', { willReadFrequently: true });

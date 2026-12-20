@@ -37,6 +37,35 @@ def check_markup(text, name):
             raise SystemExit('%s: %d <%s> opened, %d closed' % (name, opened, tag, closed))
 
 
+def file_parts():
+    """Hunch-Regular.ttf by what its tables are for, to scale: the strip under the line that types itself on the
+    website, and the size of each table in its list of them.  -> the strip's markup, and a size for each table."""
+    from fontTools.ttLib import TTFont
+    reader = TTFont(os.path.join(ROOT, 'dist', 'Hunch-Regular.ttf'), lazy=True).reader
+    size = {tag: reader.tables[tag].length for tag in reader.keys()}
+    total = sum(size.values())
+
+    def said(n):
+        return '%.1f MB' % (n / 1e6) if n >= 1e6 else '%d KB' % round(n / 1e3) if n >= 1e4 else '%.1f KB' % (n / 1e3)
+    # (a part, the tables that are it, its name in the key, and where on the page it is shown)
+    parts = (('letters', ('glyf', 'loca', 'hmtx'), 'the letters', '#inside'),
+             ('says', ('GSUB',), 'what it says', '#does'),
+             ('tones', ('gvar',), 'its seven tones', '#draw'),
+             ('reads', ('GPOS', 'HVAR', 'GDEF', 'avar'), 'how it reads', '#feels'))
+    weigh = [(key, sum(size[t] for t in tables), name, to) for key, tables, name, to in parts]
+    rest = total - sum(n for _, n, _, _ in weigh)
+    # the page says the letters are under a quarter of the file, and that nothing else is as large as a hundredth
+    assert weigh[0][1] < 0.25 * total and rest < 0.01 * total, (weigh, rest, total)
+    bar = ''.join('<i data-part="%s" style="flex-grow:%d"></i>' % (key, n) for key, n, _, _ in weigh + [('rest', rest, '', '')])
+    key = ''.join('<li data-part="%s"><a href="%s"><i></i>%s <b>%d%%</b></a></li>' % (k, to, name, round(100 * n / total))
+                  for k, n, name, to in weigh)
+    figure = ('<figure class="file" id="file" aria-labelledby="file-cap"><div class="bar" aria-hidden="true">%s</div>'
+              '<ul class="key">%s</ul><figcaption id="file-cap">The font file, <span class="nw">Hunch-Regular.ttf</span>, to scale: '
+              '%s. Lit: the parts the line above just used.</figcaption></figure>' % (bar, key, said(total)))
+    sizes = {'SIZE_' + tag.upper(): said(size[tag]) for tag in ('GSUB', 'GPOS', 'HVAR', 'avar', 'gvar')}
+    return dict(sizes, FILEBAR=figure)
+
+
 def readme_numbers():
     """The rows of "By the numbers" in README.md, as rows of a table: the website shows the README's own figures."""
     import re
@@ -430,7 +459,7 @@ def main():
     # folder for any web host, where the font is a file beside the page and the downloads work.
     site = open(os.path.join(ROOT, 'src', 'site.html'), encoding='utf-8').read()
     check_markup(site, 'src/site.html')
-    common = dict(fill, HUNCHJS=script, WOFF2MB='%.1f' % (stats['woff2_bytes'] / 1e6), NUMBERS=readme_numbers())
+    common = dict(fill, HUNCHJS=script, WOFF2MB='%.1f' % (stats['woff2_bytes'] / 1e6), NUMBERS=readme_numbers(), **file_parts())
     get_folder = ('<p>The files are in the project folder: <code>dist/Hunch-Regular.ttf</code> to install, '
                   '<code>dist/Hunch-Regular.woff2</code> and <code>dist/hunch.js</code> for a web page.</p>'
                   '<p class="small dim">This preview cannot hand out files. The hosted site has download buttons.</p>')
@@ -439,7 +468,7 @@ def main():
                   '<a class="btn" href="Hunch-Bold.ttf" download>Bold, TTF</a>'
                   '<a class="btn" href="Hunch-Regular.woff2" download>Regular, WOFF2</a>'
                   '<a class="btn" href="hunch.js" download>hunch.js</a></div>'
-                  '<p class="small dim">%.1f MB as a web font. Free to try; made as a demonstration.</p>' % (stats['woff2_bytes'] / 1e6))
+                  '<p class="small dim">%.1f MB as a web font. Free, and open source.</p>' % (stats['woff2_bytes'] / 1e6))
     out_dir = os.path.join(ROOT, 'site')
     os.makedirs(out_dir, exist_ok=True)
     # on a host: ask for the font as soon as the page starts to arrive, not when the first letter needs it
