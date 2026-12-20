@@ -1,0 +1,72 @@
+FONTLOG for Hunch
+=================
+
+This file gives information about the Hunch font software, as the SIL Open Font License asks of a
+font project: what it is, how it changed, and who made it. The full history of every change, with
+its measurements, is in CHANGELOG.md.
+
+
+Basic Font Information
+----------------------
+
+Hunch is a monospaced variable typeface that reads what you type. It replies in a hairline voice
+(it finishes words, answers questions, works small sums, marks misspellings and grammar slips),
+redraws its own letters to match the mood and inflection of the text, and moves. All of it is
+compiled into the font's OpenType tables: substitution rules (GSUB) for the replies, variation
+tables (gvar, HVAR, avar version 2) for the moods and for a small neural network that reads the
+tone of a line.
+
+  Faces          Hunch Regular, Hunch Bold (the same skeletons drawn with a heavier pen)
+  Format         TrueType (.ttf) and WOFF2, variable, 1000 units per em
+  Metrics        every glyph 600 units wide; x-height 520, cap height 700, stem 84
+  Coverage       Latin letters for Western and Central European languages; replies, moods and
+                 proofreading are English only
+  Axes           slnt (public); the clocks, the reading-back axis, the network's hidden and tone
+                 axes and the clock-and-date axes are hidden from font menus (see docs/usage.md)
+
+The letters are drawn as centre-line skeletons in code (src/glyphs.py, src/glyphs_ext.py) and
+stroked into outlines by src/draw.py. A type designer can replace the shape of any letter in any
+tone with a drawing of their own: see design/BRIEF.md.
+
+
+ChangeLog
+---------
+
+(This list is a summary. CHANGELOG.md has every version with its figures.)
+
+30 November 2026 (5.56)
+  - The word guesses learn where a sentence ends: they stop there, or close it with its mark.
+  - Guesses look three words back (backwriting).
+  - License fields (OFL 1.1) in the name table.
+
+30 November 2026 (5.54)
+  - Sarcasm becomes the seventh tone of the network. Designer masters: a drawn tone replaces the
+    code-made one, letter by letter.
+
+29 November 2026 (5.53)
+  - The network is taught by six networks of its own size; the word guesses count runs of words
+    in 65,000 training sentences.
+
+5.52
+  - Every word is its own cluster, so a line breaks at its spaces wherever the font guesses.
+
+5.0 - 5.4
+  - A trained network with one hidden layer reads the tone of a line inside the font. Lessons in
+    sarcasm; word order through GPOS.
+
+Before 5
+  - The monospaced face, its hairline reply voice, moods, inflection and motion. Versions 3 and 4:
+    reading the font back by measuring (the PROB axis), so Tab takes a reply, proofreading, and
+    replies for screen readers; a bold companion; Hunch Notes.
+
+
+Acknowledgements
+----------------
+
+The Hunch Project Authors. Contributions are welcome; see CONTRIBUTING.md. A contributor who
+changes the font software may add their name below in the form used by the OFL's template:
+
+N: Name
+E: Email (optional)
+W: Web site (optional)
+D: Description of the contribution

@@ -1,0 +1,146 @@
+# An eighth probe, written by hand on 4 December before the network had an output for worry or for contrast, and
+# before any lessons were written or scored for either; kept sealed: nobody looks at how the network reads any line
+# of it until the final measurement.
+# w: a worried question   y: worry said plainly, no question   n: a plain question or line, no worry
+# b: two opposed feelings in one line, turned by a word   o: one feeling or none (some with a "but" that turns nothing)
+w	is the baby breathing ok?
+w	what if nobody shows up?
+w	did I leave the stove on?
+w	are they going to cut my hours again?
+w	why hasnt she texted back yet?
+w	do you think the cat got out?
+w	is it normal for it to hurt this long?
+w	what if I fail the driving test again?
+w	will the landlord kick us out?
+w	did the cheque bounce?
+w	should the swelling still be there after a week?
+w	what happens if we miss the connection?
+w	is he mad at me?
+w	are we going to make rent this month?
+w	what if the brakes go on the motorway?
+w	did you hear back from the doctor yet?
+w	is grandma going to be ok after the fall?
+w	why is the dog not eating?
+w	do you think they noticed the mistake?
+w	will the surgery leave a scar?
+w	what if my visa gets refused?
+w	is that smell gas?
+w	did anyone see where my son went?
+w	are the results supposed to take this long?
+w	what if I said the wrong thing in the interview?
+w	can they take the car if I miss one payment?
+w	is the ice thick enough to walk on?
+w	why is there water coming through the ceiling?
+w	do you think I upset your mum?
+w	will we even have jobs next year?
+y	I keep thinking the scan will show something.
+y	not sure we can cover the bill this time.
+y	I have a bad feeling about the meeting tomorrow.
+y	she should have landed two hours ago.
+y	cant stop thinking about what the vet said.
+y	I dont know how I am going to tell my parents.
+y	the noise from the engine is getting worse.
+y	he still hasnt come home and its past midnight.
+y	Im scared I wont finish in time.
+y	I really hope the cheque clears before Friday.
+y	something feels off about that lump.
+y	if the roof goes this winter we are stuck.
+y	I keep checking my phone in case the school rings.
+y	not looking forward to the results on Monday.
+y	the deposit might not come back at all.
+n	is the bakery open on Sundays?
+n	what time does the film start?
+n	did you put the bins out?
+n	are they coming by train or by car?
+n	why is the sky blue?
+n	do you want tea or coffee?
+n	is it left or right at the lights?
+n	what is the wifi password?
+n	will the shop have it in a medium?
+n	did the parcel come this morning?
+n	should I bring a salad or a dessert?
+n	what happens in the second half?
+n	is he taller than his brother?
+n	are we meeting at six or seven?
+n	what if we had pasta tonight?
+n	did you hear the new album yet?
+n	is grandma coming for lunch on Sunday?
+n	why is the dog called Biscuit?
+n	do you think blue or green for the hall?
+n	will the bus stop outside the library?
+n	what is the capital of Peru?
+n	is that a new jacket?
+n	did anyone record the match?
+n	are the tickets on your phone?
+n	how many eggs does the recipe need?
+n	can they deliver on a Saturday?
+n	is the pool heated?
+n	why is there a queue outside the bank?
+n	do you know where the stapler went?
+n	will we need the big table?
+n	I put the scan on the shared drive.
+n	the bill goes out on the first of the month.
+n	the meeting tomorrow is in room four.
+n	she landed two hours ago.
+n	the vet said to come back in a year.
+n	the school rings the bell at nine.
+b	The flat is tiny but I love living here.
+b	I got the job but I have to move away from everyone.
+b	The cake looked awful but it tasted amazing.
+b	He said sorry but I am still furious.
+b	We lost the match but I am proud of the team.
+b	The beach was gorgeous but the hotel was a dump.
+b	I miss him terribly, though I know leaving was right.
+b	Although the surgery went well, I cant stop worrying.
+b	Great news about the house, but the timing could not be worse.
+b	The food was cold but the company was lovely.
+b	I passed, but only just, and I feel sick about it.
+b	Lovely wedding, though the speeches dragged on forever.
+b	She smiled at me but I could tell she was hurt.
+b	The pay is rubbish but the people are wonderful.
+b	Although I am exhausted, today was one of the best days.
+b	I was dreading the party but it was actually fun.
+b	The view was stunning but I was terrified the whole climb.
+b	Thanks for the gift, but honestly it made things awkward.
+b	He is doing better, though the doctors are still worried.
+b	Happy for her, but it stings a bit.
+b	The trip was a disaster but we laughed the whole way home.
+b	I love you but I cant keep doing this.
+b	The new boss is nice but the workload is crushing me.
+b	Although it broke my heart, I am glad I told the truth.
+b	so glad its over but gonna miss everyone
+b	The kids had a blast, though I was a nervous wreck.
+b	It was a hard year but I would not change it.
+b	Brilliant idea, but it scares me a little.
+b	We won, but it does not feel like a win.
+b	The house is finally quiet, but it feels so empty.
+o	The flat is tiny and the rent is too high.
+o	I got the job and I start on Monday.
+o	The cake looked great and tasted even better.
+o	He never said sorry and I am still furious.
+o	We lost the match and I am gutted.
+o	The beach was gorgeous and so was the hotel.
+o	I miss him terribly.
+o	The surgery went well and I am so relieved.
+o	Great news about the house!
+o	The food was cold and the service was slow.
+o	I passed with room to spare.
+o	Lovely wedding, lovely speeches.
+o	She smiled at me and I smiled back.
+o	The pay is good and the people are wonderful.
+o	Today was one of the best days.
+o	I was dreading the party and it was as bad as I feared.
+o	Everyone but Sam has signed the card.
+o	I have nothing but good things to say about her.
+o	We are all but finished with the painting.
+o	Last but not least, thank you to the cooks.
+o	It is not blue but green.
+o	He is but a child.
+o	Take any seat but the one by the door.
+o	I can do Monday but not Tuesday.
+o	The train goes to Leeds, though it stops at York first.
+o	Although it is a Tuesday, the shop shuts at noon.
+o	We could walk, but the bus is quicker.
+o	The red one is cheaper but the blue one is in stock.
+o	I wanted the soup but they only had salad.
+o	It looks like rain but the forecast says dry.

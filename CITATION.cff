@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use Hunch in your work, please cite it as below."
+type: software
+title: "Hunch: a monospaced variable font that reads what you type"
+abstract: >-
+  Hunch is a variable font whose OpenType tables hold a word-guessing model, about 2,400 answers,
+  a proofreader and a neural network with one hidden layer that reads the tone of a line in seven
+  tones. Word guesses, answers and fixes are substitution rules; the network's first layer is
+  stored as glyph widths on a hidden axis (HVAR), word order as contextual positioning (GPOS), and
+  its second layer as an avar version 2 table, so the text engine does the arithmetic.
+authors:
+  - name: "The Hunch Project Authors"
+version: "5.71"
+date-released: "2026-12-17"
+license:
+  - MIT
+  - OFL-1.1
+url: "https://hunch-ebon.vercel.app"
+keywords:
+  - typography
+  - variable fonts
+  - OpenType
+  - neural network
+  - text prediction
+  - sentiment

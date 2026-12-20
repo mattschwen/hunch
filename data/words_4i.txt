@@ -1,0 +1,22 @@
+smartphone smartphones tablet tablets desktop monitors keyboards touchscreen webcam microphone headset
+earbuds routers modem ethernet bluetooth usb hdmi byte bytes megabyte megabytes gigabyte gigabytes
+terabyte cpu gpu ram ssd processor chip chips sensor sensors drone drones robot robots robotics gadget
+gadgets smartwatch malware spam phishing hacker hackers antivirus passcode usernames logins signup
+authentication authorization encrypted encrypt decrypt vpn dns http https html css sql xml yaml csv pdf
+jpeg png gif zip unzip emoji emojis hashtag hashtags selfie selfies meme memes podcast podcasts blogger
+blogging influencer livestream streaming playlist playlists downloads uploads installer installation
+uninstall reinstall reboot shutdown boot patches hotfix rollback changelog git linux macos ios android
+java typescript ruby php bash shell docker kubernetes serverless microservice microservices sandbox
+staging production prod dev qa devops uptime downtime latency throughput scalability reliability
+availability redundancy failover dataset datasets databases columns queries indexes schemas fullstack
+codebase compiler interpreter debugger linter ide cli gui ui ux wireframe mockup mockups prototypes
+google youtube facebook instagram twitter whatsapp netflix amazon apple microsoft iphone ipad macbook
+gmail zoom slack excel powerpoint linkedin wikipedia
+bookmark bookmarks homepage webpage hyperlink inbox outbox mailbox attachment attachments recipient
+recipients sender unsubscribe autofill autocomplete autocorrect captcha checkbox slider tooltip modal
+navbar footer thumbnail avatar banner carousel pixels trackpad brightness contrast mute unmute
+fullscreen wallpaper shortcuts hotkey scrollbar scrolling swipe sync syncing synced backups archive
+archived compress compressed algorithms arrays strings integer integers parameters loops recursion
+iterator generator constructor async await callbacks threads commits merges repos repositories
+endpoints tokens plugins widgets frameworks dependencies containers clusters nodes pipelines deployments
+workflows dashboards scripts snippets namespaces

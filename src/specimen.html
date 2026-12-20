@@ -1,0 +1,2227 @@
+<title>Hunch Specimen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one left-aligned column on a specimen sheet. A narrow label rail names
+   each section; the type itself is the only ornament. Solid ink is what was typed,
+   hairline is what the font says back. */
+@font-face {
+  font-family: "Hunch";
+  font-weight: 400;
+  src: url(data:font/woff2;base64,%%FONT%%) format("woff2");
+  font-display: block;
+}
+@font-face {
+  font-family: "Hunch";
+  font-weight: 700;
+  src: url(data:font/woff2;base64,%%FONTBOLD%%) format("woff2");
+  font-display: swap;
+}
+/* The colours: one table for every page (tools/colours.py).  Plum, unless the reader
+   picked another variation on the website; white on a printed sheet. */
+%%COLOURS%%
+:root {
+  --hunch: "Hunch", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --s-1: 0.8125rem;
+  --s0: 1rem;
+  --say: clamp(0.95rem, 1.9vw, 1.3rem);
+  --gap: clamp(2.5rem, 6vw, 4.5rem);
+}
+/* the accent is a registered colour, so it can glide when the page follows the mood of a line */
+@property --mark { syntax: "<color>"; inherits: true; initial-value: #3442e8; }
+/* The page follows the writing as the website does: wash, glow, the line across the top, corners,
+   and the name in the mood of the line (src/follow.css, src/follow.js).  Its accent turns too
+   (--mark on the sheet: see tint()). */
+%%FOLLOWCSS%%
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--hunch);
+  font-size: var(--s0);
+  line-height: 1.6;
+  /* the font is silent by default on this page; .on lets it speak and feel where that is the point */
+  font-feature-settings: "calt" 0, "liga" 0, "kern" 0;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;   /* outlines as they are, not fitted to the pixel grid: the letters move by tenths of a pixel */
+}
+.on { font-feature-settings: "calt" 1, "liga" 1, "kern" 1, "ss02" 1; }
+.on.sym { font-feature-settings: "calt" 1, "liga" 1, "kern" 1, "ss02" 1, "dlig" 1, "ss03" 1; }
+/* where the browser draws the font's fading colour glyphs as blocks (Safari: see blocks() in the
+   script), the fading words of a reply plain */
+.hunch-plain-glyphs .on { font-feature-settings: "calt" 1, "liga" 1, "kern" 1, "ss02" 1, "cv01" 1; }
+.hunch-plain-glyphs .on.sym { font-feature-settings: "calt" 1, "liga" 1, "kern" 1, "ss02" 1, "cv01" 1, "dlig" 1, "ss03" 1; }
+.hunch-plain-glyphs .wordmark { --follow-base: "calt" 1, "liga" 1, "kern" 1, "ss02" 1, "cv01" 1; }
+.hunch-plain-glyphs .pad .ln { font-feature-settings: "calt" 1, "liga" 1, "kern" 1, "ss02" 1, "cv01" 1; }
+.hunch-plain-glyphs .coloured { font-feature-settings: "ss02" 1, "cv01" 1; }
+
+/* the network's sums and tones are registered numbers: a line glides from one mood to the next */
+%%NETPROPS%%
+/* ---- the clock.  The motion is in the font, on hidden axes; the page only supplies time. ----
+   The clock moves in steps.  A browser makes a font anew for every set of axis values it meets,
+   which costs milliseconds a line; with a smooth clock that is every frame.  In steps the same
+   sets come round again.  There are four grains: 48 steps to a turn of 1.4 s, 24, 12, and 6, each
+   with a fast clock in step with it.  An element follows the coarsest one that moves no letter of
+   it more than a quarter of a pixel at once (see clocksFor), or a coarser one while more moves on
+   screen than there are fonts kept (see keepPlan).  The two slow clocks are exact: (1 - cos) / 2
+   and sin.
+   The script gives each element its three numbers (--uc, --us, --uj) at each of its steps, and
+   only then (see clockStep).  They were CSS animations once, held from one step to the next: the
+   browser then restyled every moving line on every frame, step or no step. */
+/* The time and the date reach the font through eleven more axes, moving or not: but only where the
+   text shows them (.told), so that a new minute is not a new font for everything else on the page. */
+.told { --ck: var(--now-ck); --h1: var(--now-h1); --h2: var(--now-h2); --m1: var(--now-m1); --m2: var(--now-m2); --wd: var(--now-wd);
+  --mo: var(--now-mo); --d1: var(--now-d1); --d2: var(--now-d2); --y1: var(--now-y1); --y2: var(--now-y2); }
+.on, .pad .ln {
+  font-variation-settings: "CLOK" var(--ck, 0), "HRTN" var(--h1, 0), "HRON" var(--h2, 0), "MNTN" var(--m1, 0),
+    "MNON" var(--m2, 0), "WDAY" var(--wd, 0), "MNTH" var(--mo, 0), "DAYT" var(--d1, 0), "DAYO" var(--d2, 0), "YRTN" var(--y1, 0), "YRON" var(--y2, 0)%%NETVARS%%;
+}
+/* only text on screen follows the clock, and only the clocks its own motion needs (--uc, --us, --uj: see clocksFor).
+   (On a screen: printed, a line stands still in its tone, by the rule above, and is not caught mid-step.) */
+@media screen { .alive .pad.inview .ln, .alive .on.inview {
+  font-variation-settings: "TIMC" var(--uc, 0), "TIMS" var(--us, 0), "JITR" var(--uj, 0), "KICK" var(--kick, 0), "slnt" var(--slnt, 0),
+    "INKS" var(--inks, 0), "CLOK" var(--ck, 0), "HRTN" var(--h1, 0), "HRON" var(--h2, 0), "MNTN" var(--m1, 0), "MNON" var(--m2, 0), "WDAY" var(--wd, 0), "MNTH" var(--mo, 0), "DAYT" var(--d1, 0), "DAYO" var(--d2, 0), "YRTN" var(--y1, 0), "YRON" var(--y2, 0)%%NETVARS%%;
+} }
+/* hidden copies that keep the fonts of one turn in use (see keepPlan) */
+.pad.keep { position: fixed; left: 0; top: 0; width: 0; height: 0; min-height: 0; padding: 0; border: 0; margin: 0;
+  overflow: hidden; visibility: hidden; pointer-events: none;
+  /* The accent colour stops here.  It is handed down from the sheet, and while it glides to a
+     mood the browser works out the style of everything it reaches again on every frame: these
+     copies, up to 96 of them and each with forty numbers for the font, were nearly half of that
+     work, and show no colour at all. */
+  --mark: initial; }
+.keep, .keep .ln { animation: none !important; transition: none !important; }
+/* When the page scrolls to keep the caret in sight, the caret's line stops this far above the foot
+   of the window: the button for the network floats there, and on a phone the end of the line
+   being written was under it. */
+html { scroll-padding-bottom: 4rem; }
+.sheet {
+  transition: --mark var(--ink-t) var(--flow);
+  max-width: 70rem;
+  margin: 0 auto;
+  padding-block: clamp(1.5rem, 4vw, 3rem) 4rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+/* the page proper, between its head and its foot: laid out as the sheet lays out, so nothing moves for it */
+.sheet > main { display: flex; flex-direction: column; gap: var(--gap); }
+/* From one mood to another the accent goes by way of the hues between, and not through grey
+   (src/follow.css).  The accent glides on the sheet, so the sheet follows the colour to pass by and
+   the count of turns as well (the script names both, in tint), and hands what is on it the accent
+   pulled towards that colour. */
+:where(:root.turns) .sheet {
+  --by: var(--mark-by, var(--mark)); --turn: var(--mark-turns, 0);
+  --mark-live: var(--mark); --by-live: var(--by); --pull: %%PULL%%;
+  transition: --mark var(--ink-t) var(--flow), --by calc(var(--ink-t) * 0.55) var(--flow), --turn var(--ink-t) var(--flow);
+}
+:where(:root.turns) .sheet > * { --mark: color-mix(in oklab, var(--mark-live), var(--by-live) var(--pull)); }
+/* (after the rule it changes: before it, as it once stood, it changed nothing) */
+@media (prefers-reduced-motion: reduce) { .sheet { transition: none; } }
+p { margin: 0; max-width: 62ch; }
+h1, h2, h3 { margin: 0; font-weight: 400; }
+.dim { color: var(--dim); }
+.small { font-size: var(--s-1); }
+.label { font-size: var(--s-1); letter-spacing: 0.04em; text-transform: uppercase; color: var(--dim); }
+
+/* ---- the head: the website's (src/site.html).  The name at the left, small dim links at the right. ---- */
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 2rem; }
+.top .name, footer .name { font-size: 1.5rem; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; }
+.top nav, footer nav { display: flex; flex-wrap: wrap; gap: 0.1rem 1.5rem; font-size: var(--s-1); }
+.top nav a, footer nav a { color: var(--dim); text-decoration: none; display: inline-flex; align-items: center; min-height: 28px; }
+.top nav a:hover, .top nav a[aria-current], footer nav a:hover { color: var(--ink); }
+
+/* ---- masthead ---- */
+.mast { display: flex; flex-direction: column; gap: 1.1rem; container-type: inline-size; }      /* (a container: the line under the name is sized by it) */
+/* what this face is, in the words of a specimen's first line: small, dim, a middle dot between, as the slug on the website */
+.facts { margin: 0; max-width: none; font-size: var(--s-1); color: var(--dim); font-variant-numeric: tabular-nums; }
+.facts span + span::before { content: " \00b7\0020"; }   /* (an escape eats the one space after it) */
+.wordmark {
+  --follow-base: "calt" 1, "liga" 1, "kern" 1, "ss02" 1;     /* its own, as .on gives it, when the mood is added */
+  font-size: clamp(4.5rem, 21vw, 15rem);
+  line-height: 0.9;
+  white-space: nowrap;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+}
+.hello { font-size: clamp(1.05rem, 3.1vw, 2.3rem); line-height: 1.3; white-space: nowrap; overflow: hidden; }
+/* Never so large that 34 letters do not fit across it (cqi: a hundredth of the head it is in).
+   The line and its reply are 33, and a reply cannot wrap: on a phone 375 px wide the reply lost
+   its full stop, at 360 two letters, at 320 six. */
+.hello { font-size: min(clamp(1.05rem, 3.1vw, 2.3rem), 4.9cqi); }
+.lede { font-size: clamp(1rem, 1.7vw, 1.2rem); line-height: 1.5; max-width: 58ch; }
+
+/* ---- section frame ----
+   As on the website: a rule and a small registration cross where a section starts, and from 981 px up its heading in a
+   margin column, in sight while its matter passes.  Narrower, the heading heads its section. */
+section { display: flex; flex-direction: column; gap: 1.25rem; padding-top: clamp(1.5rem, 3vw, 2.5rem); border-top: 1px solid var(--line); position: relative; }
+section::before, footer::before { content: ""; position: absolute; left: 0; top: -6px; width: 11px; height: 11px;
+  background: linear-gradient(var(--ink), var(--ink)) center / 1.5px 100% no-repeat, linear-gradient(var(--ink), var(--ink)) center / 100% 1.5px no-repeat; }
+section > h2 { font-size: clamp(1.35rem, 2.6vw, 2rem); line-height: 1.2; letter-spacing: -0.01em; color: var(--ink); text-wrap: balance; }
+section > .body { min-width: 0; display: flex; flex-direction: column; gap: 1.25rem; }
+@media (min-width: 981px) {
+  section { display: grid; grid-template-columns: 15rem minmax(0, 1fr); column-gap: clamp(2rem, 4vw, 3.5rem); align-items: start; }
+  section > h2 { position: sticky; top: 1.25rem; }
+}
+
+/* ---- the writing pad ---- */
+.try { display: flex; flex-direction: column; gap: 1rem; }
+.pad {
+  font-size: clamp(1rem, 2vw, 1.45rem);
+  line-height: 1.8;
+  min-height: 12.6em;
+  /* the right margin is kept free: that is where the font writes back */
+  padding: 0.6em 17ch 0.6em 0;
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  caret-color: var(--mark);
+  outline: none;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.pad:focus-visible { border-color: var(--mark); }
+.pad .ln { min-height: 1.8em; font-feature-settings: "calt" 1, "liga" 1, "kern" 1, "ss02" 1;
+  position: relative; padding-left: 2.4ch; transition: color 0.32s ease; }
+/* the tone map: a dot in the margin of each line, in the colour of the mood the font read in it, as on the website */
+.pad .ln::before { content: ""; position: absolute; left: 0.5ch; top: 0.9em; width: 0.5rem; height: 0.5rem; margin-top: -0.25rem; border-radius: 50%;
+  background: var(--c, transparent); transition: background-color 0.7s var(--flow); }
+@media (prefers-reduced-motion: reduce) { .pad .ln::before { transition: none; } }
+@media (forced-colors: active) { .pad .ln::before { forced-color-adjust: none; } }
+/* The letters glide to a new tone only in a line that has been read before (.read: see netSet).  Every
+   frame of a glide is a font made for that line; a text that has just arrived has every line to read,
+   and gliding each from nothing stalled the page.  Such a line is set in its tone at once, and only
+   its ink and its dot glide in. */
+.pad .ln.read { transition: color 0.32s ease%%NETGLIDE%%; }
+.pad .ln[data-mood="joy"] { --c: var(--m-joy); }
+.pad .ln[data-mood="calm"] { --c: var(--m-calm); }
+.pad .ln[data-mood="anger"] { --c: var(--m-anger); }
+.pad .ln[data-mood="sad"] { --c: var(--m-sad); }
+.pad .ln[data-mood="fear"] { --c: var(--m-fear); }
+@media (prefers-reduced-motion: reduce) { .pad .ln, .pad .ln.read { transition: none; } }
+/* a reply that came from a larger model, set in the font's hairline voice (feature ss04) */
+.pad .ln[data-reply]::after {
+  content: attr(data-reply);
+  font-feature-settings: "calt" 0, "liga" 0, "kern" 0, "ss04" 1;
+}
+.pad.bold .ln { font-weight: 700; }
+@media (max-width: 720px) { .pad { padding-right: 8ch; } }
+/* the font's own reading of the line, measured back out of it */
+.meter { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.4rem, 1fr)); gap: 0.6rem 1rem;
+  font-size: var(--s-1); max-width: 52rem; }
+.meter div { display: flex; flex-direction: column; gap: 0.3rem; color: var(--dim); }
+.meter div.top { color: var(--ink); }
+.meter i { display: block; height: 4px; background: var(--line); position: relative; }
+.meter i::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: calc(var(--v, 0) * 100%);
+  background: var(--c, var(--ink)); transition: width 0.5s var(--flow); }
+@media (prefers-reduced-motion: reduce) { .meter i::after { transition: none; } }
+/* the network, drawn: words, hidden units, tones */
+.netfig, .netpanel, .netpanel-btn { --nf-ink: var(--ink); --nf-dim: var(--dim); --nf-line: var(--line); --nf-paper: var(--paper); --nf-mark: var(--mark); }
+#net-fig svg { max-width: 46rem; }
+.netpanel, .netpanel-btn { font-family: var(--hunch); }
+h3.sub { font-size: clamp(1.05rem, 1.6vw, 1.2rem); color: var(--ink); margin-top: 1rem; }
+/* what is one press away, as on the website: a dashed hairline, a line of small dim type that opens it, its matter under
+   it.  The specimen shows every demonstration; the long account of how each one works waits behind such a line. */
+details.apart { border-top: 1px dashed var(--line); padding-top: 0.2rem; }
+details.apart > summary { cursor: pointer; width: max-content; max-width: 100%; padding: 0.55rem 0; font-size: var(--s-1); color: var(--dim); }
+details.apart > summary:hover, details.apart[open] > summary { color: var(--ink); }
+details.apart > summary:focus-visible { outline: 2px solid var(--mark); outline-offset: 3px; }
+details.apart[open] { display: flex; flex-direction: column; gap: 0.9rem; padding-bottom: 0.3rem; }
+.ex { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.ex button { font-size: var(--s-1); }
+.scroll { overflow-x: auto; }
+table.res { border-collapse: collapse; width: 100%; max-width: 46rem; font-size: var(--s-1); font-variant-numeric: tabular-nums; }
+table.res caption { text-align: left; color: var(--dim); padding-bottom: 0.5rem; }
+table.res th, table.res td { text-align: right; padding: 0.5rem 0 0.5rem 0.9rem; border-top: 1px solid var(--line); font-weight: 400; }
+table.res td { white-space: nowrap; }
+table.res th[scope="row"], table.res thead th:first-child { text-align: left; padding-left: 0; white-space: normal; }
+table.res thead th { color: var(--dim); border-top: 0; }
+table.res td.own { color: var(--mark); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+kbd { font: inherit; border: 1px solid currentColor; border-radius: 2px; padding: 0 0.4em; margin-left: 0.5em; }
+/* the measuring bench: the same line set once per position of the PROB axis, never seen.
+   (word-break: Safari measures a line cut wherever it could be broken, inside a word too, between
+   ":" and "(" and after a hyphen; with keep-all it does not, and ":(" is read as the font reads it.
+   The same as on the benches of dist/hunch.js.) */
+.bench { position: fixed; left: 0; top: 0; width: 0; height: 0; overflow: hidden; visibility: hidden;
+  pointer-events: none; white-space: pre; font: 400 100px/1 "Hunch"; letter-spacing: 0; word-break: keep-all; }
+.bench span { display: block; width: max-content; }
+.probe { font-size: clamp(0.95rem, 2.6vw, 1.7rem); line-height: 1.9; min-height: 1.9em; white-space: pre; overflow: hidden;
+  border-bottom: 2px solid var(--ink); outline: none; caret-color: var(--mark); }
+.probe:focus-visible { border-color: var(--mark); }
+.bars { display: flex; gap: 2px; align-items: flex-end; height: 6rem; margin-bottom: 1.5rem; }
+.bars i { flex: 1 1 0; min-width: 0; max-width: 1.5rem; background: var(--mark); position: relative; min-height: 2px; }
+.bars i.gap { background: var(--line); }
+.bars i span { position: absolute; left: 0; right: 0; bottom: -1.5rem; text-align: center; font-style: normal;
+  font-size: var(--s-1); color: var(--ink); }
+.row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+button {
+  font: inherit; font-size: var(--s-1); color: var(--ink);
+  background: var(--wash); border: 1px solid var(--line); border-radius: var(--round); transition: border-radius var(--shape-t) var(--drop) var(--wd);
+  padding: 0.4rem 0.8rem; cursor: pointer; font-feature-settings: "calt" 0, "liga" 0, "kern" 0;
+}
+button:hover { border-color: var(--ink); }
+button:focus-visible, .switch input:focus-visible + span { outline: 2px solid var(--mark); outline-offset: 2px; }
+button.go { background: var(--mark); color: var(--mark-ink); border-color: var(--mark); }
+.switch { display: inline-flex; align-items: center; gap: 0.6rem; font-size: var(--s-1); cursor: pointer;
+  /* 21 px high as drawn: a finger gets 29, and nothing moves (the rows are 8 px apart) */
+  padding-block: 0.25rem; margin-block: -0.25rem; }
+.switch input { position: absolute; opacity: 0; pointer-events: none; }
+.switch span { width: 2.4rem; height: 1.3rem; border: 1px solid var(--ink); border-radius: 2px; position: relative;
+  background: transparent; flex: none; }
+.switch span::after { content: ""; position: absolute; top: 2px; bottom: 2px; left: 2px; width: 0.9rem;
+  background: var(--ink); transition: transform 0.15s; }
+.switch input:checked + span { background: var(--mark); border-color: var(--mark); }
+.switch input:checked + span::after { background: var(--mark-ink); transform: translateX(1.1rem); }
+@media (prefers-reduced-motion: reduce) { .switch span::after { transition: none; } }
+
+/* ---- the four habits ---- */
+.habits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 2.5rem; }
+@media (max-width: 860px) { .habits { grid-template-columns: minmax(0, 1fr); } }
+.habit { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
+.habit h3 { font-size: var(--s0); }
+.habit h3 b { font-weight: 400; color: var(--mark); }
+.say { font-size: var(--say); line-height: 1.9; }
+.ramp { font-size: clamp(1rem, 2.6vw, 1.7rem); line-height: 1.9; }
+.ramp div { white-space: nowrap; overflow: hidden; }
+.tent { display: flex; gap: 0.5rem; align-items: flex-end; height: 5.5rem; max-width: 30rem; }
+.tent i { flex: 1; background: var(--mark); min-height: 2px; position: relative; }
+.tent i span { position: absolute; left: 0; right: 0; top: -1.4rem; text-align: center; font-style: normal;
+  font-size: var(--s-1); color: var(--dim); }
+.tentwords { display: flex; gap: 0.5rem; max-width: 30rem; }
+.tentwords span { flex: 1; text-align: center; font-size: var(--s-1); }
+/* A sample too long for a narrow window wraps, its second row set in: it was cut off instead
+   (one sample at 375 px, five at 320, and more for a reader who sets wider letter spacing). */
+.say div { overflow: hidden; padding-left: 2ch; text-indent: -2ch; overflow-wrap: break-word; }
+
+/* ---- how it works ---- */
+.steps { display: flex; flex-direction: column; gap: 1.75rem; margin: 0; padding: 0; list-style: none;
+  counter-reset: step; }
+.steps li { display: flex; flex-direction: column; gap: 0.5rem; counter-increment: step; }
+.steps li > p::before { content: counter(step) ". "; color: var(--mark); }
+.strip { position: relative; font-size: clamp(1.4rem, 4.4vw, 2.5rem); line-height: 1.7; white-space: nowrap;
+  overflow-x: auto; overflow-y: hidden; padding: 0.1em 0; }
+.strip .cells { position: absolute; inset: 0.1em 0; pointer-events: none; }
+.strip .cells i { position: absolute; top: 0; bottom: 0; border: 1px solid var(--line); background: var(--wash); }
+.strip .cells i.state { border-color: var(--mark); }
+.strip .cells i.guess { border-style: dashed; background: transparent; }
+.strip .txt { position: relative; }
+
+/* ---- spec ---- */
+.spec { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0; margin: 0;
+  border-top: 1px solid var(--line); }
+.spec div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.55rem 0; margin-right: 2rem;
+  border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.spec dt { color: var(--dim); }
+.spec dd { margin: 0; }
+
+/* ---- glyph set ---- */
+.set { font-size: clamp(1.5rem, 3.6vw, 2.4rem); line-height: 1.55; word-break: break-all; letter-spacing: 0.18em; }
+
+/* ---- code ---- */
+pre { margin: 0; padding: 1rem 1.1rem; background: var(--wash); border: 1px solid var(--line); border-radius: 2px;
+  overflow-x: auto; font: inherit; font-size: var(--s-1); line-height: 1.6; }
+.lead { color: var(--mark); }
+ul.plain { margin: 0; padding-left: 2ch; display: flex; flex-direction: column; gap: 0.5rem; max-width: 64ch; }
+/* the foot of the sheet, as on the website: the name, the colophon, the other pages */
+footer { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.6rem 2.5rem;
+  padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: var(--s-1); color: var(--dim); }
+footer p { flex: 1 1 20rem; max-width: 56ch; }
+@media (min-width: 981px) {
+  footer { display: grid; grid-template-columns: 15rem minmax(0, 1fr); column-gap: clamp(2rem, 4vw, 3.5rem); row-gap: 0.4rem; }
+  footer .name { grid-row: 1 / span 2; }
+  footer p, footer nav { grid-column: 2; }
+}
+/* Where a reader's own colours are forced on the page (high contrast), a filled shape takes the
+   colour of the page and is gone: every switch was an empty box, on or off, and the bars and
+   meters were blank.  The system's own colours are left alone, so these are drawn in them. */
+@media (forced-colors: active) {
+  .switch span::after { background: CanvasText; }
+  .switch input:checked + span { background: Highlight; border-color: Highlight; }
+  .switch input:checked + span::after { background: HighlightText; }
+  .bars i, .tent i, .meter i::after { background: CanvasText; }
+  .bars i.gap, .meter i { background: GrayText; }
+}
+</style>
+<script>
+%%COLOURSJS%%
+</script>
+
+<div class="sheet alive" id="sheet">
+
+  <header class="mast">
+    <div class="top">
+      <a class="name" href="index.html" aria-label="Hunch, home">hunch</a>
+      <nav aria-label="The other pages"><a href="index.html">Home</a><a href="guide.html">Guide</a><a href="examples/">Examples</a><a href="notes.html">Notes</a><a href="specimen.html" aria-current="page">Specimen</a><a href="net-check.html">Network check</a></nav>
+    </div>
+    <p class="facts"><span>Hunch Regular</span><span>Version %%VERSION%%</span><span>Monospaced, 600 units</span><span>Variable, %%AXES%% axes</span><span>%%GLYPHS%% glyphs</span></p>
+    <h1 class="wordmark on follow-letters" aria-label="Hunch">hun</h1>
+    <div class="hello on" aria-label="who are you? a font with a hunch.">who are you?</div>
+    <p class="lede">Only the solid letters on these two lines were typed. Hunch reads your text. It replies in hairline: it finishes words, answers questions, does small sums and marks misspellings. It redraws its own letters to match the mood of what you write, and it moves. Press Tab and its reply becomes your text.</p>
+    <p class="dim">All of that is stored in the font file. Nothing you type leaves this page, unless you run the optional model bridge described further down.</p>
+  </header>
+
+  <main>
+  <section aria-labelledby="h-try">
+    <h2 id="h-try">Write here</h2>
+    <div class="body try">
+      <div class="pad" id="pad" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Write in Hunch" aria-describedby="pad-about" spellcheck="false" autocapitalize="off" autocorrect="off" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false"><div class="ln">I am so happy to see you</div><div class="ln">oh great, another meeting</div><div class="ln">who are you?</div><div class="ln">send it asap, *really* good (I think)</div><div class="ln">what time is it?</div><div class="ln">12 + 9 =</div><div class="ln">I will definately recieve it tomorow</div><div class="ln">thank y</div></div>
+      <p class="vh" id="pad-about">Solid letters are yours. What the font adds in hairline is said after you stop typing, and Tab takes it.</p>
+      <p class="small" id="says" aria-hidden="true" hidden></p>
+      <div class="row" id="samples">
+        <button type="button" class="go" id="play">Type for me</button>
+        <button type="button" class="go" id="email">Read an email</button>
+        <button type="button" class="go" id="take" aria-describedby="heard">Take the reply<kbd>Tab</kbd></button>
+        <button type="button" class="go" id="fix" aria-describedby="heard">Fix every wave</button>
+        <button type="button" data-t="this is terrible and I hate it">I hate it</button>
+        <button type="button" data-t="don't worry, be happy">don't worry</button>
+        <button type="button" data-t="really? no way!! well...">really?</button>
+        <button type="button" data-t="I said NO, nooo way">I said NO</button>
+        <button type="button" data-t="thank y">thank y</button>
+        <button type="button" data-t="who are you?">who are you?</button>
+        <button type="button" data-t="7x8=">7x8=</button>
+        <button type="button" data-t="definately">definately</button>
+        <button type="button" data-t="what is the capital of Peru?">capital of Peru?</button>
+        <button type="button" data-t="send it asap, the deadline is today">asap</button>
+        <button type="button" data-t="this is *really* good (I think)">*really*</button>
+        <button type="button" data-t="i dont know teh way, its a shame">i dont know</button>
+      </div>
+      <details class="apart">
+        <summary>Switches: what the font may do</summary>
+      <div class="row" style="gap: 0.75rem 2rem;">
+        <label class="switch"><input type="checkbox" id="sw-model" checked><span></span>Font speaks</label>
+        <label class="switch"><input type="checkbox" id="sw-feel" checked><span></span>Font feels</label>
+        <label class="switch"><input type="checkbox" id="sw-colour" checked><span></span>Font colours</label>
+        <label class="switch"><input type="checkbox" id="sw-move" checked><span></span>Font moves</label>
+        <label class="switch"><input type="checkbox" id="sw-clock" checked><span></span>Tell it the time</label>
+        <label class="switch"><input type="checkbox" id="sw-eager" checked><span></span>Also guess the next word</label>
+        <label class="switch"><input type="checkbox" id="sw-bold"><span></span>Bold</label>
+        <label class="switch"><input type="checkbox" id="sw-follow" checked><span></span>Page follows the mood</label>
+        <label class="switch" id="net-row"><input type="checkbox" id="sw-net" checked><span></span>Network reads the tone</label>
+        <label class="switch" id="voice-row" hidden><input type="checkbox" id="sw-voice"><span></span>Say replies aloud</label>
+      </div>
+      </details>
+      <div class="meter" id="meter" aria-hidden="true">
+        <div data-m="joy" style="--c: var(--m-joy)">joy<i></i></div>
+        <div data-m="calm" style="--c: var(--m-calm)">calm<i></i></div>
+        <div data-m="anger" style="--c: var(--m-anger)">anger<i></i></div>
+        <div data-m="sad" style="--c: var(--m-sad)">sadness<i></i></div>
+        <div data-m="fear" style="--c: var(--m-fear)">fear<i></i></div>
+        <div data-m="loud">loud<i></i></div>
+        <div data-m="trail">trailing<i></i></div>
+        <div data-m="urgent">urgent<i></i></div>
+        <div data-m="sarcasm">sarcastic<i></i></div>
+        <div data-m="worry">worry<i></i></div>
+        <div data-m="contrast">contrast<i></i></div>
+      </div>
+      <p class="small dim" id="whole">The whole text, as the font reads it, will be summed up here.</p>
+      <p class="vh" id="heard" role="status" aria-live="polite"></p>
+      <div class="row" id="jev" hidden style="gap: 0.75rem 2rem; align-items: flex-start;">
+        <label class="switch"><input type="checkbox" id="sw-jev" checked><span></span>Ask Jev for the tone</label>
+        <label class="switch"><input type="checkbox" id="sw-big" checked><span></span>Let a larger model answer what the font cannot</label>
+        <span class="small dim" id="jev-out" role="status" style="flex-basis: 100%;">Sends each line to the models through your gateway key.</span>
+      </div>
+      <details class="apart">
+        <summary>How this pad works</summary>
+      <p class="dim small">Solid letters are yours. Hairline is the font. Every line is read on its own, and pasted text is split into one sentence per line. Type faster and the line leans into it. Each key nudges the reply into place. Press Tab at the end of a line to take the reply: a guess is finished, an answer is typed out, a misspelling is fixed. The right arrow takes one word of it. <q>Fix every wave</q> corrects every marked word in every line. The font cannot type, so the page reads the reply back out of it by measuring. That is explained under <q>Reading it back</q>. The bars are the font's own reading of the line you are on, measured the same way, the last two the network's readings, worry and contrast, which no letter is drawn by; and while you write the page's accent colour follows it. The dot beside each line is the same reading, so a pasted message shows its tone line by line.</p>
+      </details>
+    </div>
+  </section>
+
+  <div class="habits" aria-label="What the font does">
+    <div class="habit">
+      <h3><b>It feels.</b> Use a word with a mood.</h3>
+      <div class="say on">
+        <div>I am so happy to see you</div><div>this is terrible and I hate it</div>
+        <div>I feel so alone and tired</div><div>I was scared of the dark</div>
+        <div>calm down and breathe slowly</div><div>don't worry, be happy</div>
+        <div>I am a bit sad</div><div>I am so sad</div><div>I am not very happy</div>
+        <div>I feel so alone.</div><div>we won, I am so happy!</div>
+        <div>nice work today :) see you <3</div><div>I missed the train :(</div>
+        <div>stop it &gt;:( we broke up &lt;/3 I cried :'(</div>
+      </div>
+      <details class="apart">
+        <summary>How it does it</summary>
+      <p class="dim small">It knows the mood of %%MOODS%% words: joy bounces, anger leans in heavy, sadness thins and sinks, fear trembles, calm goes soft. Each mood also mixes its own colour into the ink. <q>Not</q> turns a mood over. <q>A bit</q> or <q>kind of</q> turns it down to a third. <q>So</q> or <q>very</q> is as strong as the word it leans on. A typed face is drawn as one and counts as a mood. End a sentence on a mood word, or the text on a face, and the font answers in kind.</p>
+      </details>
+    </div>
+    <div class="habit">
+      <h3><b>It inflects.</b> End the sentence your way.</h3>
+      <div class="say on">
+        <div>is it true?</div><div>no way!</div><div>no way!!</div><div>I said NO</div>
+        <div>sooo good, nooo way</div><div>well, I thought so...</div>
+        <div>this is *really* good</div><div>fine (I guess so) then</div>
+        <div>send it asap, the deadline is today</div><div>I *really* need it (no pressure)</div>
+      </div>
+      <details class="apart">
+        <summary>How it does it</summary>
+      <p class="dim small">The last letters climb toward a question mark, thicken toward an exclamation mark and thin out before trailing dots. Capitals shout. A drawn-out word waves. A word between asterisks is stressed, and words in brackets are an aside, drawn lighter. A word that hurries, such as <q>asap</q> or <q>deadline</q>, leans forward, and in the pad the whole line leans after it.</p>
+      </details>
+    </div>
+    <div class="habit">
+      <h3><b>It finishes.</b> Stop part way through a word.</h3>
+      <div class="say on">
+        <div>thank y</div><div>looki</div><div>as soon as p</div><div>I'm not s</div><div>happy b</div><div>please let me k</div><div>it was nice to m</div>
+      </div>
+      <details class="apart">
+        <summary>How it does it</summary>
+      <p class="dim small">Each word further ahead is drawn fainter, because the font is less sure of it. With the eager feature on, as it is in the pad above, it also guesses past a finished word: a longer word, or the next word after a space, where it has seen that context before. Where several words are about as likely, it shows the most common one in the faintest hairline. Tab takes whatever it shows.</p>
+      </details>
+    </div>
+    <div class="habit">
+      <h3><b>It answers.</b> End with a question mark.</h3>
+      <div class="say on">
+        <div>are you sure?</div><div>do you dream?</div><div>what is the capital of Kenya?</div>
+        <div>who wrote Hamlet?</div><div>what is the symbol for gold?</div>
+        <div>is 17 prime?</div><div>what is 14 in roman numerals?</div>
+        <div>what time is it?</div><div>what day is it?</div><div>what is the date?</div><div>what year is it?</div>
+      </div>
+      <details class="apart">
+        <summary>How it does it</summary>
+      <p class="dim small">It knows %%ANSWERS%% questions by heart: itself, capitals, element symbols, opposites, sums in words, square roots, primes, Roman numerals, general facts. Anything else gets silence, not a made-up answer. It cannot know the time, so this page tells it, and it draws what it is told.</p>
+      </details>
+    </div>
+    <div class="habit">
+      <h3><b>It adds.</b> End with an equals sign.</h3>
+      <div class="say on">
+        <div>7x8=</div><div>12 + 9 =</div><div>3-5=</div><div>84/7=</div><div>what is 12 times 12?</div>
+      </div>
+      <p class="dim small">Plus and minus up to 20, times tables up to 12, and division where it comes out whole, in symbols or in words. <q>7/2=</q> gets silence.</p>
+    </div>
+    <div class="habit">
+      <h3><b>It proofreads.</b> Misspell something.</h3>
+      <div class="say on">
+        <div>I will definately recieve it</div><div>see you tommorow, alot of thanks</div>
+        <div>I could of gone, its a shame</div><div>a apple and an car, the the end</div><div>your welcome, more then</div><div>I dont beleive thier arguement</div><div>teh</div>
+      </div>
+      <details class="apart">
+        <summary>How it does it</summary>
+      <p class="dim small">%%TYPOS%% common misspellings get a wave underneath, anywhere in the text. So do slips that only show next to another word: <q>could of</q>, <q>its a</q>, <q>a apple</q>, a word typed twice. At the end of the text it also shows the fix.</p>
+      </details>
+    </div>
+    <div class="habit">
+      <h3><b>It sets symbols.</b> Type them the plain way.</h3>
+      <div class="say on sym">
+        <div>1 -> 2 <- 3 <-> 4</div><div>x => 5, a != 6, a == 7</div><div>a <= 8 >= 9 === 10</div>
+        <div>she said "hi", it's 'fine'</div><div>yes -- no --- maybe</div>
+      </div>
+      <p class="dim small">Optional. Arrows and comparisons are the dlig feature; curly quotes and long dashes are ss03. Each symbol is as wide as the keys that made it.</p>
+    </div>
+    <div class="habit">
+      <h3><b>It travels.</b> %%DRAWN%% drawn characters.</h3>
+      <div class="say on">
+        <div>façade, naïve, Ångström, señor</div><div>Łódź, čaj, œuvre, straße, Þór</div>
+        <div>€12 ± 3 × ½ ≈ £10, 20°C, ©</div><div>¿qué? ¡sí! «bien» „gut“</div>
+      </div>
+      <p class="dim small">Western and Central European letters, currency, maths and arrows. The font's replies and moods are English only.</p>
+    </div>
+  </div>
+
+  <section aria-labelledby="h-math">
+    <h2 id="h-math">Filling in between</h2>
+    <div class="body">
+      <p>An image upscaler knows the colour at a few points and guesses every pixel between them from its neighbours. Hunch does the same along a sentence. It knows the mood at a few words and fills in the words around them.</p>
+      <div class="ramp on">
+        <div>oh oh happy oh oh</div><div>oh oh angry oh oh</div><div>oh oh sad oh oh</div>
+        <div>oh oh scared oh oh</div><div>oh oh calm oh oh</div>
+      </div>
+      <div>
+        <div class="tent" role="img" aria-label="Strength of the mood by word: one third, two thirds, full, two thirds, one third">
+          <i style="height: 33%"><span>1/3</span></i><i style="height: 66%"><span>2/3</span></i><i style="height: 100%"><span>1</span></i><i style="height: 66%"><span>2/3</span></i><i style="height: 33%"><span>1/3</span></i>
+        </div>
+        <div class="tentwords dim"><span>two before</span><span>one before</span><span>mood word</span><span>one after</span><span>two after</span></div>
+      </div>
+      <details class="apart">
+        <summary>How it fills in</summary>
+      <p class="dim small">Every letter is drawn at one third, two thirds and all of the way from neutral to each mood, by changing stroke weight, slant, rotation and height. That is %%REDRAWN%% extra drawings, all generated from the same %%DRAWN%% skeletons. Inflection uses a decay curve: the lift before a question mark falls off as e to the power of minus distance.</p>
+      </details>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-move">
+    <h2 id="h-move">Moving</h2>
+    <div class="body">
+      <p>A font has no clock, so on its own it cannot move. But a variable font has axes: numbers that whoever shows the text may change. Hunch keeps all of its motion on hidden axes. The page supplies nothing but numbers: the passing of time, your typing, the hour.</p>
+      <ul class="plain small dim">
+        <li>Joy sends a wave through the word. Each letter rides it a quarter turn behind the one before.</li>
+        <li>Anger shakes. Fear twitches, letter against letter. Calm breathes. Sadness sinks and comes back up.</li>
+        <li>A guess the font is sure of holds still. The less sure it is, the more the letters waver.</li>
+        <li>Letters jump before an exclamation mark and drift away before trailing dots. The wave under a misspelling runs along the word.</li>
+        <li>The newest character drops into place.</li>
+        <li>When you take a reply with Tab, the hairline thickens to ink before it turns into typed letters. That is an axis too: every point of the hairline outline moves outward.</li>
+        <li>Two axes listen to your hands. One is set by each key press. One follows how fast you type. Delete a lot in a hurry and the line trembles for a moment, unsure of itself.</li>
+        <li>Eleven axes carry the clock and the calendar. The font cannot know the time, so the page sets the hour, the minute, the weekday, the month, the day and the year as numbers, and the reply to <q>what time is it?</q> unfolds from seven hairline bars per digit. Where nothing tells it, it says so.</li>
+      </ul>
+      <details class="apart">
+        <summary>The CSS for it, and how this page does it</summary>
+<pre>@property --tc { syntax: "&lt;number&gt;"; inherits: true; initial-value: 0; }
+@property --ts { syntax: "&lt;number&gt;"; inherits: true; initial-value: 0; }
+@property --tj { syntax: "&lt;number&gt;"; inherits: true; initial-value: 0; }
+@keyframes c { from { --tc: 0 }  to { --tc: 1 } }   /* (1 - cos wt) / 2 */
+@keyframes s { from { --ts: -1 } to { --ts: 1 } }   /* sin wt: same swing, a quarter period late */
+@keyframes j { from { --tj: -1 } to { --tj: 1 } }   /* fast, for shaking */
+.alive {
+  animation: c .7s cubic-bezier(.37,0,.63,1) infinite alternate,
+             s .7s cubic-bezier(.37,0,.63,1) -.35s infinite alternate,
+             j .08s cubic-bezier(.37,0,.63,1) infinite alternate;
+  font-variation-settings: "TIMC" var(--tc), "TIMS" var(--ts), "JITR" var(--tj);
+}</pre>
+      <p class="dim small">That is the short way. This page moves the same three numbers in steps, because a browser makes the font anew for every set of values it meets: 48 steps to a turn where the motion is large, 24 or 12 where it is small, so that no letter jumps more than a quarter of a pixel. Each line follows only the clocks its own motion needs, and a line in which nothing moves has none. A script hands each line its numbers at each step and leaves it alone in between, and when many lines move they take their steps in turns, a dozen to a frame. A browser also drops a font the moment nothing uses it, so the page keeps the fonts of one turn in use, with hidden copies of the line; and when more lines move than it can keep fonts for, they all take coarser steps.</p>
+      <p class="dim small">With a cosine and a sine of the same clock, any glyph can follow a wave at any phase using three stored numbers. %%MOVING%% glyphs carry motion this way. Where nothing drives the axes, such as a plain text editor, the font rests in its still pose.</p>
+      </details>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-read">
+    <h2 id="h-read">Reading it back</h2>
+    <div class="body">
+      <p>A page cannot ask a font which glyphs it chose. The reply is on screen, yet no script can copy it, no key can accept it and no screen reader can speak it. Hunch has one more hidden axis for that. It lets the page read the reply by measuring the line.</p>
+      <div class="probe on" id="probe-in" contenteditable="true" role="textbox" aria-label="Text to read back" spellcheck="false" autocapitalize="off" autocorrect="off" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false">who are you?</div>
+      <div class="bars" id="probe-bars" role="img" aria-label="Widths measured, one bar per character of the reply"></div>
+      <p class="small" id="probe-out" role="status">Type above. The reply will be read back here as ordinary text.</p>
+      <p class="small dim" id="probe-feel">The feeling it measures will be listed here.</p>
+      <details class="apart">
+        <summary>How the reading back works</summary>
+      <p class="dim small">On the PROB axis at position k, the k-th character of the reply, and no other, grows wider by ten units times its place in the hairline alphabet: 10 for a, 20 for b, and so on. The page sets the same line 45 times off screen, once at rest and once per position, and compares the widths. Each bar above is one measurement, and its height is the letter. At rest every reply has no width at all, so the text you see never moves. This is how Tab takes a reply in the pad at the top, and how the reply is handed to a screen reader.</p>
+      <p class="dim small">Eight more positions report feeling: the five moods, loud, trailing off and urgent. There, every letter drawn in a mood grows wider by its strength, so the extra width of the whole line says how much of it is in that mood. That is where the bars under the pad come from, and why the accent colour of this page can follow the line you are writing. No model is asked. With hunch.js, any element gets the same reading as an attribute and a colour your own CSS can use. One last position says whether the font is drawing the time or the date here, so the page can write that reply out too.</p>
+      <p class="dim small">Proofreading a whole line works the same way. With feature ss05 on, every marked word says its fix wherever it stands, not only at the end. The page reads the line back one word longer each time and applies what it hears. The fixes themselves are only in the font. One of them is never shown while you type, because it would nag: a lone lowercase <q>i</q> becomes <q>I</q>.</p>
+      </details>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-net">
+    <h2 id="h-net">Inside the network</h2>
+    <div class="body">
+      <p>The tone of a line is read by a small neural network, and the network is in the font. Its weights were learned from %%NETSENT%% everyday sentences that two outside models labelled. No model runs while you type: the text engine does the arithmetic.</p>
+      <div class="probe on" id="net-in" contenteditable="true" role="textbox" aria-label="A line for the network to read" spellcheck="false" autocapitalize="off" autocorrect="off" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" style="font-feature-settings: 'calt' 1, 'liga' 1, 'kern' 1, 'ss06' 1;">I am not happy about this</div>
+      <div class="ex" id="net-ex" role="group" aria-label="Lines to try">
+        <button type="button">I am not happy about this</button>
+        <button type="button">I am happy, not sad</button>
+        <button type="button">I am sad, not happy</button>
+        <button type="button">Love how the garden looks this spring</button>
+        <button type="button">Love how the printer jams every time I need it</button>
+        <button type="button">oh great, another meeting</button>
+        <button type="button">send it asap, the deadline is today</button>
+        <button type="button">Glad you could finally join us</button>
+      </div>
+      <div class="netfig" id="net-fig" role="img" aria-label="The network: the words of the line on the left, twelve hidden units in the middle, seven tones on the right"></div>
+      <p class="small" id="net-out" role="status">Type above. The numbers the font computes will be listed here.</p>
+      <details class="apart">
+        <summary>What the figure and the numbers show</summary>
+      <ul class="plain small dim">
+        <li><span class="lead">Layer one is a width.</span> Every word the font knows has %%NETK%% learned weights, stored as extra width on a hidden axis. The engine adds the widths of a line as it lays it out. That sum is a dot product: %%NETFEATS%% words and marks, times %%NETK%% hidden units.</li>
+        <li><span class="lead">Order is a second set of widths.</span> A word can weigh differently by what stands before it: after a given word (<q>oh great</q>), within three words of a negation (<q>not at all happy</q>), or at the start of the line. Each case is a positioning rule in the font that adds a learned correction to the word, on the same hidden axis: %%NETORDER%% corrections in all. The arcs in the figure are those cases, found by measuring.</li>
+        <li><span class="lead">The page is only a wire.</span> It measures the %%NETK%% sums and writes them, unchanged, onto %%NETK%% more axes. A font cannot hand one of its own measurements to one of its own axes.</li>
+        <li><span class="lead">Layer two is the axis-mapping table.</span> Version 2 of that table lets one axis be a weighted sum of ramps over other axes. Each hidden unit is two ramps: nothing up to a threshold, then rising. Six tone axes are weighted sums of those ramps.</li>
+        <li><span class="lead">Watch it anywhere.</span> The button in the corner of the window opens the same figure, small. It follows whichever line you are typing, here or in the pad at the top.</li>
+        <li><span class="lead">The look follows the tones.</span> Each tone axis draws the letters with a pen of its own (since 5.58), a typeface of its own at full strength. Tones mix, so the mood of a line is a smooth surface and not three steps. The colour is the one thing the page adds: it reads the six tones back off the font and mixes the ink from them.</li>
+      </ul>
+      </details>
+      <details class="apart">
+        <summary>How good is it</summary>
+      <div class="scroll">%%NETRESULTS%%</div>
+      <p class="dim small">Each row counts the lines that were read the way they were meant, on lines the network never saw. A line written by hand counts as what it was written to be; an everyday one counts where two separate readings of it agree. The larger model read the same lines with nothing but the words in front of it: its column is about as far as a student of it can get. The sarcastic sentences mean the opposite of what their words say. The ones written by hand come from a different writer than the lessons, so they are the harder and the fairer test.</p>
+      </details>
+      <details class="apart">
+        <summary>Where it fails</summary>
+      <ul class="plain small">%%NETMISSES%%</ul>
+      <p class="dim small">The network adds up words, and it knows three things about their order: the word before, a negation shortly before, and the start of the line. %%NETGAIN%% So it now tells <q>Love how the printer jams</q> from <q>Love how the garden looks</q>, by the words that follow the praise. It still cannot follow a thought across a line: sarcasm that names nothing going wrong (<q>Glad you could finally join us</q>) reads as it is written, and about one sincere line in seven that opens like a sarcastic one is taken for sarcasm. A racing heart reads as fear whether the ride was fun or not. Words the font does not know weigh nothing. Where a browser does not apply version 2 of the table, the page runs layer two itself from the same numbers and sets the tone axes directly; the line under the figure says which is happening here.</p>
+      </details>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-mix">
+    <h2 id="h-mix">A mix of models</h2>
+    <div class="body">
+      <p>Hunch is several kinds of thinking, each working at its own speed.</p>
+      <ul class="plain">
+        <li><span class="lead">Slow, ahead of time.</span> A large language model wrote the word lists, phrases, answers and mood words. None of that runs while you type.</li>
+        <li><span class="lead">Instant, inside the font.</span> Those lists are compiled into the font's own rules. That is everything above this section, and it works offline.</li>
+        <li><span class="lead">Fast, from outside.</span> Optional. Jev, a System One decision model, reads each line and answers three questions in one call: which mood, how strong, how urgent. It takes about a quarter of a second. The page turns the answers into font settings.</li>
+        <li><span class="lead">Slower, from outside.</span> Optional. When a line ends in a question the font has no stored answer for, a larger language model replies in one line, in about a second. The page sets that reply in the font's hairline voice.</li>
+      </ul>
+      <details class="apart">
+        <summary>The switches for an outside judge</summary>
+      <p class="dim small">The font has ten switches for an outside judge. Features ss11 to ss15 set a whole run to joy, calm, anger, sadness or fear at two thirds strength, and ss16 to ss20 at one third. They run before the font's own reading, so the outside judge can overrule the word list, for example on sarcasm. Where both agree, the word still peaks. Urgency holds the lean. Feature ss04 sets any text in the hairline voice.</p>
+      <p class="dim small">These two need a network call and a key, so they only run from the small local server in tools/serve.py. A published copy of this page never calls a model.</p>
+      </details>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-how">
+    <h2 id="h-how">How it works</h2>
+    <div class="body">
+      <p>A font cannot compute while you type. It can only swap glyphs for other glyphs by fixed rules. So everything Hunch can say is worked out when the font is built, and stored as a glyph.</p>
+      <ol class="steps">
+        <li>
+          <div class="strip"><span class="cells" data-cells="1 1 1 1 1 1 1"></span><span class="txt">thank y</span></div>
+          <p class="small dim">You type seven characters. The font sees seven glyphs.</p>
+        </li>
+        <li>
+          <div class="strip"><span class="cells" data-cells="1 4s 1 1"></span><span class="txt">thank y</span></div>
+          <p class="small dim">The letters of a word merge, one per rule pass, into a single glyph that still draws them. That glyph is a position in a tree of %%WORDS%% words. The first letter stays apart so capitals keep working.</p>
+        </li>
+        <li>
+          <div class="strip"><span class="cells" data-cells="1 6s"></span><span class="txt">thank y</span></div>
+          <p class="small dim">At the very end of the text, the last two or three words merge again into one glyph that stands for the whole context: after <q>thank</q>, starting with <q>y</q>.</p>
+        </li>
+        <li>
+          <div class="strip"><span class="cells" data-cells="1 6s 6g"></span><span class="txt on">thank y</span></div>
+          <p class="small dim">That glyph is replaced by itself plus hairline glyphs that draw the stored reply. They have no width, so the caret and the layout do not move.</p>
+        </li>
+      </ol>
+      <details class="apart">
+        <summary>Questions, sums, misspellings and mood</summary>
+      <p class="dim small">Questions, sums and misspellings use the same trick. A whole question merges into one glyph, and that glyph carries its answer.</p>
+      <p class="dim small">Mood is a state that runs through the text. A mood word marks its first letter. Each letter then copies the letter before it, and each word copies the word before it one step weaker. Rises and sinks are position rules, so the letters move without changing width.</p>
+      </details>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-spec">
+    <h2 id="h-spec">Inside the file</h2>
+    <div class="body">
+      <dl class="spec">
+        <div><dt>Drawn glyphs</dt><dd>%%DRAWN%%</dd></div>
+        <div><dt>Glyphs in total</dt><dd>%%GLYPHS%%</dd></div>
+        <div><dt>Words known</dt><dd>%%WORDS%%</dd></div>
+        <div><dt>Word states</dt><dd>%%PREFIX%%</dd></div>
+        <div><dt>Context states</dt><dd>%%CONTEXT%%</dd></div>
+        <div><dt>Questions known</dt><dd>%%ANSWERS%%</dd></div>
+        <div><dt>Sums known</dt><dd>%%SUMS%%</dd></div>
+        <div><dt>Misspellings known</dt><dd>%%TYPOS%%</dd></div>
+        <div><dt>Mood words known</dt><dd>%%MOODS%%</dd></div>
+        <div><dt>Letters redrawn for mood</dt><dd>%%REDRAWN%%</dd></div>
+        <div><dt>Glyphs that move</dt><dd>%%MOVING%%</dd></div>
+        <div><dt>Axes</dt><dd>%%AXES%%</dd></div>
+        <div><dt>Neighbour rules for slips</dt><dd>%%SLIPS%%</dd></div>
+        <div><dt>Stored replies</dt><dd>%%PRED%%</dd></div>
+        <div><dt>Rule tables</dt><dd>%%LOOKUPS%%</dd></div>
+        <div><dt>Size as WOFF2</dt><dd>%%WOFF2%% KB</dd></div>
+        <div><dt>Size as TTF</dt><dd>%%TTF%% MB</dd></div>
+      </dl>
+      <p class="dim small">The guessing is an n-gram model: a ranked word list plus two-word and three-word contexts. Answers, sums, fixes and moods are plain lists. It is far smaller than a neural network and it cannot reason about anything new.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-set">
+    <h2 id="h-set">Character set</h2>
+    <div class="body">
+      <div class="set">%%SET%%</div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-use">
+    <h2 id="h-use">Use it</h2>
+    <div class="body">
+      <p>Install <span class="dim">dist/Hunch-Regular.ttf</span> and <span class="dim">dist/Hunch-Bold.ttf</span> like any font, or load the WOFF2 files on a page. Bold is the same skeletons under a heavier pen, and it knows everything Regular knows. Replies are the <span class="dim">calt</span> feature. Feeling is <span class="dim">liga</span> and <span class="dim">kern</span>. Browsers and macOS apps turn all three on by default.</p>
+<pre>@font-face {
+  font-family: "Hunch";
+  src: url("Hunch-Regular.woff2") format("woff2");
+}
+input       { font-family: "Hunch", monospace; }
+.silent     { font-feature-settings: "calt" 0, "liga" 0, "kern" 0; }  /* plain monospace */
+.unmoved    { font-feature-settings: "liga" 0, "kern" 0; }            /* replies, no feeling */
+.eager      { font-feature-settings: "ss01" 1; }                      /* also guess the next word (single lines) */
+.italic     { font-variation-settings: "slnt" -10; }                  /* the lean is a normal axis too */
+.angry      { font-feature-settings: "ss13" 1; }                      /* a whole run in one mood: ss11 to ss20 */
+.coloured   { font-feature-settings: "ss02" 1; }                      /* mood colour, red proofreading wave */
+.symbols    { font-feature-settings: "dlig" 1, "ss03" 1; }            /* arrows, comparisons, curly quotes, dashes */
+.voice      { font-feature-settings: "calt" 0, "liga" 0, "ss04" 1; }  /* your own text in the hairline voice */</pre>
+      <p>For a page of your own, <span class="dim">dist/hunch.js</span> supplies the clock, the time of day and the typing rhythm in one tag:</p>
+<pre>&lt;script src="hunch.js" data-font="Hunch-Regular.woff2" data-font-bold="Hunch-Bold.woff2"&gt;&lt;/script&gt;
+&lt;p data-hunch&gt;thank y&lt;/p&gt;
+&lt;div data-hunch contenteditable&gt;&lt;/div&gt;
+&lt;input data-hunch&gt;
+&lt;style&gt;
+  [data-hunch-mood="anger"] { background: #fff0f0; }                   /* the font's reading, as an attribute */
+  [data-hunch]              { border-color: var(--hunch-mood, gray); }  /* and as a colour */
+&lt;/style&gt;
+&lt;script&gt;
+  Hunch.read('who are you?')                  // " a font with a hunch."
+  Hunch.mood(Hunch.feel('I hate this'))       // { mood: "anger", strength: 2.4 }
+&lt;/script&gt;</pre>
+      <details class="apart">
+        <summary>Things to know before you use it</summary>
+      <ul class="plain small dim">
+        <li>Guesses, answers and fixes appear only at the end of a run of text. The font cannot see the caret. The wave under a misspelling appears anywhere.</li>
+        <li>With hunch.js on the page, Tab takes the reply in any editable element, input or textarea. Where there is no reply, Tab moves focus as usual.</li>
+        <li>Replies are lowercase English. Words in capitals and other languages get none.</li>
+        <li>Mood is read from single words plus a few modifiers (<q>not</q>, <q>a bit</q>, <q>so</q>). It does not understand sarcasm, and a word with two meanings always gets the same mood.</li>
+        <li>A reply has no width, so it is cut off where its container ends.</li>
+        <li>Where text wraps, the font is handed one row at a time and takes the end of each row for the end of the text. So by default it only finishes a word that is not yet a word, answers and fixes: none of those can sit at a soft break. Guessing the next word is the eager feature, meant for single lines. This page and hunch.js switch it off on lines that wrap.</li>
+        <li>Letter spacing other than zero switches all of this off in most browsers.</li>
+        <li>Motion needs something to drive the axes. Browsers can. Most desktop apps cannot, and there the font is still.</li>
+        <li>Animating a font redraws the text every frame. Keep it to short text.</li>
+        <li>The letters cover Western and Central European languages. The replies, moods and proofreading know English only.</li>
+      </ul>
+      </details>
+    </div>
+  </section>
+
+  </main>
+
+  <footer>
+    <a class="name" href="index.html" aria-label="Hunch, home">hunch</a>
+    <p>Hunch %%VERSION%%. Outlines and data made for this font.</p>
+    <nav aria-label="The other pages, again"><a href="index.html">Home</a><a href="guide.html">Guide</a><a href="examples/">Examples</a><a href="notes.html">Notes</a><a href="net-check.html">Network check</a></nav>
+  </footer>
+</div>
+
+<script>
+%%FOLLOWJS%%
+</script>
+<script>
+%%NETFIG%%
+</script>
+<script>
+(function () {
+  function byId(id) { return document.getElementById(id); }
+  var pad = byId('pad'), sheet = byId('sheet'), play = byId('play');
+  var sw = { speak: byId('sw-model'), feel: byId('sw-feel'), colour: byId('sw-colour'), move: byId('sw-move'),
+             eager: byId('sw-eager'), jev: byId('sw-jev'), big: byId('sw-big') };
+  var jevRow = byId('jev'), jevOut = byId('jev-out');
+  var current = null, meter = null;                    // the line being written; the mood meter (set up below)
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---- lines: every child of the pad is one line, and each line keeps its own state ----
+  var state = new WeakMap();
+  function lines() { return Array.prototype.slice.call(pad.children); }
+  function textOf(ln) { return ln.textContent.replace(/ /g, ' '); }
+  function st(ln) {
+    var s = state.get(ln);
+    if (!s) {                         // a new line (Enter copies the old line's styling: drop it)
+      s = { ambient: '', floor: 0, asked: null, seq: 0, say: '', wondered: null, rseq: 0, note: '', asks: 0,
+            unsure: 0, cuts: [] };
+      state.set(ln, s);
+      ln.removeAttribute('style');
+    }
+    return s;
+  }
+  function newLine(text) {
+    var d = document.createElement('div');
+    d.className = 'ln';
+    if (text) { d.textContent = text; } else { d.appendChild(document.createElement('br')); }
+    return d;
+  }
+  function caretToEnd(ln) {
+    var r = document.createRange();
+    r.selectNodeContents(ln);
+    r.collapse(false);
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(r);
+  }
+  function tidy() {
+    var kids = Array.prototype.slice.call(pad.childNodes);
+    kids.forEach(function (n) {
+      if (n.nodeType === 3 || n.nodeName !== 'DIV') {             // stray text or markup: make it a line
+        var d = newLine(n.textContent);
+        pad.replaceChild(d, n);
+        caretToEnd(d);
+      }
+    });
+    if (!pad.firstChild) { pad.appendChild(newLine('')); caretToEnd(pad.firstChild); }
+    var act = activeLine(), fresh = 0;
+    lines().forEach(function (ln) {
+      // A line is a .ln and nothing else it was pasted with; but the two classes the page itself
+      // gives a line stay (.told: it shows the time; .read: it has been read, and glides).  Taken
+      // off at every key, a line that showed the time lost it whenever another line was typed in.
+      if (!ln.classList.contains('ln') || ln.className.replace(/\b(ln|told|read)\b/g, '').trim()) {
+        ln.className = ['ln', 'told', 'read'].filter(function (c) { return c === 'ln' || ln.classList.contains(c); }).join(' ');
+      }
+      if (state.get(ln) || ln.hunchNew) { return; }
+      // Lines that have just arrived (a text pasted in) are read a few a frame, after the line the
+      // caret is in and the first two: read all at once, thirty lines stopped the page for a third
+      // of a second.
+      if (ln === act || fresh++ < 2) { applyLine(ln); return; }
+      ln.hunchNew = true;
+      newQueue.push(ln);
+      if (!newTick) { newTick = requestAnimationFrame(newMore); }
+    });
+  }
+  var newQueue = [], newTick = 0;
+  function newMore() {
+    var began = performance.now(), ln;
+    newTick = 0;
+    while (newQueue.length && performance.now() - began < 6) {
+      ln = newQueue.shift();
+      ln.hunchNew = false;
+      if (ln.isConnected && !state.get(ln)) { applyLine(ln); }
+    }
+    if (newQueue.length) { newTick = requestAnimationFrame(newMore); }
+  }
+  // A font sees the end of every wrapped row as the end of the text, so on a line that wraps the
+  // guess after a space would also show at each soft break.  Lines that wrap go without it.
+  function wraps(ln) {
+    var lh = parseFloat(window.getComputedStyle(ln).lineHeight);
+    return lh > 0 && ln.offsetHeight > 1.6 * lh;
+  }
+  function applyLine(ln) {
+    var s = st(ln), f = sw.feel.checked ? 1 : 0, m = sw.speak.checked ? 1 : 0;
+    s.wraps = wraps(ln);
+    var net = f && typeof netOn === 'function' && netOn();            // the network reads the tone: the word lists stand down
+    ln.style.fontFeatureSettings = '"calt" ' + m + ', "liga" ' + f + ', "kern" ' + f +
+      ', "ss01" ' + (m && sw.eager.checked && !s.wraps ? 1 : 0) + ', "ss02" ' + (sw.colour.checked ? 1 : 0) + (blocks() ? ', "cv01" 1' : '') +
+      (net ? ', "ss06" 1' : '') +
+      (f && !net && (s.ambient || s.unsure) ? ', "' + (s.ambient || 'ss20') + '" 1' : '');
+    if (meter) { if (ln === current) { feelLine(ln); } else { markLine(ln); } }     // what is drawn changed: measure again
+  }
+  // how you type is tone too: a burst of deleting makes the line unsure of itself for a moment
+  function hesitate(ln) {
+    var s = st(ln), now = performance.now();
+    s.cuts = s.cuts.filter(function (t) { return now - t < 2200; });
+    s.cuts.push(now);
+    if (s.cuts.length < 5 || still || !sw.move.checked) { return; }
+    clearTimeout(s.unsure);
+    s.unsure = setTimeout(function () { s.unsure = 0; if (ln.isConnected) { applyLine(ln); } }, 2600);
+    applyLine(ln);
+  }
+  function applyAll() { lines().forEach(applyLine); sw.eager.disabled = !sw.speak.checked; }
+  function activeLine() {
+    var sel = window.getSelection();
+    if (!sel || !sel.rangeCount) { return null; }
+    var n = sel.anchorNode;
+    while (n && n.parentNode !== pad) { n = n.parentNode; }
+    return (n && n.nodeType === 1) ? n : null;
+  }
+
+  // ---- typing rhythm -> two axes, on the line being typed.  KICK jumps to 1 on a key and
+  //      falls back; the lean follows typing speed and relaxes when you stop. ----
+  var active = null, activePx = 16, energy = 0, kick = 0, lastKey = 0, lastFrame = 0, running = false, leanNow = null;
+  // how far a line leans at rest: an outside model's verdict of urgency, or the font's own reading
+  function floorOf(ln) {
+    var s = st(ln);
+    return Math.max(s.floor, (s.rush && sw.move.checked && !still) ? 0.45 : 0);
+  }
+  function rest(ln) {
+    if (ln && ln.isConnected) {
+      ln.style.setProperty('--kick', '0');
+      ln.style.setProperty('--slnt', (-14 * floorOf(ln)).toFixed(2));
+    }
+  }
+  function frame(now) {
+    var dt = Math.min(64, now - lastFrame);
+    lastFrame = now;
+    kick *= Math.exp(-dt / 110);
+    energy *= Math.exp(-dt / 900);
+    if (active && active.isConnected) {
+      // Every new value is a font the browser has to make.  So the values go in steps that move a
+      // letter a quarter of a pixel at most, at the size of the type: the kick moves one up to 200
+      // units, a degree of lean 12 (measured off the font).  And no long tail.
+      var kn = Math.max(4, Math.ceil(200 * activePx / 1000 / 0.25)), lq = Math.max(1, Math.floor(4000 * 0.25 / (12 * activePx)));
+      // (the lean holds its step until it is three quarters of a step off: wavering between two
+      // neighbours at a steady pace, it made every step of the kick a new font at each key)
+      var lean = 14 * Math.max(energy, floorOf(active));
+      if (leanNow === null || Math.abs(lean - leanNow) >= 0.1875 * lq) { leanNow = Math.round(4 * lean / lq) * lq / 4; }
+      var kv = String(Math.round(kick * kn) / kn);
+      if (active.hunchKick !== kv + '|' + leanNow) { active.hunchKick = kv + '|' + leanNow; spend(1); }      // a font for this frame only
+      active.style.setProperty('--kick', kv);
+      active.style.setProperty('--slnt', String(-leanNow));
+    }
+    if (kick > 0.01 || energy > 0.02) { requestAnimationFrame(frame); }
+    else { running = false; leanNow = null; rest(active); keepSoon(); }
+  }
+  function keyPulse(ln) {
+    if (still || !sw.move.checked || !ln) { return; }
+    if (ln !== active) { rest(active); active = ln; leanNow = null; activePx = parseFloat(window.getComputedStyle(ln).fontSize) || 16; }
+    var now = performance.now(), gap = now - lastKey;
+    lastKey = now;
+    var speed = Math.max(0, Math.min(1, (280 - gap) / 200));     // 80 ms between keys = flat out
+    energy += 0.4 * (speed - energy);
+    kick = 1;
+    if (!running) { running = true; lastFrame = now; requestAnimationFrame(frame); }
+  }
+
+  // ---- an outside opinion: a fast decision model reads each line.
+  //      Only when tools/serve.py is serving this page; otherwise this stays hidden and silent. ----
+  var MOODS = { joy: ['ss16', 'ss11'], calm: ['ss17', 'ss12'], anger: ['ss18', 'ss13'],
+                sadness: ['ss19', 'ss14'], fear: ['ss20', 'ss15'] };
+  var SURE = 0.6;                    // below this the model is guessing; leave the font to itself
+  var QUIET = { mood: 'neutral', strength: 0, urgent: 0 };
+  var bridge = false, toneTimer = null, settleTimer = null, shown = null;
+  function show(ln) {
+    if (!bridge || !ln || !ln.isConnected) { return; }
+    shown = ln;
+    var s = st(ln);
+    jevOut.textContent = 'Line ' + (lines().indexOf(ln) + 1) + ': ' + (s.say || 'not read yet.') + (s.note ? ' ' + s.note : '');
+  }
+  function verdict(ln, d, say) {
+    var s = st(ln), sure = d.confidence === undefined || d.confidence >= SURE;
+    s.ambient = (sure && MOODS[d.mood] && d.strength >= 0.7) ? MOODS[d.mood][d.strength >= 1.7 ? 1 : 0] : '';
+    s.floor = (!still && sw.move.checked && d.urgent > 0.6) ? 0.6 * d.urgent : 0;
+    s.asks = d.asks || 0;
+    s.say = say;
+    applyLine(ln);
+    if (!(running && ln === active)) { rest(ln); }
+    if (ln === shown || !shown) { show(ln); }
+  }
+  // while a word is still being typed, judge only the finished words before it
+  function finished(text) { return /[A-Za-z']$/.test(text) ? text.replace(/\s*\S+$/, '') : text; }
+  function ask(ln, text) {
+    if (!bridge || !ln || !ln.isConnected) { return; }
+    var s = st(ln);
+    text = (typeof text === 'string' ? text : textOf(ln)).trim();
+    if (!sw.jev.checked) { s.seq++; s.asked = null; verdict(ln, QUIET, 'Jev is off. The font decides alone.'); return; }
+    if (text.length < 3) { s.seq++; s.asked = null; verdict(ln, QUIET, 'Jev is waiting for a few words.'); return; }
+    if (text === s.asked) { return; }
+    s.asked = text;
+    var seq = ++s.seq;
+    fetch('tone', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: text }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (seq !== s.seq) { return; }                       // a newer keystroke already asked again
+        if (d.error) { s.asked = null; verdict(ln, QUIET, 'Jev did not answer: ' + d.error); return; }
+        var pct = Math.round(d.confidence * 100) + '% sure';
+        var asked = d.asks > 0.85 && !/\?\s*$/.test(text);
+        verdict(ln, d, d.confidence < SURE
+          ? 'Jev is not sure (' + d.mood + ', ' + pct + '). The font decides alone. ' + d.ms + ' ms.'
+          : 'Jev says ' + d.mood + ' (' + pct + '), strength ' + d.strength.toFixed(1) + ' of 3' +
+            (d.urgent > 0.6 ? ', urgent' : '') + '. ' + (d.cached ? 'Remembered.' : d.ms + ' ms.'));
+        if (asked) { wonder(ln); }                         // no question mark, but it is a question
+      })
+      .catch(function () { if (seq === s.seq) { s.asked = null; verdict(ln, QUIET, 'Jev did not answer.'); } });
+  }
+  // a question the font has no stored answer for goes to a larger language model; its one-line
+  // reply is set after the line in the font's hairline voice
+  function forget(ln) {
+    var s = st(ln);
+    s.rseq++; s.wondered = null; s.note = '';
+    ln.removeAttribute('data-reply');
+  }
+  function wonder(ln) {
+    if (!bridge || !ln || !ln.isConnected) { return; }
+    var s = st(ln), text = textOf(ln).trim();
+    // a question mark, or Jev judging that the line asks something with a short factual answer
+    if (!sw.big.checked || text.length < 6 || /=\s*$/.test(text) || !(/\?$/.test(text) || s.asks > 0.85)) { forget(ln); return; }
+    if (text === s.wondered) { return; }
+    s.wondered = text;
+    var seq = ++s.rseq;
+    fetch('answer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: text }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (seq !== s.rseq) { return; }
+        if (d.known) { s.note = 'The font answered this one itself.'; }
+        else if (d.error || !d.reply) { s.note = 'The larger model did not answer.'; }
+        else {
+          ln.setAttribute('data-reply', ' ' + d.reply);
+          s.note = 'Answer from ' + d.model + (d.cached ? ', remembered.' : ' in ' + d.ms + ' ms.');
+        }
+        if (ln === shown) { show(ln); }
+      })
+      .catch(function () { if (seq === s.rseq) { s.note = 'The larger model did not answer.'; } });
+  }
+  function queueTone(ln) {
+    clearTimeout(toneTimer); clearTimeout(settleTimer);
+    toneTimer = setTimeout(function () { ask(ln, finished(textOf(ln))); }, 140);     // at each finished word
+    settleTimer = setTimeout(function () { ask(ln); wonder(ln); }, 900);             // and once you pause
+  }
+  function askAll() { lines().forEach(function (ln) { st(ln).asked = null; ask(ln); wonder(ln); }); }
+
+  // ---- reading the font back.  A page cannot see which glyphs a font chose, but it can measure.
+  //      On the PROB axis, the reply glyph at position k (and no other) gains a width that spells
+  //      its letter.  So the same line is set once per position, off screen, and the widths compared. ----
+  var PROBE = '%%PROBE%%', REPLY_MAX = %%MAXREPLY%%, bench = null;
+  // Every font a page has in use takes some megabytes, and this bench has one for each position of
+  // a reply.  So it reads eight positions at a time and stops at the first empty block (no reply
+  // has eight blanks in a row): a line with a short reply, or none, never makes the other fonts.
+  // And a position past the eighth lets its font go when it has stood unused for REST ms.  The first
+  // eight, and the benches that every key asks, keep theirs: typing never waits for a font.
+  var REST = 8000, rested = [], restTimer = 0;
+  function lend(node) {
+    if (node.out) { node.style.display = ''; node.out = false; }
+    node.used = performance.now();
+    if (node.rests === undefined) { node.rests = rested.push(node); }
+    if (!restTimer) { restTimer = setTimeout(restAll, REST); }
+  }
+  function restAll() {
+    var t = performance.now(), more = false;
+    restTimer = 0;
+    rested.forEach(function (node) {
+      if (node.out) { return; }
+      if (t - node.used >= REST) { node.style.display = 'none'; node.out = true; } else { more = true; }
+    });
+    if (more) { restTimer = setTimeout(restAll, REST); }
+  }
+  // Safari cuts a line at its spaces (U+0020) before the font sees it, so no rule of the font can
+  // look from one word to the next, and Firefox cuts it at no-break spaces (U+00A0), which the font
+  // draws with the same glyph.  So, as dist/hunch.js does, the page asks once which of the two the
+  // font hears whole here, and every bench measures with that one.  asIs: the text as the page shows it.
+  var joiner = null, cutsWords = null;
+  function settle() {
+    var plain, glued;
+    if (joiner !== null || !fontIn) { return; }
+    plain = readBack('who are you?', false, false, true);
+    glued = readBack('who\u00a0are\u00a0you?', false, false, true);
+    if (!plain && !glued) { return; }
+    joiner = plain ? ' ' : '\u00a0';
+    cutsWords = !plain;
+    // the lines were set before this was known: where the browser cuts at spaces, set them again,
+    // without the font's guess at the next word (see applyLine)
+    if (cutsWords) { setTimeout(function () { lines().forEach(applyLine); }, 0); }
+  }
+  function glue(text, asIs) {
+    text = String(text);
+    if (asIs) { return text; }
+    settle();
+    return joiner === '\u00a0' ? text.replace(/ /g, joiner) : text;
+  }
+  function readBack(text, eager, spell, asIs) {
+    var k, d, out = '', kids, base, from, to = 0, block;
+    if (!text) { return ''; }
+    text = glue(text, asIs);
+    if (!bench) {
+      bench = document.createElement('div');
+      bench.className = 'bench';
+      bench.setAttribute('aria-hidden', 'true');
+      for (k = 0; k <= REPLY_MAX; k++) {
+        d = document.createElement('span');
+        d.style.fontVariationSettings = '"PROB" ' + k;
+        bench.appendChild(d);
+      }
+      document.body.appendChild(bench);
+    }
+    bench.style.fontFeatureSettings = '"calt" 1, "liga" 0, "kern" 0, "ss01" ' + (eager ? 1 : 0) + ', "ss05" ' + (spell ? 1 : 0);
+    kids = bench.children;
+    kids[0].textContent = text;
+    base = kids[0].getBoundingClientRect().width;
+    for (from = 1; from <= REPLY_MAX; from += 8) {
+      to = Math.min(REPLY_MAX, from + 7);
+      for (k = from; k <= to; k++) {
+        if (from > 1) { lend(kids[k]); }
+        kids[k].textContent = text;
+      }
+      block = '';
+      for (k = from; k <= to; k++) {
+        d = Math.round(kids[k].getBoundingClientRect().width - base);
+        block += (d > 0 && d <= PROBE.length) ? PROBE.charAt(d - 1) : ' ';
+      }
+      out += block;
+      if (!block.trim()) { break; }
+    }
+    for (k = 0; k <= to; k++) { kids[k].textContent = ''; }
+    return out.replace(/\s+$/, '');
+  }
+  // what a line becomes when its reply is taken: a guess or an answer is added, a fix replaces the word
+  function taken(text, reply) {
+    var fix = /^\s*→\s*(.+)$/.exec(reply), word;
+    if (!fix) { return text + reply; }
+    if (fix[1] === 'once') { return text.replace(/\s+[A-Za-z'’]+$/, ''); }
+    word = /[A-Za-z'’]+$/.exec(text);
+    if (!word) { return text; }
+    return text.slice(0, word.index) +
+      (/^[A-Z]/.test(word[0]) ? fix[1].charAt(0).toUpperCase() + fix[1].slice(1) : fix[1]);
+  }
+  // Proofread a whole line.  With feature ss05 every mark says its fix wherever it stands, so the
+  // page reads each growing prefix back and applies what it hears, left to right.
+  // "-> fix" replaces the marked word, "= fix" the word before the last one, "-> once" drops a repeat.
+  function proofread(text) {
+    var done = 0, guard = 0, changed = true, re, m, end, head, said, fix, words, w, target, word = /[A-Za-z'’]+/g;
+    while (changed && guard++ < 60) {
+      changed = false;
+      re = /\S+/g;
+      while ((m = re.exec(text))) {
+        end = m.index + m[0].length;
+        if (end <= done) { continue; }
+        head = text.slice(0, end);
+        said = readBack(head + ' ', false, true).replace(/^\s+/, '');
+        if (!said) { done = end; continue; }
+        fix = said.slice(1).replace(/^\s+/, '');
+        words = [];
+        word.lastIndex = 0;
+        while ((w = word.exec(head))) { words.push(w); }
+        target = words[words.length - (said.charAt(0) === '=' ? 2 : 1)];
+        if (!target || !fix) { done = end; continue; }
+        if (fix === 'once') {
+          text = text.slice(0, target.index).replace(/\s+$/, '') + text.slice(target.index + target[0].length);
+        } else {
+          if (/^[A-Z]/.test(target[0])) { fix = fix.charAt(0).toUpperCase() + fix.slice(1); }
+          text = text.slice(0, target.index) + fix + text.slice(target.index + target[0].length);
+        }
+        done = Math.min(target.index, text.length);
+        changed = true;
+        break;
+      }
+    }
+    return text;
+  }
+  function caretAtEnd(el) {
+    var sel = window.getSelection(), r;
+    if (!sel || !sel.rangeCount || !sel.isCollapsed || !el.contains(sel.focusNode)) { return false; }
+    r = document.createRange();
+    r.selectNodeContents(el);
+    r.setStart(sel.focusNode, sel.focusOffset);
+    return r.toString() === '';
+  }
+  // change a line's text by typing the difference, so the browser's own undo still works
+  function retype(el, text, next) {
+    var same = 0, node, r, sel, done = false;
+    while (same < text.length && same < next.length && text.charAt(same) === next.charAt(same)) { same++; }
+    el.normalize();
+    node = el.firstChild;
+    if (node && node.nodeType === 3 && node === el.lastChild && node.data.length === text.length) {
+      r = document.createRange();
+      r.setStart(node, same);
+      r.setEnd(node, text.length);
+      sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(r);
+      try {
+        done = next.length > same ? document.execCommand('insertText', false, next.slice(same))
+                                  : document.execCommand('delete');
+      } catch (err) { done = false; }
+    }
+    if (!done || textOf(el) !== next) {
+      el.textContent = next;
+      caretToEnd(el);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  }
+  // A reply about the time or the date is drawn with glyphs that do not spell.  The font reports
+  // only which of them it is drawing; the page told it the time, so it writes the same reply out.
+  var WEEK = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+  var YEAR = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october',
+              'november', 'december'];
+  function toldText(kind) {
+    var d = new Date(), two = function (n) { return (n < 10 ? '0' : '') + n; };
+    return ' it is ' + [two(d.getHours()) + ':' + two(d.getMinutes()), WEEK[(d.getDay() + 6) % 7],
+                        d.getDate() + ' ' + YEAR[d.getMonth()], YEAR[d.getMonth()], String(d.getFullYear())][kind - 1];
+  }
+  function replyOf(ln) {
+    if (ln.getAttribute('data-reply')) { return ln.getAttribute('data-reply'); }      // from the larger model
+    if (!sw.speak.checked) { return ''; }
+    var kind = byId('sw-clock').checked ? feelBack(textOf(ln), '"calt" 1, "liga" 0').told : 0;
+    return (kind >= 1 && kind <= 5) ? toldText(kind) : readBack(textOf(ln), sw.eager.checked && !st(ln).wraps);
+  }
+  // taking a reply: first the hairline thickens to ink (the INKS axis, in the font), then it is typed
+  var inking = false;
+  function take(ln, oneWord) {
+    if (!ln || !ln.isConnected) { return false; }
+    if (inking) { return true; }
+    var text = textOf(ln), reply = replyOf(ln), next, t0;
+    if (oneWord && reply && !/^\s*→/.test(reply)) {          // the next word only, without the mark that would close the sentence
+      reply = /^\s*\S+/.exec(reply)[0].replace(/([A-Za-z'’])[.!?]$/, '$1');
+    }
+    next = reply ? taken(text, reply) : text;
+    if (next === text) { return false; }
+    if (still || !sw.move.checked || !pad.classList.contains('inview') || ln.getAttribute('data-reply')) {
+      retype(ln, text, next);
+      return true;
+    }
+    inking = true;
+    t0 = performance.now();
+    (function step(now) {
+      var p = Math.min(1, (now - t0) / 180);
+      ln.style.setProperty('--inks', (p * p).toFixed(3));
+      if (p < 1 && ln.isConnected) { requestAnimationFrame(step); return; }
+      inking = false;
+      if (ln.isConnected && textOf(ln) === text) { retype(ln, text, next); }
+      ln.style.setProperty('--inks', '0');
+    })(t0);
+    return true;
+  }
+  // ---- the font's reading of a line, by the same measuring: seven more positions of PROB,
+  //      where every letter drawn in a mood is wider by its strength ----
+  var FEEL = %%FEELAT%%, FEEL_NAMES = Object.keys(FEEL), bench2 = null;
+  function feelBack(text, featureSettings) {
+    var out = { letters: (text.match(/[A-Za-z]/g) || []).length }, k, d, kids, base;
+    FEEL_NAMES.forEach(function (n) { out[n] = 0; });
+    if (!text) { return out; }
+    if (!bench2) {
+      bench2 = document.createElement('div');
+      bench2.className = 'bench';
+      bench2.setAttribute('aria-hidden', 'true');
+      for (k = 0; k <= FEEL_NAMES.length; k++) {
+        d = document.createElement('span');
+        d.style.fontVariationSettings = '"PROB" ' + (k ? FEEL[FEEL_NAMES[k - 1]] : 0);
+        bench2.appendChild(d);
+      }
+      document.body.appendChild(bench2);
+    }
+    bench2.style.fontFeatureSettings = featureSettings;
+    kids = bench2.children;
+    for (k = 0; k < kids.length; k++) { kids[k].textContent = glue(text); }
+    base = kids[0].getBoundingClientRect().width;
+    for (k = 1; k < kids.length; k++) {
+      out[FEEL_NAMES[k - 1]] = Math.max(0, Math.round(kids[k].getBoundingClientRect().width - base));
+    }
+    for (k = 0; k < kids.length; k++) { kids[k].textContent = ''; }
+    return out;
+  }
+  // ---- the network (src/net.py).  The font holds every weight.  The page measures the hidden sums
+  //      off the line and writes them onto the hidden axes; the font's avar table makes them tones. ----
+  var NETC = %%NET%%, swNet = byId('sw-net'), bench3 = null, bench4 = null, avarTwo = null;
+  var TONE_NAMES = ['joy', 'calm', 'anger', 'sad', 'fear', 'urgent', 'sarcasm'];      // in the order of NETC.tones
+  if (!NETC) { byId('net-row').hidden = true; }
+  function bigBench(n) {                     // a measuring bench at 1000px: one font unit is one pixel
+    var b = document.createElement('div'), i;
+    b.className = 'bench';
+    b.style.fontSize = '1000px';
+    b.setAttribute('aria-hidden', 'true');
+    for (i = 0; i < n; i++) { b.appendChild(document.createElement('span')); }
+    document.body.appendChild(b);
+    return b;
+  }
+  var sumsOf = {}, sumsKept = 0, fontIn = false;
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function () { fontIn = true; }); } else { fontIn = true; }
+  // A line read at the key before is read again in two short pieces, as dist/hunch.js does (see there:
+  // the beginning, kept, plus the last SPLIT words with the last word, less those words alone).
+  var SPLIT = 3;
+  function netSums(text) {                   // layer one: the engine adds the weights; the page reads K widths
+    var key = '$' + text, cut, head, words, win, out, a, b, c;
+    if (sumsOf[key]) { return sumsOf[key]; }             // the same line is asked for by the pad, the figure and the card
+    cut = text.lastIndexOf(' ', text.length - 2);
+    if (fontIn && cut > 0) {
+      head = text.slice(0, cut + 1);
+      words = head.split(' ');
+      words.pop();
+      a = sumsOf['$' + head];
+      if (words.length > SPLIT && a) {
+        win = words.slice(-SPLIT).join(' ') + ' ';
+        b = netSums(win + text.slice(cut + 1));
+        c = netSums(win);
+        out = a.map(function (v, k) { return v + b[k] - c[k]; });
+        if (sumsKept++ > 4000) { sumsOf = {}; sumsKept = 0; }
+        sumsOf[key] = out;
+        return out;
+      }
+    }
+    return readSums(text);
+  }
+  function readSums(text) {                  // the whole line, off the bench
+    var kids, k, base, out = [], key = '$' + text;
+    if (!bench3) {
+      bench3 = bigBench(NETC.hidden.length + 1);
+      bench3.style.fontFeatureSettings = '"calt" 1, "liga" 0, "kern" 0, "ss07" 1';     // ss07: word order
+      for (k = 0; k < bench3.children.length; k++) { bench3.children[k].style.fontVariationSettings = '"NSUM" ' + k; }
+    }
+    kids = bench3.children;
+    for (k = 0; k < kids.length; k++) { kids[k].textContent = glue(text); }
+    base = kids[0].getBoundingClientRect().width;
+    for (k = 1; k < kids.length; k++) { out.push(Math.round(kids[k].getBoundingClientRect().width - base)); }
+    for (k = 0; k < kids.length; k++) { kids[k].textContent = ''; }
+    if (fontIn) {                            // a width measured before the font loaded says nothing: it is not kept
+      if (sumsKept++ > 4000) { sumsOf = {}; sumsKept = 0; }
+      sumsOf[key] = out;
+    }
+    return out;
+  }
+  function netAxes(sums) {
+    return '"NNON" 1' + NETC.hidden.map(function (t, k) { return ', "' + t + '" ' + sums[k]; }).join('');
+  }
+  function netProbe(settings) {              // read the avar-2 flag and the tones off the probe glyphs
+    var kids, k, out = [];
+    if (!bench4) {
+      bench4 = bigBench(NETC.c.length + 1);              // the flag, and a probe for every output
+      for (k = 0; k < bench4.children.length; k++) { bench4.children[k].textContent = String.fromCharCode(0xE000 + k); }
+    }
+    kids = bench4.children;
+    for (k = 0; k < kids.length; k++) { kids[k].style.fontVariationSettings = settings; }
+    for (k = 0; k < kids.length; k++) { out.push(kids[k].getBoundingClientRect().width / 1000); }
+    return out;
+  }
+  function hasAvar2() {
+    if (avarTwo === null) { avarTwo = netProbe('"NNON" 1')[0] > 0.5; }
+    return avarTwo;
+  }
+  function netRamps(sums) {                  // each hidden unit: one ramp each side of zero
+    var up = [], down = [];
+    sums.forEach(function (z, k) {
+      var a = NETC.up[k][0], r = NETC.up[k][1], b = NETC.down[k][0], q = NETC.down[k][1];
+      z = Math.max(-q, Math.min(r, z));
+      up.push(z > 0 ? Math.max(0, (z - a) / (r - a)) : 0);
+      down.push(z < 0 ? Math.max(0, (-z - b) / (q - b)) : 0);
+    });
+    return [up, down];
+  }
+  function netByScript(sums) {               // layer two in plain arithmetic: what the avar table encodes
+    var ramps = netRamps(sums), up = ramps[0], down = ramps[1];
+    return NETC.c.map(function (c, j) {
+      var t = Math.round(c * 16384), k;
+      for (k = 0; k < up.length; k++) { t += Math.round(NETC.vp[j][k] * 16384) * up[k] + Math.round(NETC.vn[j][k] * 16384) * down[k]; }
+      return Math.max(0, Math.min(1, t / 16384));
+    });
+  }
+  var NTC = NETC ? NETC.tones.length : 0;     // the tones come first among the outputs; the readings (worry, contrast) after
+  function netAll(sums) { return hasAvar2() ? netProbe(netAxes(sums)).slice(1) : netByScript(sums); }
+  function netOn() { return !!NETC && swNet.checked && sw.feel.checked; }
+  // put a line under the network: hidden sums onto its axes (or, without avar 2, the tones themselves)
+  // A line glides to every reading after its first (.read).  The class comes a frame after the page
+  // has taken the first reading in: put on at once, it would make that one glide too.
+  var readQueue = [], readTick = 0;
+  function readMore() {
+    readTick = 0;
+    readQueue = readQueue.filter(function (q) {
+      if (q[1]) { q[0].classList.add('read'); return false; }
+      q[1] = 1;
+      return true;
+    });
+    if (readQueue.length) { readTick = requestAnimationFrame(readMore); }
+  }
+  function netSet(el, sums, tones) {
+    var k;
+    if (!el.hunchRead) {
+      el.hunchRead = true;
+      readQueue.push([el, 0]);
+      if (!readTick) { readTick = requestAnimationFrame(readMore); }
+    }
+    // below NETC.quiet a tone moves no outline: such a line is given no axes, and shares the plain font
+    if (tones && !tones.some(function (t) { return t >= (NETC.quiet || 0); })) { sums = tones = null; }
+    k = sums ? sums.join(',') + (hasAvar2() ? '' : '|' + tones.join(',')) : '';
+    if (el.hunchSums !== undefined && el.hunchSums !== k) { spend(el.classList.contains('read') ? 24 : 1); }      // it glides there: a font a frame
+    el.hunchSums = k;
+    for (k = 0; k < NETC.hidden.length; k++) {
+      if (sums && hasAvar2()) { el.style.setProperty('--n' + (k + 1), sums[k]); } else { el.style.removeProperty('--n' + (k + 1)); }
+    }
+    for (k = 0; k < NETC.tones.length; k++) {
+      if (tones && !hasAvar2()) { el.style.setProperty('--t' + (k + 1), tones[k].toFixed(4)); } else { el.style.removeProperty('--t' + (k + 1)); }
+    }
+    if (sums && hasAvar2()) { el.style.setProperty('--nn', 1); } else { el.style.removeProperty('--nn'); }
+  }
+  // Does anything in a line move with the clock, whatever its tone?  The font says: under feature
+  // ss08 every glyph that moves is wider.  (Without that probe in the font, everything is taken to
+  // move.)  Of a line that moves it also says on which clocks (feature ss09) and how fast (ss10):
+  // their widths are counts packed into one number; see PROBE in src/net.py.
+  // -> bits: 1 something moves, 4 8 16 on the clocks c, s, j, 32 no slower than the middle speed,
+  //    64 faster still, 128 the font said how (so 4 to 64 can be trusted)
+  var bench5 = null, movesOf = {};
+  function moving(text, fs) {
+    var key = fs + '|' + text, kids, out, base, P = NETC && NETC.probe, n, a, b, c, w, j;
+    if (!NETC || !NETC.moves) { return 1; }
+    if (movesOf[key] !== undefined) { return movesOf[key]; }
+    if (!text) { return 0; }
+    if (!bench5) {
+      bench5 = document.createElement('div');
+      bench5.className = 'bench';
+      bench5.setAttribute('aria-hidden', 'true');
+      for (n = 0; n < 4; n++) { bench5.appendChild(document.createElement('span')); }
+      document.body.appendChild(bench5);
+    }
+    kids = bench5.children;
+    kids[0].style.fontFeatureSettings = fs;
+    kids[1].style.fontFeatureSettings = fs + ', "ss08" 1';
+    kids[0].textContent = kids[1].textContent = glue(text);
+    base = kids[0].getBoundingClientRect().width;
+    n = kids[1].getBoundingClientRect().width - base;
+    out = n > 0.5 ? 1 : 0;
+    n = Math.round(10 * n / NETC.moves);       // how many glyphs move (the bench is set at 100 px: a pixel is ten units)
+    if (P && n > 0 && n < P.most) {            // (more than that, and the counts would run into each other)
+      kids[2].style.fontFeatureSettings = fs + ', "ss09" 1';
+      kids[3].style.fontFeatureSettings = fs + ', "ss10" 1';
+      kids[2].textContent = kids[3].textContent = glue(text);
+      a = Math.round(10 * (kids[2].getBoundingClientRect().width - base) / P.unit);
+      b = Math.round(10 * (kids[3].getBoundingClientRect().width - base) / P.unit);
+      kids[2].textContent = kids[3].textContent = '';
+      if (a > 0) {
+        j = Math.floor(a / P.j);
+        w = Math.floor((a - j * P.j) / P.s);
+        c = a - j * P.j - w * P.s;
+        out += 128 + (c ? 4 : 0) + (w ? 8 : 0) + (j ? 16 : 0) + (b % P.fast ? 32 : 0) + (b >= P.fast ? 64 : 0);
+      }
+    }
+    kids[0].textContent = kids[1].textContent = '';
+    if (fontIn) { movesOf[key] = out; }
+    return out;
+  }
+  // ---- the clock, where it is needed ----
+  // Each thing that moves follows only the clocks its own motion needs: those the font says its
+  // own moving glyphs use (all three if the font cannot say), those its tones use, and none where
+  // the motion would be under a third of a pixel.  And in steps only as fine as that motion needs: 48 to a turn, or 24, or 12, so that
+  // no letter moves more than STEP of a pixel at once.  Fewer steps are fewer fonts to make.
+  var CLOCKS = %%CLOCKSTEPS%%, STEP = 0.25, SEEN = 0.3, clockOf = new WeakMap(), netTones = null, onEls = [];
+  // One turn takes TURN ms, by the page's own time, so everything is in step whenever it began.  At
+  // each frame every element that follows its clocks is asked which step it is at, and given its
+  // three numbers only if that has changed: a line stepping four times a second is restyled four
+  // times a second.  And not all in one frame, when there are many: they step in lanes, LANE ms
+  // apart.  While something is being typed, in LANES lanes: the frame a key lands in should have
+  // as little else in it as can be.  At rest, PER of them in each lane, and at most LANES lanes:
+  // a frame in which something steps is a frame laid out, which costs something however little
+  // steps in it.  (Ten lines in two lanes took an eighth more at rest than in one, and
+  // twenty-three in four no less than in two.)  A line changes lanes at a step of its own, so a
+  // change of lanes is not a step for half the lines at once.  The same as in dist/hunch.js.
+  // cap: the finest grain anything steps in, while more moves than there are fonts kept (see
+  // keepPlan).
+  var TURN = 1400, LANES = 4, LANE = 17, PER = 12, lanes = 0, movers = [], clockTick = 0, cap = 48;
+  function featOf(el) {
+    var f = el.style.fontFeatureSettings || window.getComputedStyle(el).fontFeatureSettings;
+    return (!f || f === 'normal') ? '"calt" 1, "liga" 1' : f;
+  }
+  function clocksFor(el, tones) {
+    var line = el.classList.contains('ln'), stirs = moving(line ? textOf(el) : el.textContent, featOf(el));
+    var known = (stirs & 128) === 128, all = !known && (stirs & 1) === 1, own = { c: 4, s: 8, j: 16 };
+    var q = (NETC && NETC.quiet) || 0, sway = NETC && NETC.sway, px = parseFloat(window.getComputedStyle(el).fontSize) || 16;
+    var far = {}, need = {}, any = false, turn, g, was, now;
+    ['c', 's', 'j'].forEach(function (k) {
+      far[k] = 0;
+      if (tones && sway) { tones.forEach(function (t, j) { far[k] = Math.max(far[k], sway[k][j] * Math.max(0, (t - q) / (1 - q)) * px / 1000); }); }
+      need[k] = all || (known && (stirs & own[k]) !== 0) || far[k] >= SEEN;
+      any = any || need[k];
+    });
+    // the fastest a letter goes, in pixels a turn: the breath out and back, the wave up, down and back
+    turn = Math.max(need.c ? Math.PI * far.c : 0, need.s ? 2 * Math.PI * far.s : 0);
+    // and what moves of itself, as fast as the font says (the fast clock only shakes: its steps are all it has)
+    if (known && (stirs & 12)) { turn = Math.max(turn, NETC.probe.speeds[(stirs & 64) ? 2 : ((stirs & 32) ? 1 : 0)] * px / 1000); }
+    g = all ? 48 : (turn <= 12 * STEP ? 12 : (turn <= 24 * STEP ? 24 : 48));
+    was = clockOf.get(el);
+    now = any ? { g: g, use: Math.min(g, cap), c: need.c, s: need.s, j: need.j } : null;
+    if (!now) { clockOf.set(el, null); clockOn(el, null); el.hunchDue = false; keepSoon(); return; }
+    // it follows these very clocks already
+    if (el.hunchOn && was && was.g === now.g && was.c === now.c && was.s === now.s && was.j === now.j) { keepSoon(); return; }
+    clockOf.set(el, now);
+    // (a line the browser made by splitting another comes with that line's numbers: off with them)
+    if (!el.hunchOn) { clockOn(el, null); }
+    // New clocks for it.  The line being written follows them at once: its fonts change with every
+    // key anyway.  Anything else follows them when the fonts of its turn have been made (keepPlan),
+    // a few a frame.  Following at once, every line of a text that has just arrived had a font
+    // made in the frame of each step, and the page stopped at every step of the first turn.
+    if (still || (running && el === active)) { clockOn(el, now); keepSoon(); return; }
+    el.hunchDue = true;
+    el.hunchSet = performance.now();
+    keepIn(60);
+  }
+  function clockOn(el, k) {                     // an element follows these clocks from now (null: none)
+    var i = movers.indexOf(el);
+    el.hunchK = k || null;                      // the clocks it follows: not always those it is to follow (clockOf), see clocksFor
+    el.hunchOn = !!k;
+    el.hunchAt = -1;                            // whatever it shows now is to be set again
+    if (!k) {
+      if (i >= 0) { movers.splice(i, 1); }
+      ['c', 's', 'j'].forEach(function (c) { el.style.removeProperty('--u' + c); });
+      return;
+    }
+    el.hunchDue = false;
+    if (i < 0) { movers.push(el); }
+    if (!clockTick && !still) { clockTick = requestAnimationFrame(clockStep); }
+  }
+  function clockStep(now) {
+    var i, el, k, g, t, at, steps, off, share = now - lastKey < 1500 ? LANES : Math.max(1, Math.min(LANES, Math.ceil(movers.length / PER)));
+    clockTick = 0;
+    // motion off, or the page hidden: nothing steps.  (What moves is started again by pour.)
+    if (still || !sheet.classList.contains('alive') || document.hidden) { return; }
+    for (i = movers.length - 1; i >= 0; i--) {
+      el = movers[i];
+      k = el.hunchK;
+      if (!k || !el.isConnected) { movers.splice(i, 1); continue; }
+      g = k.use || k.g;
+      if (el.hunchLane === undefined) { el.hunchLane = lanes++; }
+      off = (el.hunchLane % share) * LANE;
+      if (el.hunchOff === undefined) { el.hunchOff = off; }
+      t = (now - el.hunchOff) % TURN;
+      at = g * 64 + Math.floor((t < 0 ? t + TURN : t) * g / TURN);
+      if (el.hunchAt === at) { continue; }
+      if (el.hunchOff !== off) {                // its step has come: now it may change lanes, and step when the new one does
+        el.hunchOff = off;
+        t = (now - off) % TURN;
+        at = g * 64 + Math.floor((t < 0 ? t + TURN : t) * g / TURN);
+        if (el.hunchAt === at) { continue; }
+      }
+      el.hunchAt = at;
+      if (el.hunchLoose) { spend(1); }          // a font that is not kept: used for this step, and gone
+      at -= g * 64;
+      steps = CLOCKS[g];
+      if (k.c) { el.style.setProperty('--uc', steps.c[at]); } else { el.style.removeProperty('--uc'); }
+      if (k.s) { el.style.setProperty('--us', steps.s[at]); } else { el.style.removeProperty('--us'); }
+      if (k.j) { el.style.setProperty('--uj', steps.j[at % steps.j.length]); } else { el.style.removeProperty('--uj'); }
+    }
+    if (movers.length) { clockTick = requestAnimationFrame(clockStep); }
+  }
+  // a sample outside the pad: does it show the time, and does anything in it move?
+  function onClock(el) {
+    el.classList.toggle('told', feelBack(el.textContent, featOf(el)).told >= 0.5);
+    clocksFor(el, el.id === 'net-in' ? netTones : null);
+  }
+  // A browser drops a font it has made as soon as nothing on the page uses it, and makes it again a
+  // turn later: that, more than the drawing, is what motion costs.  So the fonts of a whole turn are
+  // kept in use, by hidden copies of the element with the clock held at each step.  A kept font
+  // takes about 3 MB, so there are at most KEEP of them: the line being written first, then what
+  // else moves on screen.  If a turn of everything would take more fonts than that, the finest
+  // clock is left out, then the next (cap).  What still does not fit moves all the same; its
+  // fonts are made as they are needed.
+  var KEEP = ((window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || (navigator.deviceMemory || 8) < 4) ? 24 :
+    ((navigator.deviceMemory || 8) < 8 ? 48 : 96);
+  // And they are made before the element follows its clocks, as many a frame as take a few
+  // milliseconds: what is waiting for its fonts (hunchDue, see clocksFor) starts when they are there.
+  var keepBox = null, kept = {}, keepTimer = 0, keepAt = 0, keepStep = 0, keepLast = 0, keepQueue = [], keepWait = [];
+  // Telling the browser there is memory to be had.  A font nothing uses any more is freed when the
+  // browser next collects garbage; but Chromium on a Mac gives every instance its own copy of the
+  // font's layout tables, 2.7 MB here, and does not count that against its collector.  So when
+  // fonts have been used and let go (a letter landing, a tone gliding, kept fonts dropped), the
+  // page makes a large buffer and drops it at once: it is never written to, so it takes no
+  // memory, but the browser counts its size, and collects.  (The same as spend() in dist/hunch.js.)
+  var NUDGE = 96 * 1048576, SPENT = 48, spent = 0, nudgedAt = -1e9, nudgeTimer = 0;
+  var macChrome = /Chrome\//.test(navigator.userAgent) && /Mac/.test(navigator.platform || navigator.userAgent);
+  function spend(n) {                          // n fonts have been used that will not be used again
+    if (!macChrome) { return; }
+    spent += n;
+    if (spent >= SPENT && performance.now() - nudgedAt > 2000) { nudge(); }
+    else if (!nudgeTimer) { nudgeTimer = setTimeout(nudge, 4000); }
+  }
+  function nudge() {
+    clearTimeout(nudgeTimer);
+    nudgeTimer = 0;
+    if (!spent) { return; }
+    spent = 0;
+    nudgedAt = performance.now();
+    try { spent = new ArrayBuffer(NUDGE).byteLength ? 0 : 0; } catch (e) { /* no room for one: then nothing is told */ }
+  }
+  function keepIn(ms) {                        // plan again, no later than ms from now
+    var at = performance.now() + ms;
+    if (keepTimer && keepAt <= at) { return; }
+    clearTimeout(keepTimer);
+    keepAt = at;
+    keepTimer = setTimeout(keepPlan, ms);
+  }
+  function keepSoon() { keepIn(1200); }
+  function turnOf(k, g) {                      // the sets of clock values one turn takes an element through, in steps of this grain
+    var t = CLOCKS[g], out = [], seen = {}, i, v;
+    for (i = 0; i < g; i++) {
+      v = [k.c ? t.c[i] : '0', k.s ? t.s[i] : '0', k.j ? t.j[i % t.j.length] : '0'];
+      if (!seen[v.join('|')]) { seen[v.join('|')] = 1; out.push(v); }
+    }
+    return out;
+  }
+  function keepPlan() {
+    var want = {}, queue = [], n = 0, els = [], plan = [], glides = false, t = performance.now();
+    keepTimer = 0;
+    keepWait = [];
+    // (nothing steps where less motion is asked for: so no fonts are kept for steps, 96 of them and 260 MB as it was)
+    if (!still && sheet.classList.contains('alive') && !document.hidden) {
+      if (pad.classList.contains('inview')) {
+        if (current && current.isConnected) { els.push(current); }
+        lines().forEach(function (ln) { if (ln !== current) { els.push(ln); } });
+      }
+      onEls.forEach(function (el) { if (el.classList.contains('inview')) { els.push(el); } });
+    }
+    // what font each is set in: two elements set in the same font, at the same step, share one
+    els.forEach(function (el) {
+      var k = clockOf.get(el), cs;
+      if (!k) { return; }
+      cs = window.getComputedStyle(el);
+      plan.push({ el: el, k: k, size: cs.fontSize, weight: cs.fontWeight,
+        base: cs.fontSize + '|' + cs.fontWeight + '|' + cs.fontStyle + '|' + cs.fontVariationSettings.replace(/"(TIMC|TIMS|JITR)" [-\d.e]+(, )?/g, '') });
+    });
+    function fontsAt(c) {                      // how many different fonts a turn of them all takes, at this cap
+      var had = {};
+      plan.forEach(function (p) { turnOf(p.k, Math.min(p.k.g, c)).forEach(function (v) { had[p.base + '|' + v.join('|')] = 1; }); });
+      return Object.keys(had).length;
+    }
+    // More than can be kept?  Fonts made over and over cost far more than coarser steps show: thirty
+    // lines at their own grains had three in four of their fonts made anew at every step, and the
+    // page at rest took a quarter of a processor.  So the finest clock is left out, then the next,
+    // until a turn of everything fits (or there is nothing coarser).  Going back to finer steps
+    // waits until there is room to spare: a change of steps is new fonts for every line.  Below 24
+    // steps the coarseness can be seen, so that far only when half as many fonts again would not do.
+    while (cap > 6 && fontsAt(cap) > (cap > 24 ? 1 : 1.5) * KEEP) { cap /= 2; }
+    while (cap < 48 && fontsAt(2 * cap) <= 0.75 * KEEP) { cap *= 2; }
+    plan.forEach(function (p) {
+      var el = p.el, k = p.k, base = p.base, shell, keys = [], turn;
+      if (Math.min(k.g, cap) !== k.use) { k.use = Math.min(k.g, cap); el.hunchAt = -1; }
+      // no room for its fonts, or a line being typed (it changes with every key): it moves without
+      if (n >= KEEP || (running && el === active)) { el.hunchLoose = true; if (el.hunchDue) { clockOn(el, k); } return; }
+      // on its way to a new tone: the fonts it has for these few frames are not the ones to keep
+      if (el.hunchDue && el.classList.contains('read') && t - (el.hunchSet || 0) < 350) { glides = true; return; }
+      shell = el.cloneNode(false);
+      ['id', 'contenteditable', 'role', 'aria-label', 'aria-multiline', 'tabindex', 'data-reply', 'data-mood',
+       'spellcheck', 'autocapitalize', 'autocorrect'].forEach(function (a) { shell.removeAttribute(a); });
+      shell.classList.add('keep');
+      shell.style.color = '';
+      shell.style.fontSize = p.size;
+      shell.style.fontWeight = p.weight;
+      turn = turnOf(k, k.use);
+      turn.forEach(function (v) {
+        var key = base + '|' + v.join('|'), node;
+        if (want[key]) { keys.push(key); return; }
+        if (n >= KEEP) { return; }
+        n++;
+        want[key] = 1;
+        keys.push(key);
+        if (kept[key]) { return; }
+        node = shell.cloneNode(false);
+        node.classList.remove('read');
+        ['c', 's', 'j'].forEach(function (c, i) { node.style.setProperty('--u' + c, v[i]); });
+        node.textContent = 'x';
+        queue.push([key, node]);
+      });
+      if (el.hunchDue) { keepWait.push([el, keys]); }          // it follows its clocks when these are all there (keepGo)
+      el.hunchLoose = keys.length < turn.length;               // some of its steps are in fonts nothing keeps
+    });
+    Object.keys(kept).forEach(function (key) { if (!want[key]) { kept[key].remove(); delete kept[key]; spend(1); } });
+    keepQueue = queue;
+    cancelAnimationFrame(keepStep);
+    keepMore();
+    if (glides) { keepIn(350); }
+  }
+  function keepGo() {                          // what was waiting for its fonts, and has them all now, follows its clocks
+    keepWait = keepWait.filter(function (w) {
+      var k = clockOf.get(w[0]);
+      if (!w[0].hunchDue || !k) { return false; }
+      if (w[1].some(function (key) { return !kept[key]; })) { return true; }
+      clockOn(w[0], k);
+      return false;
+    });
+  }
+  // As many a frame as take a few milliseconds.  One that has to be made takes three to five; one the
+  // browser already has takes none.  Each is laid out here and now: so the time it took is known,
+  // and its font is there before the element that needs it moves.
+  function keepMore(now) {
+    var began, item, room, flush;
+    keepStep = 0;
+    if (keepQueue.length) {
+      if (!keepBox) {
+        keepBox = document.createElement('div');
+        keepBox.className = 'pad inview keep';
+        keepBox.setAttribute('aria-hidden', 'true');
+        sheet.appendChild(keepBox);
+      }
+      // (a slower screen has longer between its frames, and room for more in each)
+      room = (keepLast && now - keepLast < 60) ? Math.max(3, Math.min(8, 0.4 * (now - keepLast))) : 3;
+      keepLast = now || 0;
+      flush = keepBox.offsetWidth;             // what the page owes of its own is laid out first, and not counted
+      began = performance.now();
+      do {
+        item = keepQueue.shift();
+        kept[item[0]] = item[1];
+        keepBox.appendChild(item[1]);
+        flush = item[1].offsetWidth;
+      } while (keepQueue.length && performance.now() - began < room);
+    }
+    keepGo();
+    if (keepQueue.length) { keepStep = requestAnimationFrame(keepMore); }
+  }
+  // What moves stops following its clocks, and follows them again when its fonts have been made:
+  // for what has left the screen, for a page shown again, and for motion switched back on.  (The
+  // fonts kept for it are let go meanwhile.)
+  function pour(els) {
+    els.forEach(function (el) { if (clockOf.get(el)) { clockOn(el, null); el.hunchDue = true; } });
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { keepSoon(); } else { pour(lines().concat(onEls)); keepIn(0); }
+  });
+  var HUES = ['var(--m-joy)', 'var(--m-calm)', 'var(--m-anger)', 'var(--m-sad)', 'var(--m-fear)'];
+  function netInk(tones) {                   // the ink, with each mood's hue mixed in by its strength
+    var c = 'currentColor', j;
+    for (j = 0; j < 5; j++) {
+      if (tones[j] > 0.04) { c = 'color-mix(in oklab, ' + HUES[j] + ' ' + Math.round(70 * tones[j]) + '%, ' + c + ')'; }
+    }
+    return c === 'currentColor' ? '' : c;
+  }
+  function netLine(ln) {                     // -> the tones of a pad line, or null when the network is off
+    var sums, tones;
+    if (!netOn()) {
+      if (NETC) { netSet(ln, null, null); }
+      ln.style.color = '';
+      return null;
+    }
+    sums = netSums(textOf(ln));
+    tones = netAll(sums);                       // read off the font where it computes them
+    ln.hunchReads = tones.slice(NTC);           // (its two readings, worry and contrast: drawn by no letter, shown on the meter)
+    tones = tones.slice(0, NTC);
+    netSet(ln, sums, tones);
+    ln.style.color = sw.colour.checked ? netInk(tones) : '';
+    return tones;
+  }
+
+  var follow = byId('sw-follow'), felt = '';
+  meter = byId('meter');
+  // the tone map: every line carries the mood the font read in it, as an attribute the page can style
+  // Safari draws the font's colour glyphs of the newer form (COLR version 1) as filled blocks.  Since
+  // 5.522 only the fading later words of a reply are in that form (the mood tints and the red wave
+  // are in the older form, which Safari draws).  Asked once, in a canvas: there the font finishes
+  // "looki" as "ng forward to", the last two words fading.  Drawn as hairline they ink a few
+  // hundredths of their cells (Chromium, Firefox: 2.4%); drawn as blocks, a fifth (Safari: 19%).
+  // Where they are blocks they are drawn plain (cv01), and the root element carries the class
+  // hunch-plain-glyphs for a page's own rules.  Nothing else changes.
+  var blocky = null;
+  function blocks() {
+    var c, x, px = 48, cell = 0.6 * px, ink;
+    if (blocky !== null || !fontIn) { return !!blocky; }
+    try {
+      c = document.createElement('canvas');
+      c.width = Math.ceil(cell * 16); c.height = 2 * px;
+      x = c.getContext('2d', { willReadFrequently: true });
+      x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      x.font = px + 'px Hunch'; x.fillStyle = '#000';
+      x.fillText('looki', 0, 1.4 * px);
+      ink = function (from, to) {
+        var d = x.getImageData(Math.round(cell * from), 0, Math.round(cell * (to - from)), c.height).data, n = 0, i;
+        for (i = 0; i < d.length; i += 4) { if (d[i] < 128) { n++; } }
+        return 100 * n / (d.length / 4);
+      };
+      blocky = ink(8, 15) > 2 * ink(5, 7) + 2;
+    } catch (e) { blocky = false; }
+    if (blocky) { document.documentElement.classList.add('hunch-plain-glyphs'); }
+    return blocky;
+  }
+  // (and once the font is in, the lines are set again if it is so)
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function () { setTimeout(function () { if (blocks()) { lines().forEach(applyLine); } }, 0); }); }
+  function markLine(ln) {
+    var f = feelBack(textOf(ln), ln.style.fontFeatureSettings || '"calt" 1, "liga" 1'), best = '', top = 0;
+    var tones = netLine(ln);
+    f.net = tones;
+    f.reads = tones ? ln.hunchReads : null;
+    ln.classList.toggle('told', f.told >= 0.5);                  // the line shows the time or the date
+    clocksFor(ln, tones);
+    if (tones) {                                                 // the network's reading replaces the word lists'
+      tones.slice(0, 5).forEach(function (v, j) { if (v > top) { top = v; best = TONE_NAMES[j]; } });
+      f.best = best;
+      f.tick = f.mood = top >= NETC.floor ? best : '';
+      f.urgent = 0;                                              // the font leans an urgent line itself (NURG)
+      st(ln).hurry = tones[5] >= 0.5;
+    } else {
+    ['joy', 'calm', 'anger', 'sad', 'fear'].forEach(function (name) { if (f[name] > top) { top = f[name]; best = name; } });
+    f.best = best;
+    f.tick = top >= 4 ? best : '';                               // a mood word is in the line
+    f.mood = (best && top / f.letters >= 0.15) ? best : '';      // and it colours the line as a whole
+    st(ln).hurry = f.urgent > 0;
+    }
+    if (f.tick) { ln.setAttribute('data-mood', f.tick); } else { ln.removeAttribute('data-mood'); }
+    if ((f.urgent > 0) !== !!st(ln).rush) {                      // a word that hurries: the whole line leans
+      st(ln).rush = f.urgent > 0;
+      if (!(running && ln === active)) { rest(ln); }
+    }
+    sumUp();
+    return f;
+  }
+  // the whole text in one sentence: how many lines carry each mood, by the font's own reading
+  var whole = byId('whole'), wholeTimer = null, WORD = { sad: 'sadness' };
+  function sumUp() {
+    clearTimeout(wholeTimer);
+    wholeTimer = setTimeout(function () {
+      var all = lines().filter(function (ln) { return textOf(ln).trim(); }), n = {}, parts = [], rush = 0;
+      all.forEach(function (ln) {
+        var m = ln.getAttribute('data-mood');
+        if (m) { n[m] = (n[m] || 0) + 1; }
+        if (st(ln).hurry) { rush++; }
+      });
+      ['joy', 'calm', 'anger', 'sad', 'fear'].forEach(function (m) { if (n[m]) { parts.push((WORD[m] || m) + ' in ' + n[m]); } });
+      if (rush) { parts.push('hurry in ' + rush); }
+      whole.textContent = all.length ? 'The whole text, as the font reads it: ' + all.length + (all.length === 1 ? ' line, ' : ' lines, ') +
+        (parts.length ? parts.join(', ') + '.' : 'no mood in any of them.') : 'Nothing written yet.';
+    }, 250);
+  }
+  function feelLine(ln) {
+    var f = (ln && ln.isConnected) ? markLine(ln) : { letters: 0, best: '', mood: '' }, best = f.best,
+        cells = meter.children, i, n, v;
+    for (i = 0; i < cells.length; i++) {
+      n = cells[i].getAttribute('data-m');
+      v = f.letters ? (f[n] || 0) / f.letters / (i < 5 ? 2.2 : 1.5) : 0;
+      if (f.net && TONE_NAMES.indexOf(n) >= 0) { v = f.net[TONE_NAMES.indexOf(n)]; }     // a tone, 0 to 1, from the network
+      if (n === 'worry' || n === 'contrast') { v = f.reads ? f.reads[n === 'worry' ? 0 : 1] || 0 : 0; }      // a reading, from the network only
+      cells[i].style.setProperty('--v', Math.min(1, v).toFixed(3));
+      cells[i].classList.toggle('top', v > 0.02 && (i >= 5 || n === best));
+    }
+    felt = f.mood;
+    feltTones = f.net || null;
+    tint();
+    if (netPanel && ln && ln.isConnected) { netPanel.show(textOf(ln)); }
+  }
+  // The accent takes the mood's colour, a little towards the ink so that it reads as text on paper
+  // washed with that same colour (fully the mood's colour, that was 3.75 to 1 at worst).  And the
+  // whole page follows (src/follow.js): with the network, its tones; without it, the mood.
+  // From one mood straight to another it goes by way of the hues between (the rules for the sheet,
+  // above): the sheet is told the colour half way round the hue circle between the two (--mark-by),
+  // and the turns are counted (--mark-turns).  To a mood from none, or to none, is no turn.
+  var feltTones = null, markWas = '', markTurns = 0;
+  function deepened(mood) { return 'color-mix(in oklab, var(--m-' + mood + '), var(--ink) %%DEEPENPC%%)'; }
+  function tint() {
+    var on = follow.checked && felt && pad.contains(document.activeElement);
+    if (on && markWas && markWas !== felt) {
+      sheet.style.setProperty('--mark-by', 'color-mix(in oklch, ' + deepened(markWas) + ', ' + deepened(felt) + ')');
+      sheet.style.setProperty('--mark-turns', ++markTurns);
+    }
+    markWas = on ? felt : '';
+    if (on) { sheet.style.setProperty('--mark', deepened(felt)); } else { sheet.style.removeProperty('--mark'); }
+    window.HunchFollow.set(on ? (feltTones || window.HunchFollow.of(felt, 1)) : null);
+  }
+
+  // the reply out loud, if asked: the browser's own voice, pitched by the mood the font read
+  var voice = byId('sw-voice'), said = '';
+  var PITCH = { joy: 1.4, calm: 1, anger: 0.7, sad: 0.6, fear: 1.5 }, RATE = { joy: 1.15, calm: 0.9, anger: 1.1, sad: 0.8, fear: 1.3 };
+  if (window.speechSynthesis && window.SpeechSynthesisUtterance) { byId('voice-row').hidden = false; }
+  function sayAloud(text) {
+    if (!voice.checked || !window.speechSynthesis || text === said) { return; }
+    said = text;
+    if (!text) { return; }
+    try {
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en';
+      u.pitch = PITCH[felt] || 1.1;
+      u.rate = RATE[felt] || 1;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    } catch (err) { /* no voice here: stay silent */ }
+  }
+  voice.addEventListener('change', function () { said = ''; if (!voice.checked && window.speechSynthesis) { window.speechSynthesis.cancel(); } });
+
+  // the reply as text, for people who cannot see hairline
+  // How many letters of a line's reply run past the pad.  A reply has no width: it cannot wrap,
+  // and the pad hides what sticks out of it.  (cut() in dist/hunch.js does the same sum: where the
+  // line's text ends, 600 units a letter, against the pad's edge.)  Where a reply is cut it is
+  // said in words under the pad, for the eye; the hidden line for a screen reader says every reply.
+  function cutOf(ln, reply) {
+    var r, rows, last, i, step, box, over;
+    if (!reply) { return 0; }
+    r = document.createRange();
+    r.selectNodeContents(ln);
+    rows = r.getClientRects();
+    for (i = rows.length - 1; i >= 0 && !last; i--) { if (rows[i].width > 0) { last = rows[i]; } }
+    if (!last) { return 0; }
+    step = 0.6 * (parseFloat(window.getComputedStyle(ln).fontSize) || 16);
+    box = pad.getBoundingClientRect();
+    over = last.right + reply.length * step - (box.left + pad.clientLeft + pad.clientWidth);
+    return over > 1 ? Math.ceil(over / step) : 0;
+  }
+  var heard = byId('heard'), says = byId('says'), heardTimer = null;
+  function speak(ln) {
+    clearTimeout(heardTimer);
+    heardTimer = setTimeout(function () {
+      var raw = ln && ln.isConnected ? replyOf(ln) : '', r = raw.trim(), cut = r ? cutOf(ln, raw) : 0;
+      r = r.replace(/^→\s*once$/, 'typed twice').replace(/^→\s*/, 'did you mean ');
+      says.textContent = cut ? 'Hunch says: ' + r : '';
+      says.hidden = !cut;
+      heard.textContent = (r ? 'Hunch: ' + r + (/[.!?]$/.test(r) ? ' ' : '. ') + 'Tab takes it. ' : '') +
+        (felt ? 'The line reads as ' + felt + '.' : '');
+      sayAloud(r);
+    }, 700);
+  }
+
+  // ---- the pad ----
+  var timer = null, auto = false;
+  function stop() { if (timer) { clearTimeout(timer); timer = null; } }
+  pad.addEventListener('input', function () {
+    if (auto) { auto = false; } else { stop(); }          // your own typing ends "Type for me"; its own keys do not
+    tidy();
+    var ln = activeLine();
+    if (ln) {
+      current = ln; forget(ln); keyPulse(ln); shown = ln; queueTone(ln);
+      if (wraps(ln) !== !!st(ln).wraps) { applyLine(ln); } else { feelLine(ln); }
+      speak(ln);
+    }
+  });
+  var resizeTimer = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () { lines().forEach(function (ln) { if (wraps(ln) !== !!st(ln).wraps) { applyLine(ln); } }); keepSoon(); }, 200);
+  });
+  pad.addEventListener('focusin', tint);
+  pad.addEventListener('focusout', function () { setTimeout(tint, 0); });
+  follow.addEventListener('change', tint);
+  // Tab takes the reply, but only when there is one and the caret is at the end of its line.
+  // Otherwise Tab is left alone, so it still moves focus out of the pad.
+  // The right arrow, at the end of a line, takes one word of it.
+  pad.addEventListener('keydown', function (e) {
+    if ((e.key !== 'Tab' && e.key !== 'ArrowRight') || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) { return; }
+    var ln = activeLine();
+    if (ln && caretAtEnd(ln) && take(ln, e.key === 'ArrowRight')) { e.preventDefault(); }
+  });
+  byId('fix').addEventListener('pointerdown', function (e) { e.preventDefault(); });
+  byId('fix').addEventListener('click', function () {
+    var n = 0;
+    stop();
+    lines().forEach(function (ln) {
+      var text = textOf(ln), next = sw.speak.checked ? proofread(text) : text;
+      if (next === text) { return; }
+      n++;
+      ln.textContent = next;
+      forget(ln);
+      st(ln).asked = null;
+      ask(ln);
+      wonder(ln);
+    });
+    if (current && current.isConnected) { pad.focus(); caretToEnd(current); feelLine(current); }
+    heard.textContent = n ? 'Fixed ' + n + (n === 1 ? ' line.' : ' lines.') : 'No waves to fix.';
+  });
+  var takeBtn = byId('take');
+  takeBtn.addEventListener('pointerdown', function (e) { e.preventDefault(); });      // keep the caret where it is
+  takeBtn.addEventListener('click', function () {
+    var all = lines(), ln = (current && current.isConnected) ? current : all[all.length - 1];
+    stop();
+    pad.focus();
+    if (ln) { caretToEnd(ln); if (!take(ln)) { heard.textContent = 'Hunch has nothing to add to this line.'; } }
+  });
+  pad.addEventListener('beforeinput', function (e) {
+    var ln = activeLine();
+    if (ln && /^delete/.test(e.inputType || '')) { hesitate(ln); }
+  });
+  // several sentences at once: one line each, so each is read and judged on its own
+  function sentences(text) {
+    return text.replace(/\r/g, '').split(/\n+|(?<=[.!?])\s+(?=[A-Z"'\u201c])/)
+      .map(function (p) { return p.trim(); }).filter(Boolean).slice(0, 40);
+  }
+  function addLines(parts, after) {
+    var ref = after && after.isConnected ? after : null;
+    parts.forEach(function (p) {
+      var ln;
+      if (ref && textOf(ref).trim() === '') { ln = ref; ln.textContent = p; }
+      else { ln = newLine(p); pad.insertBefore(ln, ref ? ref.nextSibling : null); }
+      applyLine(ln); ask(ln); wonder(ln);
+      ref = ln;
+    });
+    if (ref) { caretToEnd(ref); shown = ref; show(ref); }
+  }
+  pad.addEventListener('paste', function (e) {               // plain text only
+    e.preventDefault();
+    var t = (e.clipboardData || window.clipboardData).getData('text'), parts = sentences(t);
+    if (parts.length > 1) { stop(); addLines(parts, activeLine()); }
+    else { document.execCommand('insertText', false, t); }
+  });
+  document.addEventListener('selectionchange', function () {
+    var ln = activeLine();
+    if (ln && ln !== current) { current = ln; feelLine(ln); }
+    if (ln && ln !== shown) { show(ln); }
+  });
+  function addLine(text) {
+    var all = lines(), last = all[all.length - 1], ln;
+    if (last && textOf(last) === '') { ln = last; ln.textContent = text; }
+    else { ln = newLine(text); pad.appendChild(ln); }
+    applyLine(ln);
+    return ln;
+  }
+  var EMAIL = 'Hi Sam, thanks so much for the quick reply. I am really sorry about the delay on our side. ' +
+    'We need the signed contract asap or the deal is off. Honestly I am worried we will miss the deadline. ' +
+    'Oh great, the server is down again. Anyway, I am looking forward to seeing you on Friday!';
+  byId('email').addEventListener('click', function () {
+    stop();
+    pad.textContent = '';
+    pad.focus();
+    addLines(sentences(EMAIL), null);
+  });
+  byId('samples').addEventListener('click', function (e) {
+    var t = e.target.getAttribute && e.target.getAttribute('data-t');
+    if (!t) { return; }
+    stop();
+    var ln = addLine(t);
+    pad.focus();
+    caretToEnd(ln);
+    keyPulse(ln);
+    shown = ln;
+    current = ln;
+    feelLine(ln);
+    ask(ln);
+    wonder(ln);
+  });
+
+  // what "Type for me" types.  A line ending in a tab is finished by taking the font's reply,
+  // one ending in \f is proofread: both through the same read-back as the keys.
+  var script = [
+    'I am so happy to see you',
+    'This is terrible and I hate it',
+    'I am a bit sad',
+    "Don't worry, be happy",
+    'Really? No way!! Well...',
+    'thank y\t',
+    'Who are you?\t',
+    '84 / 7 =\t',
+    'I could of gone, its a shame\f',
+    'I feel so alone.'
+  ];
+  play.addEventListener('click', function () {
+    stop();
+    pad.textContent = '';
+    if (still) { script.forEach(function (t) { ask(addLine(t.replace(/[\t\f]$/, ''))); }); return; }
+    var n = 0, i = 0, ln = addLine('');
+    (function tick() {
+      var s = script[n], key = /[\t\f]$/.test(s) ? s.slice(-1) : '';
+      if (key) { s = s.slice(0, -1); }
+      if (i === s.length && key && i > 0 && !ln.getAttribute('data-done')) {     // typed: now press the key
+        ln.setAttribute('data-done', '1');
+        timer = setTimeout(function () {
+          if (key === '\t') { pad.focus(); caretToEnd(ln); auto = take(ln); }
+          else { var t = textOf(ln), fixed = proofread(t); if (fixed !== t) { ln.textContent = fixed; forget(ln); } }
+          timer = setTimeout(function () { auto = false; tick(); }, 900);
+        }, 900);
+        return;
+      }
+      if (i < s.length) {
+        ln.textContent = s.slice(0, ++i);
+        forget(ln);
+        current = ln;
+        feelLine(ln);
+        keyPulse(ln);
+        shown = ln;
+        queueTone(ln);
+        timer = setTimeout(tick, s[i - 1] === ' ' ? 260 : 95);
+      } else if (n < script.length - 1) {
+        n++; i = 0;
+        timer = setTimeout(function () { ln = newLine(''); pad.appendChild(ln); applyLine(ln); tick(); }, 1100);
+      }
+    })();
+  });
+
+  // ---- switches ----
+  ['speak', 'feel', 'colour', 'eager'].forEach(function (k) { sw[k].addEventListener('change', applyAll); });
+  sw.move.checked = !still;
+  sw.move.addEventListener('change', function () {
+    sheet.classList.toggle('alive', sw.move.checked);
+    window.HunchFollow.still(!sw.move.checked);
+    lines().forEach(function (ln) { if (!sw.move.checked) { st(ln).floor = 0; } rest(ln); });
+    if (sw.move.checked) { pour(lines().concat(onEls)); keepIn(0); } else { keepSoon(); }
+  });
+  byId('sw-bold').addEventListener('change', function () { pad.classList.toggle('bold', this.checked); keepSoon(); });
+  byId('sw-net').addEventListener('change', applyAll);
+  sw.jev.addEventListener('change', askAll);
+  sw.big.addEventListener('change', function () { lines().forEach(function (ln) { forget(ln); wonder(ln); }); });
+
+  // text follows the clock only while it is on screen
+  var watched = Array.prototype.slice.call(document.querySelectorAll('.on')).concat([pad]), seenTimer = 0;
+  if ('IntersectionObserver' in window) {
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        en.target.classList.toggle('inview', en.isIntersecting);
+        if (!en.isIntersecting) { pour(en.target === pad ? lines() : [en.target]); }
+      });
+      // what has come on screen starts when the screen has been still for a quarter of a second
+      clearTimeout(seenTimer);
+      seenTimer = setTimeout(function () { keepIn(0); }, 250);
+    });
+    watched.forEach(function (el) { seen.observe(el); });
+  } else {
+    watched.forEach(function (el) { el.classList.add('inview'); });
+  }
+
+  // glyph boxes behind the "how it works" strips: widths in characters
+  var cells = document.querySelectorAll('.cells');
+  for (var c = 0; c < cells.length; c++) {
+    var x = 0, parts = cells[c].getAttribute('data-cells').split(' ');
+    for (var k = 0; k < parts.length; k++) {
+      var n = parseInt(parts[k], 10), b = document.createElement('i');
+      if (/s$/.test(parts[k])) { b.className = 'state'; }
+      if (/g$/.test(parts[k])) { b.className = 'guess'; }
+      b.style.left = 'calc(' + x + 'ch + 1px)';
+      b.style.width = 'calc(' + n + 'ch - 2px)';
+      cells[c].appendChild(b);
+      x += n;
+    }
+  }
+
+  // the font cannot know the time or the date: the page tells it, through eleven axes
+  var clock = byId('sw-clock');
+  function tellTime() {
+    var d = new Date(), h = d.getHours(), m = d.getMinutes(), on = clock.checked, st_ = sheet.style;
+    st_.setProperty('--now-ck', on ? 1 : 0);
+    st_.setProperty('--now-h1', on ? Math.floor(h / 10) : 0);
+    st_.setProperty('--now-h2', on ? h % 10 : 0);
+    st_.setProperty('--now-m1', on ? Math.floor(m / 10) : 0);
+    st_.setProperty('--now-m2', on ? m % 10 : 0);
+    st_.setProperty('--now-wd', on ? (d.getDay() + 6) % 7 : 0);
+    st_.setProperty('--now-mo', on ? d.getMonth() : 0);
+    st_.setProperty('--now-d1', on ? Math.floor(d.getDate() / 10) : 0);
+    st_.setProperty('--now-d2', on ? d.getDate() % 10 : 0);
+    st_.setProperty('--now-y1', on ? Math.floor(d.getFullYear() % 100 / 10) : 0);
+    st_.setProperty('--now-y2', on ? d.getFullYear() % 10 : 0);
+  }
+  clock.addEventListener('change', tellTime);
+  tellTime();
+  setInterval(tellTime, 5000);
+
+  // ---- "Reading it back": one line, its measurements as bars, and the reply as plain text ----
+  var probeIn = byId('probe-in'), probeBars = byId('probe-bars'), probeOut = byId('probe-out');
+  function probe() {
+    var r = readBack(textOf(probeIn), false), i, b, lab, at;
+    probeBars.textContent = '';
+    for (i = 0; i < r.length; i++) {
+      at = PROBE.indexOf(r.charAt(i)) + 1;
+      b = document.createElement('i');
+      if (!at) { b.className = 'gap'; }
+      b.style.height = at ? (10 + 90 * at / PROBE.length) + '%' : '2px';
+      b.title = 'position ' + (i + 1) + ': ' + (at ? '+' + at * 10 + ' units, ' + r.charAt(i) : 'no width, a space');
+      lab = document.createElement('span');
+      lab.textContent = at ? r.charAt(i) : '';
+      b.appendChild(lab);
+      probeBars.appendChild(b);
+    }
+    // the feeling positions: one number each, the sum over the letters drawn in that manner
+    var f = feelBack(textOf(probeIn), '"calt" 1, "liga" 1, "kern" 0'), parts = [];
+    probeOut.textContent = (f.told && byId('sw-clock').checked)
+      ? 'Read back as text: ' + toldText(f.told).trim() + '. The font only says which told reply it is drawing; the bars are what it spells when nobody tells it.'
+      : r ? 'Read back as text: ' + r.trim() : 'The font says nothing after this text, so every measurement is zero.';
+    FEEL_NAMES.forEach(function (name) { if (name !== 'told' && f[name]) { parts.push((name === 'sad' ? 'sadness' : name) + ' ' + f[name]); } });
+    byId('probe-feel').textContent = 'Feeling measured: ' + (parts.length ? parts.join(', ') + ', over ' + f.letters + ' letters.' : 'none.') +
+      (f.told ? ' It is drawing ' + ['', 'the time', 'the weekday', 'the date', 'the month', 'the year'][f.told] + ' here.' : '');
+  }
+  probeIn.addEventListener('input', probe);
+  probeIn.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); return; }
+    if (e.key !== 'Tab' || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || !caretAtEnd(probeIn)) { return; }
+    var text = textOf(probeIn), reply = readBack(text, false), next = reply ? taken(text, reply) : text;
+    if (next !== text) { e.preventDefault(); retype(probeIn, text, next); }
+  });
+  probeIn.addEventListener('paste', function (e) {
+    e.preventDefault();
+    document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text').replace(/\s+/g, ' '));
+  });
+  // ---- "Inside the network": the line, its sums, the hidden units, the tones; all read off the font ----
+  var netIn = byId('net-in'), netOut = byId('net-out'), netShown = null, netPanel = null;
+  var TONE_LABELS = ['joy', 'calm', 'anger', 'sadness', 'fear', 'urgency'];
+  var netApi = NETC && {                                  // what the figure needs: layer two, and two things read off the font
+    up: NETC.up, down: NETC.down, vp: NETC.vp, vn: NETC.vn, sums: netSums,
+    tones: function (sums) { return netAll(sums).slice(0, NTC); },
+    reads: function (sums) { return netAll(sums).slice(NTC); },
+    where: function () { return hasAvar2() ? 'font' : 'script'; }
+  };
+  function drawNet() {
+    if (!NETC) { netOut.textContent = 'This build of the font has no trained network.'; return; }
+    if (!netShown) { netShown = window.HunchNetFigure(byId('net-fig'), netApi); }
+    var text = textOf(netIn), r = netShown.show(text), script = netByScript(r.sums), font = hasAvar2(), gap = 0, j;
+    netSet(netIn, r.sums, script);
+    netIn.style.color = netInk(r.tones);
+    netTones = r.tones;
+    onClock(netIn);
+    for (j = 0; j < 6; j++) { gap = Math.max(gap, Math.abs(r.tones[j] - script[j])); }
+    netOut.textContent = 'Sums measured off the line: ' + r.sums.join(', ') + '. Tones ' +
+      (font ? 'computed by the font: ' : 'computed by this page, because this browser does not apply version 2 of the table: ') +
+      r.tones.map(function (t, j) { return TONE_LABELS[j] + ' ' + t.toFixed(2); }).join(', ') + '.' +
+      (font ? ' The same arithmetic done by script differs by at most ' + gap.toFixed(3) + '.' : '') +
+      (r.links.length ? ' Word order in play: ' + r.links.slice(0, 3).map(function (l) { return '“' + l[1] + '” is weighed after “' + l[0] + '”'; }).join('; ') + '.' : '') +
+      (r.opens ? ' “' + r.opens + '” is weighed as the word that opens the line.' : '');
+    if (netPanel && document.activeElement === netIn) { netPanel.show(text); }
+  }
+  var netResize = 0;
+  window.addEventListener('resize', function () { clearTimeout(netResize); netResize = setTimeout(function () { if (netShown) { netShown.redraw(); } }, 150); });
+  byId('net-ex').addEventListener('click', function (e) {
+    if (e.target.tagName === 'BUTTON') { netIn.textContent = e.target.textContent; drawNet(); if (netPanel) { netPanel.show(textOf(netIn)); } }
+  });
+  netIn.addEventListener('focus', function () { if (netPanel) { netPanel.show(textOf(netIn)); } });
+  netIn.addEventListener('input', drawNet);
+  netIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); } });
+  netIn.addEventListener('paste', function (e) {
+    e.preventDefault();
+    document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text').replace(/\s+/g, ' '));
+  });
+
+  function measured() {
+    probe();
+    drawNet();
+    lines().forEach(markLine);
+    // the samples: which show the time, which move; and again whenever one of them changes
+    onEls = watched.filter(function (el) { return el !== pad; });
+    onEls.forEach(onClock);
+    if ('MutationObserver' in window) {
+      var onDirty = [], onFrame = 0, onWatch = new MutationObserver(function (ms) {
+        ms.forEach(function (m) {
+          var el = m.target.nodeType === 1 ? m.target : m.target.parentNode;
+          el = el && el.closest && el.closest('.on');
+          if (el && onDirty.indexOf(el) < 0) { onDirty.push(el); }
+        });
+        cancelAnimationFrame(onFrame);
+        onFrame = requestAnimationFrame(function () { onDirty.splice(0).forEach(onClock); });
+      });
+      onEls.forEach(function (el) { onWatch.observe(el, { childList: true, characterData: true, subtree: true }); });
+    }
+    if (NETC) {                                           // the same figure, small, in the corner: it follows the caret's line
+      netPanel = window.HunchNetFigure.panel(netApi, { label: 'Watch the network' });
+      netPanel.show(textOf(current && current.isConnected ? current : lines()[0]));
+      pad.addEventListener('input', function () { netPanel.offer(); });
+    }
+  }
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(measured); } else { setTimeout(measured, 300); }
+
+  tidy();
+  applyAll();
+  fetch('tone').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    if (d && d.ready) { bridge = true; jevRow.hidden = false; askAll(); show(lines()[0]); }
+  }).catch(function () {});
+})();
+</script>

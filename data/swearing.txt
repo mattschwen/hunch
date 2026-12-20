@@ -1,0 +1,19 @@
+# Swearing and insults: words the font must read, so the network can weigh them, and never suggests.
+# People swear in every mood ("holy shit, we won" is joy), so these are words like any other to the
+# network; tools/teach.py swearing teaches it how each is meant.  The font recognises them (each gets a
+# glyph and a weight) but never offers one as a completion or a next word (silent_words in src/model.py).
+# No slurs: nothing here names a people, a faith, a sex, a sexuality or a disability.
+fuck fucking fucked fucker fucks fuckin motherfucker
+shit shitty bullshit shits
+bitch bitches bitching bitchy
+asshole assholes ass arse jackass dumbass
+bastard bastards
+crap crappy
+damn dammit damned goddamn goddammit
+piss pissed pissing
+dick dickhead dicks prick
+jerk jerks idiot idiots moron morons loser losers
+sucks suck screwed
+wtf ffs omfg
+bloody bollocks wanker
+douche douchebag frickin heck

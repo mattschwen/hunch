@@ -1,0 +1,206 @@
+/* ---- the page follows the writing ----
+   What the font does to a line, the page does to itself: it takes the tone of the line being
+   written (in the pad; until someone writes there, the line that types itself at the top).  The
+   script only says which tone and how strong (data-tone and --s on the root), and when it turns
+   from one tone straight to another, which it was and how many turns that makes (--tone-was,
+   --tone-turns).
+   Everything else is here (src/follow.css, the same on the website, in Hunch Notes and on the
+   specimen; src/follow.js names the tone):
+     the paper is washed with the tone, and a glow of it drifts behind the page;
+     the accent turns towards it (--accent, and --accent-text for text);
+     corners soften or sharpen (--round);
+     a line across the top of the window grows with the tone's strength;
+     and the page's large lines (.follow-letters) are set in that mood by the font itself.
+   Each page says which of its things take the accent and the corners.
+   Nothing changes size, so nothing on the page moves aside.  The numbers (how far the paper is
+   washed, how far the accent turns, how much darker it is as text) are those tools/colours.py
+   checks for contrast, in every variation and every tone.
+   Only what is cheap to change changes from one frame to the next.  The wash and the glow are
+   layers drawn once each, one pair for each mood in that mood's own colour, which only fade in
+   and out: nothing on the page is painted again while they do.  (At first they were the paper's
+   own colour and one gradient in the tone's colour, both gliding.  In a browser that paints
+   without a graphics card, one frame of that took up to 190 ms.)  A colour that turns (a rule, a
+   button, a link) glides on the few elements that show it, not on every element of the page. */
+/* How it moves: like water.  Three curves, for every page.
+     --flow    a colour or a level arriving: off at once and a long way to rest.  ("ease" starts
+               slowly, and a tone that changes again while it is still arriving starts slowly again
+               at every key: stop and start.  This one is already moving when it is turned.)
+     --settle  something let go once, coming to rest as a weight on a spring does that just fails to
+               swing: no start that jolts, no end that stops.  The drop of a new tone spreads on it.
+     --drop    a shape: a little too far and back, once, as the skin of a drop does.  Corners only;
+               never a colour, which would leave its range.
+   The two springs are worked out from the damped oscillator (damping 1, and 0.7) and written as
+   points for linear(); a browser without linear() takes the curves beside them.
+   --wd is how long a thing waits before it takes a new tone: nothing, but for the moment a drop is
+   spreading, when src/follow.js gives each part of the page the time the drop's edge takes to
+   reach it.  So the tone arrives across the page as the drop does, and not everywhere at once. */
+:root {
+  --flow: cubic-bezier(0.16, 1, 0.3, 1); --settle: cubic-bezier(0.22, 1, 0.36, 1); --drop: cubic-bezier(0.3, 1.3, 0.5, 1);
+  --ink-t: 1.1s; --shape-t: 0.9s; --wd: 0s;
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --settle: linear(0, 0.129, 0.353, 0.557, 0.711, 0.819, 0.89, 0.935, 0.963, 0.98, 0.99, 0.996, 1);
+    --drop: linear(0, 0.112, 0.34, 0.579, 0.775, 0.912, 0.994, 1.035, 1.047, 1.044, 1.034, 1.023, 1.013, 1.007, 1.003, 1.001, 1);
+  }
+}
+:root { --s: 0; --pace: 14s; --tone: var(--mark); --accent: var(--mark); --accent-text: var(--mark); --round: 2px; }
+/* The seven inks as they mix: the same colours, said in OKLab.  A colour that glides between two
+   written as #rrggbb is mixed in sRGB, which passes through a darker, greyer one on the way; between
+   two said in OKLab it is mixed there, evenly, as the page's other mixtures are. */
+:root {
+  --w-joy: color-mix(in oklab, var(--m-joy), var(--m-joy)); --w-calm: color-mix(in oklab, var(--m-calm), var(--m-calm));
+  --w-anger: color-mix(in oklab, var(--m-anger), var(--m-anger)); --w-sad: color-mix(in oklab, var(--m-sad), var(--m-sad));
+  --w-fear: color-mix(in oklab, var(--m-fear), var(--m-fear)); --w-urgent: color-mix(in oklab, var(--m-urgent), var(--m-urgent));
+  --w-sarcasm: color-mix(in oklab, var(--m-sarcasm), var(--m-sarcasm));
+}
+:root[data-tone] {
+  --accent: color-mix(in oklab, var(--mark), var(--tone) calc(%%TURN0PC%% - %%TURNSPANPC%% / 3 + var(--s) * %%TURNSPANPC%% * 4 / 3));
+  --accent-text: color-mix(in oklab, var(--accent), var(--ink) %%DEEPENPC%%);
+}
+:root[data-tone="joy"] { --tone: var(--w-joy); --round: 1.3em; }
+:root[data-tone="calm"] { --tone: var(--w-calm); --round: 0.6em; }
+:root[data-tone="anger"] { --tone: var(--w-anger); --round: 0px; }
+:root[data-tone="sad"] { --tone: var(--w-sad); --round: 0.25em; }
+:root[data-tone="fear"] { --tone: var(--w-fear); --round: 0.12em; }
+:root[data-tone="urgent"] { --tone: var(--w-urgent); --round: 1px; }
+:root[data-tone="sarcasm"] { --tone: var(--w-sarcasm); --round: 0.4em; }
+/* From one tone to another, by way of the hues between.  Left to itself a colour glides from one
+   tone to the next in a straight line through OKLab, and between two tones on opposite sides of the
+   hue circle (sad and joy, calm and anger) the middle of that line is grey: for a fifth of a second
+   the accent had 7 to 20 parts in a hundred of the colour it has at either end.  So a thing that
+   shows the tone is pulled, on its way, towards the colour half way round the hue circle between
+   the two (--tone-by: violet and rose between the blue and the amber): most at the middle of the
+   way, not at all at either end.  It leaves and arrives where it did and when it did, and keeps
+   half its colour or more between.  (Not the whole way round the circle: that passes colours
+   brighter than either tone, and some a screen cannot show.  How far, and the contrast on the way:
+   tools/colours.py, PULL.)
+   A thing that turns so follows three values of its own (registered, and not handed down, so that
+   nothing under it is worked out again while they glide):
+     --of    the colour it takes, gliding as a colour did before;
+     --by    the colour to pass by, gliding in about half the time: it changes only when the tone
+             turns, and when it turns again before the last turn is over it must not jump;
+     --turn  how many times the tone has turned (--turns, which src/follow.js counts), gliding
+             from one count to the next.  Half way between two counts the pull is at its fullest:
+             the square of the sine of half a turn for each count, times PULL.
+   and is drawn in color-mix(in oklab, var(--of), var(--by) <the pull>).  A page writes that on the
+   things of its own that show the accent, under :root.turns, which src/follow.js sets where the
+   browser can glide such values; anywhere else a colour glides in its straight line, as it did.
+   (Only a turn from one tone straight to another counts.  To a tone from none, and back, the line
+   runs from the page's own accent, and is not grey.) */
+@property --of { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@property --by { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@property --turn { syntax: "<number>"; inherits: false; initial-value: 0; }
+:root {
+  --turns: var(--tone-turns, 0); --was: var(--tone-was, var(--tone));
+  --tone-by: color-mix(in oklch, var(--was), var(--tone));
+  --accent-by: var(--mark); --accent-text-by: var(--mark);
+}
+:root[data-tone] {
+  --accent-by: color-mix(in oklab, var(--mark), var(--tone-by) calc(%%TURN0PC%% - %%TURNSPANPC%% / 3 + var(--s) * %%TURNSPANPC%% * 4 / 3));
+  --accent-text-by: color-mix(in oklab, var(--accent-by), var(--ink) %%DEEPENPC%%);
+}
+/* the wash and the glow: for each mood a sheet of its colour over the paper, and a soft cloud of it
+   that sits where that mood puts it and breathes, at the pace of the line's hurry.  One tone leaves
+   as the next arrives, on the same curve and in the same time, so the two together are never more
+   than one at its fullest: the paper is never tinted further than tools/colours.py has checked.
+   (On --settle, as the drop below spreads: the tint deepens as it reaches further.) */
+.aura { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.aura i { position: absolute; opacity: 0; transition: opacity 1.6s var(--settle); }
+.aura [data-m="joy"] { --c: var(--m-joy); }
+.aura [data-m="calm"] { --c: var(--m-calm); }
+.aura [data-m="anger"] { --c: var(--m-anger); }
+.aura [data-m="sad"] { --c: var(--m-sad); }
+.aura [data-m="fear"] { --c: var(--m-fear); }
+.aura [data-m="urgent"] { --c: var(--m-urgent); }
+.aura [data-m="sarcasm"] { --c: var(--m-sarcasm); }
+:root[data-tone="joy"] .aura [data-m="joy"], :root[data-tone="calm"] .aura [data-m="calm"], :root[data-tone="anger"] .aura [data-m="anger"],
+:root[data-tone="sad"] .aura [data-m="sad"], :root[data-tone="fear"] .aura [data-m="fear"], :root[data-tone="urgent"] .aura [data-m="urgent"],
+:root[data-tone="sarcasm"] .aura [data-m="sarcasm"] { --on: 1; }
+.aura .wash { inset: 0; background: var(--c); opacity: calc(var(--on, 0) * var(--s) * %%WASHMAX%%); }
+/* A new tone does not come over the whole paper at once.  It lands as a drop where the writing is
+   and spreads from there (src/follow.js lays it: .drop where it lands, then .spread).  The drop is a
+   small soft-edged disc of the tone, drawn once and only made larger, so nothing is painted while it
+   spreads; when it has covered the window it is the plain sheet above again.  --x and --y are where
+   it lands and --far how large it must grow to reach the furthest corner. */
+.aura .wash.drop {
+  inset: auto; left: var(--x, 50%); top: var(--y, 0px); width: 16rem; height: 16rem; margin: -8rem 0 0 -8rem; scale: 0.3; transition: none;
+  background: radial-gradient(closest-side, var(--c) 60%, color-mix(in srgb, var(--c) 88%, transparent) 70%, color-mix(in srgb, var(--c) 56%, transparent) 80%, color-mix(in srgb, var(--c) 19%, transparent) 90%, transparent);
+}
+.aura .wash.drop.spread { scale: var(--far, 20); transition: opacity 1.6s var(--settle), scale var(--spread-t, 1.8s) var(--settle); }
+/* The glow is a cloud, not a disc: three soft lobes that thin out as ink does in water (fast near
+   the middle, then slowly to nothing, with no edge), drawn once.  It comes in a little small and
+   opens out; it breathes; and it turns very slowly at a pace of its own, so the breathing never
+   comes round to the same place.  All of that is the layer being moved, not painted. */
+.aura .glow {
+  left: 50%; top: 50%; width: 130vmax; height: 130vmax; margin: -65vmax 0 0 -65vmax;
+  --soft: var(--c), color-mix(in srgb, var(--c) 97%, transparent) 12.5%, color-mix(in srgb, var(--c) 88%, transparent) 25%, color-mix(in srgb, var(--c) 74%, transparent) 37.5%, color-mix(in srgb, var(--c) 56%, transparent) 50%, color-mix(in srgb, var(--c) 37%, transparent) 62.5%, color-mix(in srgb, var(--c) 19%, transparent) 75%, color-mix(in srgb, var(--c) 5.5%, transparent) 87.5%, transparent;
+  background: radial-gradient(34% 30% at 37% 41%, var(--soft)), radial-gradient(30% 35% at 64% 60%, var(--soft)), radial-gradient(closest-side, var(--soft));
+  opacity: calc(var(--on, 0) * var(--s) * %%GLOWMAX%%);
+  scale: calc(var(--z, 1) * (0.84 + 0.16 * var(--on, 0)));
+  transition: opacity 1.6s var(--settle), scale 2.4s var(--flow);
+  animation: glow-breathe var(--pace) ease-in-out infinite alternate paused, glow-turn calc(var(--pace) * 4) linear infinite paused;
+}
+@keyframes glow-breathe { from { transform: translate(-2vw, -1.5vh) scale(0.95); } to { transform: translate(2vw, 1.5vh) scale(1.07); } }
+@keyframes glow-turn { to { rotate: 1turn; } }
+.aura .glow[data-m="joy"] { translate: 20vw -26vh; }
+.aura .glow[data-m="calm"] { --z: 1.15; }
+.aura .glow[data-m="anger"] { translate: 0 30vh; --z: 0.8; animation-duration: calc(var(--pace) * 0.2), calc(var(--pace) * 3); }
+.aura .glow[data-m="sad"] { translate: -20vw 30vh; }
+.aura .glow[data-m="fear"] { translate: 22vw 24vh; --z: 0.7; animation-duration: calc(var(--pace) * 0.15), calc(var(--pace) * 3); }
+.aura .glow[data-m="urgent"] { translate: 28vw -8vh; --z: 0.85; animation-duration: calc(var(--pace) * 0.25), calc(var(--pace) * 3); }
+.aura .glow[data-m="sarcasm"] { translate: -24vw -22vh; --z: 0.9; }
+:root[data-tone="joy"] .aura .glow[data-m="joy"], :root[data-tone="calm"] .aura .glow[data-m="calm"], :root[data-tone="anger"] .aura .glow[data-m="anger"],
+:root[data-tone="sad"] .aura .glow[data-m="sad"], :root[data-tone="fear"] .aura .glow[data-m="fear"], :root[data-tone="urgent"] .aura .glow[data-m="urgent"],
+:root[data-tone="sarcasm"] .aura .glow[data-m="sarcasm"] { animation-play-state: running; }
+/* a line across the very top: as long as the tone is strong */
+body::after {
+  content: ""; position: fixed; z-index: 3; left: 0; top: 0; width: 100%; height: 3px; pointer-events: none;
+  background: var(--accent); transform-origin: 0 0; scale: var(--s) 1; transition: scale var(--shape-t) var(--flow), background-color var(--ink-t) var(--flow);
+}
+:where(:root.turns) body::after {
+  --of: var(--accent); --by: var(--accent-by); --turn: var(--turns);
+  background: color-mix(in oklab, var(--of), var(--by) %%PULL%%); transition: scale var(--shape-t) var(--flow), %%TURNING%%;
+}
+/* the large lines, in the mood of the writing: drawn so by the font (its features ss11 to ss20 set
+   a mood from outside, at two thirds and at one third).  A letter keeps its width in every mood, so
+   the lines break where they did.  A page keeps the features of its own in --follow-base.  (On
+   data-letters, which src/follow.js sets a moment after the tone, when typing pauses.) */
+:root[data-letters="joy"] .follow-letters { font-feature-settings: var(--follow-base, "calt" 1, "liga" 1, "kern" 0), "ss16" 1; }
+:root[data-letters="calm"] .follow-letters { font-feature-settings: var(--follow-base, "calt" 1, "liga" 1, "kern" 0), "ss17" 1; }
+:root[data-letters="anger"] .follow-letters { font-feature-settings: var(--follow-base, "calt" 1, "liga" 1, "kern" 0), "ss18" 1; }
+:root[data-letters="sad"] .follow-letters { font-feature-settings: var(--follow-base, "calt" 1, "liga" 1, "kern" 0), "ss19" 1; }
+:root[data-letters="fear"] .follow-letters { font-feature-settings: var(--follow-base, "calt" 1, "liga" 1, "kern" 0), "ss20" 1; }
+:root[data-letters="joy strong"] .follow-letters { font-feature-settings: var(--follow-base, "calt" 1, "liga" 1, "kern" 0), "ss11" 1; }
+:root[data-letters="calm strong"] .follow-letters { font-feature-settings: var(--follow-base, "calt" 1, "liga" 1, "kern" 0), "ss12" 1; }
+:root[data-letters="anger strong"] .follow-letters { font-feature-settings: var(--follow-base, "calt" 1, "liga" 1, "kern" 0), "ss13" 1; }
+:root[data-letters="sad strong"] .follow-letters { font-feature-settings: var(--follow-base, "calt" 1, "liga" 1, "kern" 0), "ss14" 1; }
+:root[data-letters="fear strong"] .follow-letters { font-feature-settings: var(--follow-base, "calt" 1, "liga" 1, "kern" 0), "ss15" 1; }
+/* urgency and sarcasm have no feature of their own: the font draws them on their axes, as the passes
+   on the website's press do, half way and all the way.  (Their width does not change either.) */
+:root[data-letters="urgent"] .follow-letters { font-variation-settings: "NURG" 0.5; }
+:root[data-letters="sarcasm"] .follow-letters { font-variation-settings: "NSAR" 0.5; }
+:root[data-letters="urgent strong"] .follow-letters { font-variation-settings: "NURG" 1; }
+:root[data-letters="sarcasm strong"] .follow-letters { font-variation-settings: "NSAR" 1; }
+/* From one page of the site to the next, the old page thins away as the new one comes up through
+   it, and the name in the head stays where it is.  (Both on one curve and in one time, so the two
+   are never more than one page together.)  Where a browser has no such thing, the page changes as
+   it always did. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.45s; animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
+  ::view-transition-group(hunch-name) { animation-duration: 0.6s; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+  .top > .name, .bar > h1 { view-transition-name: hunch-name; }
+  /* a part that is opened comes up through the paper; it does not change size as it does, so nothing
+     is laid out again for it */
+  details::details-content { opacity: 0; transition: opacity 0.18s ease-in, content-visibility 0.18s allow-discrete; }
+  details[open]::details-content { opacity: 1; transition: opacity 0.6s var(--flow), content-visibility 0.6s allow-discrete; }
+  :root.stilled details::details-content { transition: none; }
+}
+/* stopped, or less motion asked for: the glow stands still and the colours change at once */
+:root.stilled .aura .glow { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .aura i, body::after { transition: none !important; }
+  .aura .glow { animation: none; }
+}
+@media print { .aura, body::after { display: none; } }

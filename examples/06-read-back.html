@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6. Read the font back</title>
+<meta name="description" content="Use the font from code: what it would say after any text, the text proofread, and the network's numbers.">
+<link rel="stylesheet" href="examples.css">
+<script src="../dist/hunch.js" data-font="../dist/Hunch-Regular.woff2"></script>
+
+<main>
+  <header class="ex">
+    <div class="crumbs"><a class="name" href="../">hunch</a><span><a href="./">Examples</a> / 6 of 6</span></div>
+    <h1>Read the font back</h1>
+    <p>A page cannot ask a font what it drew. Hunch spells its reply out in widths on a hidden axis, and
+      <code>hunch.js</code> measures them, so your code can use the font like a function. Type below; the
+      box is plain text, the answers come from the font.</p>
+  </header>
+
+  <input class="box" id="text" value="I will definately see you tomo" aria-label="Text to read back" spellcheck="false" autocomplete="off" style="font-family: system-ui, sans-serif">
+  <pre class="out" id="out" aria-live="polite">loading the font…</pre>
+
+  <h2>The calls</h2>
+  <pre class="out">await Hunch.ready                       // the font is loaded and can be measured
+Hunch.read(text)                        // the reply the font draws after text
+Hunch.proofread(text)                   // text with every marked word fixed
+Hunch.taken(text, Hunch.read(text))     // the text as Tab would leave it
+Hunch.net.sums(text, true)              // the network's twelve hidden sums, measured off the font
+Hunch.net.fromFont(sums)                // seven tones the font computes (null where avar 2 is off)
+Hunch.net.tones(sums)                   // the same arithmetic in script</pre>
+
+  <footer class="ex">Source: <code>examples/06-read-back.html</code>. Back to <a href="./">all examples</a></footer>
+</main>
+
+<script>
+  var NAMES = ['joy', 'calm', 'anger', 'sadness', 'fear', 'urgency', 'sarcasm'];
+  var input = document.getElementById('text'), out = document.getElementById('out');
+  function show() {
+    var t = input.value, net = Hunch.net, reply = Hunch.read(t), rows = [];
+    rows.push('Hunch.read(text)       ' + JSON.stringify(reply));
+    rows.push('Tab would leave        ' + JSON.stringify(Hunch.taken(t, reply)));
+    rows.push('Hunch.proofread(text)  ' + JSON.stringify(Hunch.proofread(t)));
+    if (net.trained()) {
+      var sums = net.sums(t, true), tones = net.fromFont(sums) || net.tones(sums);
+      rows.push('net.sums(text, true)   [' + sums.join(', ') + ']');
+      rows.push('tones                  ' + NAMES.map(function (n, j) { return n + ' ' + tones[j].toFixed(2); }).join('  '));
+      rows.push('computed by            ' + (net.applied() ? 'the font (avar 2)' : 'the script (this browser skips avar 2)'));
+    }
+    out.textContent = rows.join('\n');
+  }
+  Hunch.ready.then(function () { show(); input.addEventListener('input', show); });
+</script>
+</html>

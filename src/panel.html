@@ -1,0 +1,253 @@
+<title>Hunch Tone Panel</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* One column, the line read like a message on a phone; the answers under the thumb. */
+:root {
+  --paper: #fbfbfd; --card: #ffffff; --ink: #14161f; --dim: #5b6072; --line: #e2e4ec; --mark: #3442e8; --mark-ink: #ffffff;
+  --joy: #c98a00; --calm: #17895f; --anger: #d0343a; --sadness: #3566d6; --fear: #7d47cc; --none: #8a8fa0;
+  --warn: #9a5b00; --warn-bg: #fff6e3;
+  --text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0f1118; --card: #161925; --ink: #eceef6; --dim: #a2a7b8; --line: #2a2e3c; --mark: #8f99ff; --mark-ink: #0f1118;
+    --joy: #f0b429; --calm: #3cc79a; --anger: #ff6b6f; --sadness: #7ea4ff; --fear: #b993ff; --none: #9aa0b2;
+    --warn: #ffc56b; --warn-bg: #2a2111; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0f1118; --card: #161925; --ink: #eceef6; --dim: #a2a7b8; --line: #2a2e3c; --mark: #8f99ff; --mark-ink: #0f1118;
+  --joy: #f0b429; --calm: #3cc79a; --anger: #ff6b6f; --sadness: #7ea4ff; --fear: #b993ff; --none: #9aa0b2;
+  --warn: #ffc56b; --warn-bg: #2a2111; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--paper); color: var(--ink); font: 400 16px/1.5 var(--text); }
+.wrap { max-width: 640px; margin: 0 auto; padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 18px; }
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.brand { font: 500 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+.count { font: 500 13px/1 var(--mono); color: var(--dim); font-variant-numeric: tabular-nums; }
+.bar { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--mark); transition: width 0.25s ease; }
+h1 { margin: 0; font: 600 22px/1.25 var(--text); text-wrap: balance; }
+.how { margin: 0; color: var(--dim); max-width: 60ch; }
+.notice { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--warn-bg); color: var(--warn); font-size: 14px; }
+.message { margin: 0; padding: 22px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+  font: 500 clamp(21px, 5.2vw, 27px)/1.35 var(--text); letter-spacing: -0.01em; min-height: 120px;
+  display: flex; align-items: center; overflow-wrap: anywhere; }
+.q { margin: 0; font-weight: 600; }
+.moods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 430px) { .moods { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+button { font: inherit; color: inherit; cursor: pointer; }
+.mood { display: flex; align-items: center; gap: 10px; padding: 13px 12px; min-height: 48px; border-radius: 10px;
+  background: var(--card); border: 1px solid var(--line); text-align: left; transition: border-color 0.15s ease, background 0.15s ease; }
+.mood:hover { border-color: var(--c); }
+.mood[aria-pressed="true"] { border-color: var(--c); background: color-mix(in oklab, var(--c) 12%, var(--card)); }
+.mood .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
+.mood .k { margin-left: auto; font: 400 12px/1 var(--mono); color: var(--dim); }
+.mood b { font-weight: 500; }
+.flags { display: flex; flex-wrap: wrap; gap: 8px; }
+.flag { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; min-height: 44px; border-radius: 999px;
+  background: transparent; border: 1px dashed var(--line); color: var(--dim); }
+.flag[aria-pressed="true"] { border-style: solid; border-color: var(--mark); color: var(--ink); background: color-mix(in oklab, var(--mark) 10%, transparent); }
+.flag .box { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid currentColor; display: grid; place-items: center; font-size: 11px; line-height: 1; }
+.flag[aria-pressed="true"] .box::after { content: "\2713"; }
+.flag .k { font: 400 12px/1 var(--mono); color: var(--dim); }
+.foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.quiet { background: none; border: none; padding: 10px 4px; min-height: 44px; color: var(--dim); text-decoration: underline; text-underline-offset: 3px; }
+.quiet:disabled { opacity: 0.4; cursor: default; text-decoration: none; }
+.status { font: 400 13px/1.3 var(--mono); color: var(--dim); min-height: 1.3em; }
+.done { display: flex; flex-direction: column; gap: 12px; }
+.done p { margin: 0; color: var(--dim); }
+.owner { font: 400 13px/1.5 var(--mono); color: var(--dim); border-top: 1px solid var(--line); padding-top: 12px; }
+button:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .bar i, .mood { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="brand">Hunch · tone panel</span>
+    <span class="count" id="count" aria-live="polite">0 of 100</span>
+  </header>
+  <div class="bar" aria-hidden="true"><i id="fill"></i></div>
+
+  <h1>What does the writer mean?</h1>
+  <p class="how">Read each line as if someone sent it to you. Choose the feeling the writer means, not the words they use. Turn on <b>Sarcastic</b> if it says the opposite of what it means. Stop whenever you like: your answers are kept, and you can come back.</p>
+  <p class="notice" id="notice" hidden></p>
+
+  <section id="ask" aria-label="The line to read">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <blockquote class="message" id="message" aria-live="polite">Getting your place…</blockquote>
+      <div class="flags" role="group" aria-label="Also">
+        <button type="button" class="flag" id="flag-s" aria-pressed="false"><span class="box" aria-hidden="true"></span>Sarcastic <span class="k">S</span></button>
+        <button type="button" class="flag" id="flag-u" aria-pressed="false"><span class="box" aria-hidden="true"></span>Urgent, in a hurry <span class="k">U</span></button>
+      </div>
+      <p class="q">The writer feels…</p>
+      <div class="moods" id="moods" role="group" aria-label="The writer feels">
+        <button type="button" class="mood" id="m-joy" data-m="joy" style="--c: var(--joy)"><span class="dot"></span><b>Glad</b><span class="k">1</span></button>
+        <button type="button" class="mood" id="m-calm" data-m="calm" style="--c: var(--calm)"><span class="dot"></span><b>Calm</b><span class="k">2</span></button>
+        <button type="button" class="mood" id="m-anger" data-m="anger" style="--c: var(--anger)"><span class="dot"></span><b>Angry</b><span class="k">3</span></button>
+        <button type="button" class="mood" id="m-sadness" data-m="sadness" style="--c: var(--sadness)"><span class="dot"></span><b>Sad</b><span class="k">4</span></button>
+        <button type="button" class="mood" id="m-fear" data-m="fear" style="--c: var(--fear)"><span class="dot"></span><b>Scared</b><span class="k">5</span></button>
+        <button type="button" class="mood" id="m-none" data-m="none" style="--c: var(--none)"><span class="dot"></span><b>Nothing much</b><span class="k">6</span></button>
+      </div>
+      <div class="foot">
+        <button type="button" class="quiet" id="back">Back</button>
+        <span class="status" id="status" role="status"></span>
+        <button type="button" class="quiet" id="skip">Can't tell, skip</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="done" id="done" hidden aria-label="Finished">
+    <h1>That's all of them. Thank you.</h1>
+    <p id="done-text"></p>
+    <button type="button" class="quiet" id="again" style="align-self:flex-start">Look over my answers</button>
+  </section>
+
+  <p class="owner" id="owner" hidden></p>
+</div>
+
+<script>
+(function () {
+  var LINES = %%LINES%%;
+  var byId = function (id) { return document.getElementById(id); };
+  var msg = byId('message'), count = byId('count'), fill = byId('fill'), statusEl = byId('status'), notice = byId('notice');
+  var flagS = byId('flag-s'), flagU = byId('flag-u'), ask = byId('ask'), done = byId('done');
+  var answers = {}, order = LINES.map(function (l, i) { return i; }), at = 0, ready = false;
+  var db = null, ref = null, saving = false, dirty = false, canSave = false;
+  var KEY = 'hunch-tone-panel';
+
+  function hash(s) { var h = 2166136261, i; for (i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function shuffle(seed) {                  // each person meets the lines in an order of their own
+    var a = LINES.map(function (l, i) { return i; }), i, j, t, r = seed || 1;
+    for (i = a.length - 1; i > 0; i--) { r = Math.imul(r ^ (r >>> 15), 2246822519) >>> 0; r = (r ^ (r >>> 13)) >>> 0; j = r % (i + 1); t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function answered() { return Object.keys(answers).filter(function (k) { return answers[k] && answers[k].m; }).length; }
+  function firstOpen() { for (var i = 0; i < order.length; i++) { if (!answers[LINES[order[i]][0]]) { return i; } } return order.length; }
+  function say(text) { statusEl.textContent = text; }
+
+  function show() {
+    var n = answered();
+    count.textContent = n + ' of ' + LINES.length;
+    fill.style.width = (100 * n / LINES.length) + '%';
+    if (at >= order.length) { ask.hidden = true; done.hidden = false;
+      byId('done-text').textContent = 'You answered ' + n + ' of ' + LINES.length + ' lines' + (canSave ? '. They are saved.' : ', in this browser only.');
+      return; }
+    ask.hidden = false; done.hidden = true;
+    var line = LINES[order[at]], a = answers[line[0]] || {};
+    msg.textContent = line[1];
+    flagS.setAttribute('aria-pressed', a.s ? 'true' : 'false');
+    flagU.setAttribute('aria-pressed', a.u ? 'true' : 'false');
+    Array.prototype.forEach.call(document.querySelectorAll('.mood'), function (b) { b.setAttribute('aria-pressed', a.m === b.getAttribute('data-m') ? 'true' : 'false'); });
+    byId('back').disabled = at === 0;
+  }
+
+  function keepHere() { try { localStorage.setItem(KEY, JSON.stringify(answers)); } catch (e) {} }
+  function save() {                         // one write at a time; a burst of answers goes as one
+    keepHere();
+    if (!canSave) { return; }
+    if (saving) { dirty = true; return; }
+    saving = true; dirty = false; say('Saving…');
+    ref.set({ a: answers, n: answered(), v: 1 }).then(function () {
+      saving = false;
+      if (dirty) { save(); } else { say('Saved'); }
+    }, function (e) {
+      saving = false;
+      if (e && e.code === 'invalid_argument') {
+        canSave = false;
+        notice.hidden = false;
+        notice.textContent = 'Your answers can\'t be saved with the access you have. Ask the person who sent this page to give you Contributor access. Until then they stay in this browser.';
+        say('');
+      } else { say('Not saved yet: it will try again with your next answer.'); dirty = true; }
+    });
+  }
+
+  function choose(m) {
+    if (!ready || at >= order.length) { return; }
+    var id = LINES[order[at]][0];
+    answers[id] = { m: m, s: flagS.getAttribute('aria-pressed') === 'true', u: flagU.getAttribute('aria-pressed') === 'true', t: Date.now() };
+    at = Math.min(order.length, at + 1);
+    if (at < order.length && answers[LINES[order[at]][0]]) { at = firstOpen(); }
+    show();
+    save();
+  }
+  function toggle(b) { if (!ready) { return; } b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.mood'), function (b) {
+    b.addEventListener('click', function () { choose(b.getAttribute('data-m')); });
+  });
+  flagS.addEventListener('click', function () { toggle(flagS); });
+  flagU.addEventListener('click', function () { toggle(flagU); });
+  byId('skip').addEventListener('click', function () { choose('skip'); });
+  byId('back').addEventListener('click', function () { if (at > 0) { at--; show(); } });
+  byId('again').addEventListener('click', function () { at = 0; show(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) { return; }
+    var k = e.key.toLowerCase(), moods = ['joy', 'calm', 'anger', 'sadness', 'fear', 'none'];
+    if (k >= '1' && k <= '6') { choose(moods[+k - 1]); e.preventDefault(); }
+    else if (k === 's') { toggle(flagS); }
+    else if (k === 'u') { toggle(flagU); }
+    else if (k === 'arrowleft' || k === 'backspace') { byId('back').click(); e.preventDefault(); }
+    else if (k === 'arrowright') { byId('skip').click(); }
+  });
+
+  function begin(seed, saved) {
+    answers = saved || {};
+    order = shuffle(seed);
+    at = firstOpen();
+    ready = true;
+    show();
+  }
+  function local() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function offline(why) {
+    notice.hidden = false;
+    notice.textContent = why;
+    begin(hash(String(Date.now() % 997)), local());
+  }
+
+  // Answers are kept with the page, one record for each person.  Everyone reads and writes only
+  // their own; the page's owner reads them all.
+  var timer = setTimeout(function () { if (!ready) { offline('Your answers can\'t be saved right now (the page took too long to connect). They stay in this browser.'); } }, 10000);
+  var use = window.claude && window.claude.use ? window.claude.use : null;
+  if (!use) { clearTimeout(timer); offline('This copy of the page can\'t save answers. They stay in this browser.'); return; }
+  Promise.all([use('db'), use('user')]).then(function (got) {
+    db = got[0];
+    var user = got[1];
+    if (!db || !user) { clearTimeout(timer); offline('Sign in to claude.ai, with an account this page is shared with, so your answers are saved. Until then they stay in this browser.'); return; }
+    return user.id().then(function (id) {
+      if (!id) { clearTimeout(timer); offline('Sign in to claude.ai so your answers are saved. Until then they stay in this browser.'); return; }
+      ref = db.doc('answers/' + id);
+      return ref.get().then(function (snap) {
+        clearTimeout(timer);
+        if (ready) { return; }
+        var saved = snap.exists ? (snap.data().a || {}) : {}, here = local(), k;
+        for (k in here) { if (!saved[k] && here[k] && here[k].m) { saved[k] = here[k]; } }   // answers given while away
+        canSave = true;
+        begin(hash(id), saved);
+        if (Object.keys(here).some(function (k) { return !(snap.exists && (snap.data().a || {})[k]); })) { save(); }
+        return user.isOwner().then(function (own) {
+          if (!own) { return; }
+          return db.collection('answers').get().then(function (q) {
+            var people = 0, total = 0;
+            q.docs.forEach(function (d) { var n = (d.data() || {}).n || 0; if (n) { people++; total += n; } });
+            var o = byId('owner');
+            o.hidden = false;
+            o.textContent = 'You own this page. So far ' + people + (people === 1 ? ' person has' : ' people have') + ' given ' + total + ' answers. Share it with Contributor access so others can answer.';
+          }, function () {});
+        });
+      });
+    });
+  }).catch(function () {
+    clearTimeout(timer);
+    if (!ready) { offline('Your answers can\'t be saved right now. They stay in this browser.'); }
+  });
+})();
+</script>

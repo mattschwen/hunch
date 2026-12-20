@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4. A chat box</title>
+<meta name="description" content="A message box that guesses, takes replies on a phone, shows what the font says, and keeps each message's mood.">
+<link rel="stylesheet" href="examples.css">
+<script src="../dist/hunch.js" data-font="../dist/Hunch-Regular.woff2"></script>
+<style>
+  .thread { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+  .thread li { align-self: flex-end; max-width: 85%; padding: 0.45rem 0.8rem; border-radius: 14px 14px 4px 14px;
+               background: color-mix(in oklab, var(--hunch-mood, var(--wash)) 10%, var(--wash));
+               border: 1px solid color-mix(in oklab, var(--hunch-mood, var(--line)) 45%, var(--line));
+               font-family: "Hunch", ui-monospace, monospace; font-size: 1.05rem; }
+  .thread li small { display: block; font: 0.75rem/1.4 var(--face); font-feature-settings: "calt" 0, "liga" 0, "kern" 0; font-variation-settings: normal; color: var(--dim); }
+  .thread li small::before { content: ""; display: inline-block; width: 0.55em; height: 0.55em; border-radius: 50%; margin-right: 0.35em;
+                             background: var(--hunch-mood, var(--line)); }
+  .composer { display: flex; gap: 0.5rem; }
+  .composer .box { flex: 1; min-width: 0; white-space: pre; overflow: hidden; }
+  .said { min-height: 1.6em; font-size: 0.9rem; color: var(--dim); margin: 0.4rem 0 0; }
+  .said b { color: var(--ink); font-weight: 600; }
+</style>
+
+<main>
+  <header class="ex">
+    <div class="crumbs"><a class="name" href="../">hunch</a><span><a href="./">Examples</a> / 4 of 6</span></div>
+    <h1>A chat box</h1>
+    <p>A one-line composer built on the handle <code>Hunch.attach</code> returns: the reply as text under it,
+      a <b>Take</b> button for phones (which have no <kbd>Tab</kbd>), <kbd>Enter</kbd> to send, and each sent
+      message keeping the mood the font read in it.</p>
+  </header>
+
+  <ul class="thread" id="thread" aria-live="polite"></ul>
+  <div class="composer">
+    <div class="box" id="compose" contenteditable spellcheck="false" role="textbox" aria-label="Message">thanks for the update, see you to</div>
+    <button type="button" id="take" class="quiet">Take</button>
+    <button type="button" id="send">Send</button>
+  </div>
+  <p class="said" id="said" aria-live="polite"></p>
+  <ul class="try-list">
+    <li>Press <kbd>Tab</kbd> or <b>Take</b> to finish <code>see you to</code>, then <kbd>Enter</kbd></li>
+    <li>Send <code>I am so happy!</code>, then <code>this is unacceptable, I am so angry</code></li>
+    <li>Type <code>what time is it?</code> and look under the box</li>
+  </ul>
+
+  <footer class="ex">Source: <code>examples/04-chat-box.html</code>. Next: <a href="05-network.html">5. Watch the network</a></footer>
+</main>
+
+<script>
+  var compose = document.getElementById('compose'), said = document.getElementById('said'), thread = document.getElementById('thread');
+  var handle = Hunch.attach(compose, { eager: true });       // one line: guess the next word too
+
+  // what the font is saying, as text, a moment after each key
+  var timer = 0;
+  function hear() {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      var r = handle.reply().trim();
+      said.textContent = '';
+      if (!r) { return; }
+      var b = document.createElement('b');
+      b.textContent = 'Hunch says ';
+      said.appendChild(b);
+      said.appendChild(document.createTextNode(r + '   (Tab or Take)'));
+    }, 150);
+  }
+  compose.addEventListener('input', hear);
+  Hunch.ready.then(hear);
+
+  // a phone has no Tab key: a button takes the reply, and keeps the caret where it was
+  document.getElementById('take').addEventListener('pointerdown', function (e) { e.preventDefault(); });
+  document.getElementById('take').addEventListener('click', function () { compose.focus(); handle.accept(); });
+
+  // Enter sends: the message joins the thread, and is read by the font there too
+  function send() {
+    var text = compose.textContent.replace(/ /g, ' ').trim();
+    if (!text) { return; }
+    var li = document.createElement('li'), small = document.createElement('small');
+    li.textContent = text;                                   // (attached below: a sent message is read, not answered)
+    small.textContent = 'reading…';
+    li.appendChild(small);
+    thread.appendChild(li);
+    Hunch.attach(li, { replies: false, onMood: function (m) { small.textContent = m.mood ? 'reads as ' + m.mood : 'reads as even'; } });
+    compose.textContent = '';
+    compose.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  compose.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); send(); } });
+  document.getElementById('send').addEventListener('click', send);
+</script>
+</html>

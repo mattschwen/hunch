@@ -1,0 +1,51 @@
+# Secrets: the gateway key for the outside models lives here and nowhere else
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node
+node_modules/
+
+# Working folders: builds, benches, proofs, screenshots (all made by the tools)
+build/
+
+# Made by tools/specimen.py from src/ and dist/ (run `make pages`)
+/specimen.html
+/notes.html
+/net-check.html
+/guide.html
+/site/index.html
+/site/specimen.html
+/site/notes.html
+/site/net-check.html
+/site/guide.html
+/site/examples/
+/site/hunch-netfig.js
+/site/draw.html
+/site/hunch-masters.zip
+/site/hunch.js
+/site/preview.png
+/site/Hunch-*.ttf
+/site/Hunch-*.woff2
+
+# Deployment links
+.vercel/
+
+# Editors, operating systems and local agent tools
+.DS_Store
+.idea/
+.vscode/
+*.swp
+.claude/
+.impeccable/
+.playwright-mcp/
+
+# Private drafts and working notes, kept out of the public history
+/LAUNCH.md
+/HANDOVER.md

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1. Just the font</title>
+<meta name="description" content="No script at all: the font file alone finishes words, answers, fixes spelling and shows moods.">
+<link rel="stylesheet" href="examples.css">
+<style>
+  /* This is all it takes: load the font and set text in it.  Browsers turn the font's features on by
+     themselves ("calt" for replies, "liga" and "kern" for moods), so there is nothing else to do. */
+  @font-face { font-family: "Hunch"; src: url("../dist/Hunch-Regular.woff2") format("woff2"); }
+  textarea.box { min-height: 9rem; resize: vertical; text-rendering: geometricPrecision; }
+</style>
+
+<main>
+  <header class="ex">
+    <div class="crumbs"><a class="name" href="../">hunch</a><span><a href="./">Examples</a> / 1 of 6</span></div>
+    <h1>Just the font</h1>
+    <p>No script on this page. A plain <code>&lt;textarea&gt;</code> set in Hunch, and the font file does the rest.</p>
+  </header>
+
+  <h2>Try typing</h2>
+  <ul class="try-list">
+    <li><code>thank y</code>: it finishes the word</li>
+    <li><code>who are you?</code>: it answers</li>
+    <li><code>12 + 9 =</code>: it does the sum</li>
+    <li><code>I will definately</code>: it marks the misspelling and shows the fix</li>
+    <li><code>I am so happy</code>: the mood word is drawn heavier</li>
+  </ul>
+  <textarea class="box" aria-label="Type here, in Hunch" spellcheck="false">who are you?</textarea>
+
+  <h2>What you get, and what you don't</h2>
+  <p>Without the script the font still guesses, answers, fixes and draws moods from its word lists, here
+    and in any app that has OpenType features on. What it cannot do alone: <kbd>Tab</kbd> to take a reply,
+    the tone network, and motion. Those need <code>hunch.js</code>, which the next example adds.</p>
+  <p class="note">Guesses past a finished word (the next word after a space) are off by default, because
+    where text wraps the font would take the end of every row for the end of the text.</p>
+
+  <footer class="ex">Source: <code>examples/01-just-the-font.html</code>. Next: <a href="02-one-tag.html">2. One tag</a></footer>
+</main>
+</html>

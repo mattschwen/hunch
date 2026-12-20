@@ -1,0 +1,1249 @@
+<title>Hunch</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: a left-aligned sheet, like a type specimen.  One loud thing: the line at the top, which
+   types by itself and is redrawn by the font as it reads.  Everything else stays quiet around it.
+   Solid ink is what was typed; hairline is what the font says back. */
+@font-face { font-family: "Hunch"; font-weight: 400; src: %%FONTFACE%%; font-display: block; }
+/* The colours: one table for every page (tools/colours.py).  The page starts in plum;
+   a reader can pick any of the others at the foot of this page (see .colours). */
+%%COLOURS%%
+:root {
+  --hunch: "Hunch", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --s-1: 0.8125rem; --s0: 1rem; --s1: clamp(1.05rem, 1.6vw, 1.2rem);
+  --gap: clamp(3rem, 7vw, 5.5rem);
+}
+%%FOLLOWCSS%%
+/* colours that turn glide where they are shown, and corners soften or sharpen: on the curves of
+   src/follow.css (--flow for a colour, --drop for a corner), each after the wait the drop of a new
+   tone gives its part of the page (--wd: nothing, but while a drop is spreading) */
+a, .does h3, td.own, #tone b { transition: color var(--ink-t) var(--flow) var(--wd); }
+.top a { transition: none; }
+.pad { transition: border-color var(--ink-t) var(--flow) var(--wd); }
+pre { transition: border-radius var(--shape-t) var(--drop) var(--wd); }
+@media (prefers-reduced-motion: reduce) { a, .does h3, td.own, #tone b, .lede b, .pad, pre, .btn, button { transition: none !important; } }
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--hunch); font-size: var(--s0); line-height: 1.6;
+  /* the font is silent in running text; hunch.js lets it speak where that is the point */
+  font-feature-settings: "calt" 0, "liga" 0, "kern" 0;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;   /* outlines as they are, not fitted to the pixel grid: the letters move by tenths of a pixel */
+}
+.sheet {
+  max-width: 70rem; margin: 0 auto;
+  padding-block: clamp(1.25rem, 3vw, 2.5rem) 4rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: clamp(1.25rem, 2.6vw, 2.25rem);
+}
+/* the page proper, between its head and its foot: laid out as the sheet lays out, so nothing moves for it */
+.sheet > main { display: flex; flex-direction: column; gap: var(--gap); }
+/* text for a screen reader only */
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-weight: 400; text-wrap: balance; }
+p { max-width: 62ch; }
+a { color: var(--accent-text); text-underline-offset: 0.2em; }
+a:focus-visible, button:focus-visible, [contenteditable]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.dim { color: var(--dim); }
+.small { font-size: var(--s-1); }
+.label { font-size: var(--s-1); letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
+
+/* ---- top ---- */
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem 2rem; flex-wrap: wrap; }
+.top .name { font-size: 1.5rem; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; }
+.top nav { display: flex; gap: 0.25rem 1.5rem; flex-wrap: wrap; font-size: var(--s-1); }
+.top nav a { color: var(--dim); text-decoration: none; padding: 0.4rem 0; }
+.top nav a:hover { color: var(--ink); }
+/* the links, and after them the button that stops every moving letter on the page */
+.top .reach { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1.5rem; }
+.top #still-all { font-size: var(--s-1); padding: 0.4rem 0.6rem; margin: 0 -0.6rem; }      /* its words in line with the links, at either edge */
+/* at the foot of the sheet: what the page is following, and the colours to try.  (They stood in the head, eleven
+   swatches and a switch above everything; a reader who wants them finds them where a sheet's colophon is.) */
+.looks { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.5rem; }
+#tone { font-size: var(--s-1); padding: 0.4rem 0.6rem; margin: 0 -0.6rem; color: var(--dim); }
+#tone b { font-weight: 400; color: var(--accent-text); }
+.colours { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.colours .label { margin-right: 0.4rem; }
+/* a swatch: its own paper, a stroke of its ink and a dot of its accent.  28 px to touch. */
+.sw {
+  width: 1.75rem; height: 1.75rem; padding: 0; border-radius: 50%; border: 1px solid var(--line);
+  background: radial-gradient(circle at 68% 68%, var(--m) 0 22%, transparent 23%), linear-gradient(var(--i), var(--i)) 28% 34% / 44% 2px no-repeat, var(--p);
+}
+.sw:hover { border-color: var(--ink); }
+.sw[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); }
+@media (forced-colors: active) { .sw { forced-color-adjust: none; } .sw[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: 2px; } }
+/* On a phone the head is one row of links sliding sideways under the thumb, so the title sheet starts in the first screen. */
+@media (max-width: 560px) {
+  .top { gap: 0.4rem 1rem; }
+  .top .reach { flex: 1 1 100%; flex-wrap: nowrap; align-items: center; min-width: 0; gap: 0.75rem; }
+  .top nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .top nav::-webkit-scrollbar { display: none; }
+  .top nav { flex: 1 1 auto; min-width: 0; gap: 1.1rem; -webkit-mask-image: linear-gradient(to right, #000 82%, transparent); mask-image: linear-gradient(to right, #000 82%, transparent); }
+  .top nav a { white-space: nowrap; }
+  .top #still-all { flex: none; margin: 0; }
+  .colours { padding: 5px; margin: -5px; }   /* (room for the ring round the pick) */
+}
+
+/* ---- the print bed ----
+   The page's thesis: every line you write is pulled as a screenprint.  The letters you type are the
+   key plate; each tone the network reads in the line is a translucent ink pass of the same line,
+   drawn by the font at that tone's full strength, laid on as strongly as the tone was read, and
+   multiplied where passes meet.  Registration crosses hold the corners; the slug at the foot is the
+   printer's. */
+:root { --blend: multiply; }              /* inks on light paper; on dark paper they add light instead */
+:root[data-ink="dark"] { --blend: screen; }      /* (the seven inks themselves are the colour table's: tools/colours.py) */
+@media print { :root:root:root { --blend: multiply; } }      /* (a sheet is white whatever the screen was) */
+::selection { background: color-mix(in oklab, var(--accent) 28%, transparent); }
+/* The page's large lines, drawn by the font's own network in the tones of the line being written:
+   the script hands them that line's twelve hidden sums (or, where the browser cannot run the network
+   in the font, its seven tones), as hunch.js hands them to the line itself.  So every heading takes
+   the line's whole mix of tones, sarcasm and urgency too.  A letter keeps its width in every tone, so
+   nothing moves aside.  (They change when typing pauses: see letters() in the script.) */
+.net-letters { font-variation-settings: "NNON" var(--line-nn, 0), "NH01" var(--line-n1, 0), "NH02" var(--line-n2, 0), "NH03" var(--line-n3, 0), "NH04" var(--line-n4, 0), "NH05" var(--line-n5, 0), "NH06" var(--line-n6, 0), "NH07" var(--line-n7, 0), "NH08" var(--line-n8, 0), "NH09" var(--line-n9, 0), "NH10" var(--line-n10, 0), "NH11" var(--line-n11, 0), "NH12" var(--line-n12, 0), "NJOY" var(--line-t1, 0), "NCLM" var(--line-t2, 0), "NANG" var(--line-t3, 0), "NSAD" var(--line-t4, 0), "NFEA" var(--line-t5, 0), "NURG" var(--line-t6, 0), "NSAR" var(--line-t7, 0); }
+.hero { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(16rem, 1fr); gap: 1.5rem clamp(1.5rem, 3vw, 3rem); align-items: start; }
+@media (max-width: 980px) { .hero { grid-template-columns: minmax(0, 1fr); } }
+.bed {
+  position: relative; display: flex; flex-direction: column; gap: 1.1rem;
+  padding: clamp(1.4rem, 3vw, 2.6rem) clamp(1.2rem, 3vw, 2.6rem) clamp(1rem, 2.4vw, 1.8rem);
+  border: 1px solid var(--line);
+}
+@media (max-width: 560px) { .bed { padding: 1.1rem 0.75rem 0.9rem; } }
+/* registration crosses, one at each corner, standing just outside the sheet */
+.reg { position: absolute; width: 22px; height: 22px; pointer-events: none; }
+.reg::before, .reg::after { content: ""; position: absolute; background: var(--ink); }
+.reg::before { left: 10px; top: 0; width: 1.5px; height: 22px; }
+.reg::after { top: 10px; left: 0; height: 1.5px; width: 22px; }
+.reg i { position: absolute; inset: 5px; border: 1.5px solid var(--ink); border-radius: 50%; }
+.reg.tl { left: -11px; top: -11px; } .reg.tr { right: -11px; top: -11px; }
+.reg.bl { left: -11px; bottom: -11px; } .reg.br { right: -11px; bottom: -11px; }
+/* the bed's own heading, set small, so the line on the press is the largest type on the bed; and what to do there */
+.bed h2 { font-size: clamp(1.2rem, 1.9vw, 1.6rem); line-height: 1.25; letter-spacing: 0; max-width: none; color: var(--ink); }
+.bed .lead-in { font-size: var(--s-1); color: var(--dim); max-width: 64ch; margin-top: -0.6rem; }
+/* the press: the pad, and behind it the passes, laid out the same so every letter lands in register */
+.press { position: relative; container-type: inline-size; --gut: 0px; padding-left: var(--gut); }
+/* the margin: beside each line, the tone it reads strongest, as an editor notes a sentence in the margin.
+   (Under 700 px there is no room; the reading below the press says it for the line being written.) */
+@media (min-width: 700px) { .press { --gut: 6.4rem; } }
+.notes { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--gut) - 1rem); pointer-events: none; }
+@media (max-width: 699px) { .notes { display: none; } }
+.note {
+  position: absolute; left: 0; right: 0; margin-top: -0.65em; display: flex; align-items: center; justify-content: flex-end; gap: 0.35rem;
+  font-size: var(--s-1); line-height: 1.3; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums;
+  opacity: 0; transform: translateX(-0.4rem);
+  transition: opacity 0.35s ease, transform 0.6s cubic-bezier(.16, 1, .3, 1), top 0.3s cubic-bezier(.16, 1, .3, 1);
+}
+.note[data-on] { opacity: 1; transform: none; }
+.note i { flex: none; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--c); }
+.note span { color: var(--dim); }
+/* under the tone, what else the font reads in the line and draws no letter by: worry, contrast.  The tone, its dot
+   and its figure keep one row (a long name runs out to the left, into the bed's own margin, never onto the line). */
+.note { display: grid; grid-template-columns: auto auto auto; justify-content: end; align-items: center; column-gap: 0.35rem; }
+.note em { grid-column: 1 / -1; justify-self: end; font-style: normal; color: var(--dim); }
+.note em:empty, .note:not([data-tone]) i, .note:not([data-tone]) b, .note:not([data-tone]) span { display: none; }
+@media (prefers-reduced-motion: reduce) { .note { transition: none; } }
+@media (forced-colors: active) { .note i { forced-color-adjust: none; } }
+.press .pad, .passes .pass {
+  font-size: max(0.95rem, min(clamp(1.35rem, 3.2vw, 2.9rem), 4.9cqi));
+  line-height: 1.55; padding: 0.4rem 0; white-space: pre-wrap; overflow-wrap: break-word;
+}
+.press .pad { position: relative; z-index: 1; min-height: calc(3 * 1.55em + 0.8rem); border: 0; background: transparent; }
+/* the press's ring stands clear of the letters, and is quieter than a button's: writing here is the page */
+.press .pad:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 0.6rem; border-radius: 2px; }
+.passes { position: absolute; inset: 0 0 0 var(--gut); pointer-events: none; z-index: 0; transition: opacity 0.45s ease; }
+/* At rest the inks are not shown: the letters themselves take the tone, and the margin names it.  Laid
+   on the key, even a hair off register, the passes read as a smudged double of every line. */
+.bed:not([data-loose]) .passes { opacity: 0; }
+.pass {
+  position: absolute; inset: 0; mix-blend-mode: var(--blend); color: var(--c); overflow: hidden;
+  contain: strict;                      /* its box comes from the press, so a pass lays out and paints on its own */
+  font-feature-settings: "calt" 0, "liga" 0, "kern" 0;
+  /* Misregister fades the passes in and slides every pass its whole way (--k 1) out of register, each its
+     own way.  Transforms only: nothing reflows. */
+  --k: 0;
+  transform: translate(calc(var(--dx, 0em) * var(--k)), calc(var(--dy, 0em) * var(--k)));
+  transition: transform 0.7s cubic-bezier(.16, 1, .3, 1), opacity 0.3s ease;
+}
+.bed[data-loose] .pass { --k: 1; }
+.pass > div { min-height: 1.55em; opacity: 0; transition: opacity 0.35s ease; }
+.pass[data-off] { opacity: 0; }
+.pass[data-t="joy"] { --c: var(--m-joy); font-variation-settings: "NJOY" 1; }
+.pass[data-t="calm"] { --c: var(--m-calm); font-variation-settings: "NCLM" 1; }
+.pass[data-t="anger"] { --c: var(--m-anger); font-variation-settings: "NANG" 1; }
+.pass[data-t="sad"] { --c: var(--m-sad); font-variation-settings: "NSAD" 1; }
+.pass[data-t="fear"] { --c: var(--m-fear); font-variation-settings: "NFEA" 1; }
+.pass[data-t="urgent"] { --c: var(--m-urgent); font-variation-settings: "NURG" 1; }
+.pass[data-t="sarcasm"] { --c: var(--m-sarcasm); font-variation-settings: "NSAR" 1; }
+/* out of register: each pass slides its own way, so each tone's shape stands apart from the key */
+.pass[data-t="joy"] { --dx: -0.6em; --dy: -0.32em; }
+.pass[data-t="calm"] { --dx: 0.55em; --dy: -0.3em; }
+.pass[data-t="anger"] { --dx: 0.42em; --dy: 0.28em; }
+.pass[data-t="sad"] { --dx: -0.35em; --dy: 0.36em; }
+.pass[data-t="fear"] { --dx: 0.12em; --dy: -0.46em; }
+.pass[data-t="urgent"] { --dx: 0.7em; --dy: 0.04em; }
+.pass[data-t="sarcasm"] { --dx: -0.2em; --dy: 0.5em; }
+@media (prefers-reduced-motion: reduce) { .pass, .pass > div { transition: none; } }
+/* what is one press away: a disclosure in the page's small dim type, a hairline above it, its matter under it */
+details.apart { border-top: 1px dashed var(--line); padding-top: 0.2rem; }
+details.apart > summary { cursor: pointer; width: max-content; max-width: 100%; padding: 0.55rem 0; font-size: var(--s-1); color: var(--dim); }
+details.apart > summary:hover, details.apart[open] > summary { color: var(--ink); }
+details.apart > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+details.apart[open] { display: flex; flex-direction: column; gap: 0.9rem; padding-bottom: 0.3rem; }
+/* the reading: what the line under the caret reads as, and its two readings */
+.reading { display: flex; flex-direction: column; gap: 0.75rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+.reads { font-size: clamp(1.15rem, 2.2vw, 1.6rem); margin: 0; }
+.reads b { font-weight: 400; color: var(--accent-text); }
+/* under it, what else the font reads in the line and draws no letter by: worry and contrast, each with a small
+   bar as in the drawing of the network, in the ink's own colour (they are readings, not tones: no ink of their own) */
+.also { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 1.4rem; margin: -0.3rem 0 0; max-width: none; font-size: var(--s-1); color: var(--dim); font-variant-numeric: tabular-nums; }
+.also span[data-r]::before { content: ""; display: inline-block; width: 1.75rem; height: 4px; margin-right: 0.5rem; vertical-align: 0.2em; border-radius: 1px;
+  background: linear-gradient(to right, var(--ink) calc(var(--v, 0) * 100%), var(--line) 0); }
+.also span[data-r] b { font-weight: 400; }
+.also span[data-on] { color: var(--ink); }
+@media (max-width: 560px) { .also .lead { flex: 1 1 100%; } }
+@media (forced-colors: active) { .also span[data-r]::before { forced-color-adjust: none; } }
+/* the pass strip: seven ink swatches in a row, each a patch of its ink laid on as strongly as it was read */
+.inks { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.35rem; }
+@media (max-width: 560px) { .inks { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ink {
+  display: flex; flex-direction: column; align-items: stretch; gap: 0.2rem; padding: 0.35rem 0.35rem 0.4rem; min-width: 0; text-align: left;
+  font: inherit; font-size: var(--s-1); line-height: 1.25; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: var(--round);
+  cursor: pointer; font-variant-numeric: tabular-nums; transition: border-color 0.3s ease, border-radius var(--shape-t) var(--drop) var(--wd);
+}
+.ink i { display: block; height: 1.7rem; margin-bottom: 0.15rem; border-radius: calc(var(--round) * 0.6); background: var(--c); mix-blend-mode: var(--blend);
+  opacity: calc(0.1 + 0.9 * var(--v, 0)); transition: opacity 0.5s var(--flow); }
+.ink span { overflow-wrap: anywhere; }      /* (with a reader's wider spacing a name breaks rather than being cut) */
+.ink span:last-child { font-size: var(--s0); }
+.ink[aria-pressed="false"] { color: var(--dim); border-style: dashed; }
+.ink[aria-pressed="false"] i { opacity: 0.06; }
+.ink.lead { border-color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .ink i { transition: none; } }
+@media (forced-colors: active) { .ink i { forced-color-adjust: none; } }
+.press-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+.press-actions .says { flex: 1 1 14rem; min-width: 0; margin: 0; font-size: var(--s-1); color: var(--dim); }
+/* the printer's slug at the foot of the sheet: what this print was pulled with */
+.slug { margin: 0; padding-top: 0.8rem; border-top: 1px dashed var(--line); font-size: var(--s-1); color: var(--dim); font-variant-numeric: tabular-nums; max-width: none; }
+.slug span + span::before { content: " \00b7\0020"; }   /* (an escape eats the one space after it) */
+/* beside the bed: the press's instrument, the network reading the line and each tone key by key */
+.instrument { display: flex; flex-direction: column; gap: 0.8rem; min-width: 0; position: sticky; top: 1rem; }
+.instrument h2 { font-size: var(--s1); color: var(--ink); text-transform: none; letter-spacing: 0; }
+.instrument .heard { font-size: var(--s-1); color: var(--dim); min-height: 3.2em; margin: 0; }
+/* under the bed on a narrower sheet: no wider than its drawing reads well (it scales with its column, and at a
+   tablet's full width its lettering was three times the page's) */
+@media (max-width: 980px) { .instrument { position: static; max-width: 30rem; } }
+/* ---- the title sheet ----
+   What this is, for someone who has never seen it: the claim, set as the largest type on the page; what the font does,
+   in plain words, and three ways in; then a proof strip where a line types by itself and the font answers, finishes,
+   fixes and feels it (until someone writes, the whole page follows that line: the claim is redrawn in its tone). */
+.cover { display: flex; flex-direction: column; gap: clamp(1.1rem, 2.4vw, 1.9rem); margin-bottom: calc(var(--gap) * -0.4); }
+.cover h1 { font-size: clamp(2.1rem, 6.4vw, 4.6rem); line-height: 1.04; letter-spacing: -0.02em; max-width: 20ch; color: var(--ink); overflow-wrap: anywhere; }
+/* the proof strip: as large as lets its longest line and reply (37 letters) stand in one row */
+.stage { container-type: inline-size; display: flex; flex-direction: column; gap: 0.35rem; padding: 0.9rem 0 0.6rem; border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); }
+.stage .live { font-size: clamp(1.05rem, 4.4cqi, 2.6rem); line-height: 1.4; min-height: 1.4em; white-space: nowrap; overflow: hidden; min-width: 0; }
+@media (max-width: 760px) { .stage .live { white-space: pre-wrap; overflow-wrap: break-word; min-height: 2.8em; } }
+.stage .said { font-size: var(--s-1); color: var(--dim); }
+.stage .row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 2.4rem; }
+.what { display: flex; flex-direction: column; align-items: flex-start; gap: 0.9rem; }
+.lede { font-size: clamp(1.15rem, 2.1vw, 1.5rem); line-height: 1.4; max-width: 56ch; }
+.plain { color: var(--dim); max-width: 64ch; }
+.lede b { font-weight: 400; color: var(--accent-text); transition: color var(--ink-t) var(--flow) var(--wd); }
+/* the ways in: one button, and two quieter links beside it */
+.ways { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.4rem; font-size: var(--s-1); }
+.ways a:not(.btn) { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.3em; padding: 0.5rem 0; }
+.ways a:not(.btn):hover { text-decoration-color: currentColor; }
+@media (prefers-reduced-motion: reduce) { .lede b { transition: none; } }
+.cta { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.btn, button {
+  font: inherit; font-size: var(--s-1); line-height: 1.2; cursor: pointer; text-decoration: none;
+  padding: 0.7rem 1.1rem; border: 1px solid var(--line); background: var(--wash); color: var(--ink); border-radius: var(--round);
+  transition: border-radius var(--shape-t) var(--drop) var(--wd);
+}
+.btn:hover, button:hover { border-color: var(--ink); }
+.btn.go, button.go { background: var(--accent); color: var(--mark-ink); border-color: transparent; transition: border-radius var(--shape-t) var(--drop) var(--wd), background-color var(--ink-t) var(--flow) var(--wd); }
+button.quiet { background: none; border-color: transparent; color: var(--dim); padding: 0.6rem 0.9rem; }
+button.quiet:hover { color: var(--ink); border-color: var(--line); }
+
+/* ---- sections ---- */
+section { display: flex; flex-direction: column; gap: 1.25rem; padding-top: clamp(1.5rem, 3vw, 2.5rem); border-top: 1px solid var(--line); position: relative; }
+/* a small registration cross where each section starts: the next sheet on the press */
+section::before, footer::before { content: ""; position: absolute; left: 0; top: -6px; width: 11px; height: 11px;
+  background: linear-gradient(var(--ink), var(--ink)) center / 1.5px 100% no-repeat, linear-gradient(var(--ink), var(--ink)) center / 100% 1.5px no-repeat; }
+section > h2 { font-size: clamp(1.35rem, 2.6vw, 2rem); line-height: 1.2; letter-spacing: -0.01em; color: var(--ink); }
+/* On a wide sheet a section's heading stands in the margin, as a line's tone does beside the press, and stays in
+   sight while its matter passes.  Narrower, it heads its section as before. */
+@media (min-width: 981px) {
+  section { display: grid; grid-template-columns: 15rem minmax(0, 1fr); column-gap: clamp(2rem, 4vw, 3.5rem); align-items: start; }
+  section > h2 { position: sticky; top: 1.25rem; }
+}
+section > .body { min-width: 0; display: flex; flex-direction: column; gap: 1.25rem; }
+section h3.sub { font-size: var(--s1); color: var(--ink); }
+.big { font-size: clamp(1.3rem, 2.8vw, 2rem); line-height: 1.35; max-width: 26ch; }
+
+/* ---- the pad (its type is the press's: see .press .pad) ----
+   Never so large that 34 letters do not fit across the pad (4.9cqi: a hundredth of the press's
+   column), and never under about 16 px.  The line the page opens with, "who are you?" and its reply,
+   is 33 letters, and a reply cannot wrap.  A long line wraps, the same in the pad and in every pass. */
+.pad { outline: none; overflow: hidden; caret-color: var(--accent); }
+.pad > div { min-height: 1.55em; }
+.chips { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.2rem; font-size: var(--s-1); color: var(--dim); }
+.chips::before { content: "Try a line:"; margin-right: 0.4rem; }
+.chips button { background: none; border: 0; padding: 0.35rem 0.4rem; min-height: 28px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line);
+  text-underline-offset: 0.25em; border-radius: 4px; }
+.chips button:hover { text-decoration-color: currentColor; }
+/* under the pad: the hint, and a button that takes the reply where there is no Tab key */
+.hintrow { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: flex-start; justify-content: space-between; }
+.hintrow p { margin: 0; flex: 1 1 14rem; min-width: 0; }
+/* the reply in words, when the window is too narrow for the hairline (see sayCut) */
+#pad-says:not(:empty) { display: block; color: var(--ink); }
+kbd { font: inherit; border: 1px solid currentColor; border-radius: 2px; padding: 0 0.4em; margin-left: 0.5em; }
+@media (pointer: coarse) { #take kbd { display: none; } }
+.netfig, .netpanel, .netpanel-btn { --nf-ink: var(--ink); --nf-dim: var(--dim); --nf-line: var(--line); --nf-paper: var(--paper); --nf-mark: var(--accent-text); }
+.figure { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
+.figure.write { container-type: inline-size; }
+.figure .heard { font-size: var(--s-1); color: var(--dim); min-height: 3.2em; }
+
+/* ---- what it does: a proof sheet, one pull a row ---- */
+.does { display: flex; flex-direction: column; container-type: inline-size; }
+.does article {
+  display: grid; grid-template-columns: 8.5rem minmax(0, 1fr) auto; grid-template-areas: "h show try" "h show2 try" "h p try";
+  gap: 0.2rem 1.75rem; align-items: baseline; padding: 1rem 0; border-top: 1px solid var(--line); min-width: 0;
+}
+.does article:last-child { border-bottom: 1px solid var(--line); }
+.does h3 { grid-area: h; font-size: var(--s0); color: var(--accent-text); }
+/* a sample is as large as lets its longest line (35 letters) stand in its column: the row less its name, its button
+   and the gaps between (18.5rem), over a little more than 21 (35 letters, each 0.6 of the size) */
+.does .show { grid-area: show; font-size: clamp(1.1rem, calc((100cqi - 18.5rem) / 21.2), 1.5rem); line-height: 1.6; white-space: nowrap; overflow: hidden; min-height: 1.6em; }
+/* One proof at a time.  The script sets [data-picks] and puts a row of names above the list: the name pressed shows
+   its proof, the others wait.  (Without the script every proof stands in the list, as before.)  A proof shown alone
+   needs no name beside it, so its sample is larger; and every proof takes the same height, so nothing below moves. */
+.picks { display: flex; flex-wrap: wrap; gap: 0 1.4rem; font-size: var(--s-1); border-bottom: 1px solid var(--line); }
+.picks button { background: none; border: 0; border-radius: 0; padding: 0.55rem 0; min-height: 28px; color: var(--dim); margin-bottom: -1px; border-bottom: 1px solid transparent; }
+.picks button:hover { color: var(--ink); border-color: transparent; border-bottom-color: var(--line); }
+.picks button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.does[data-picks] article { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "show try" "show2 try" "p try"; border: 0; padding: 1.1rem 0 0; min-height: 10rem; align-content: start; }
+.does[data-picks] article:last-child { border-bottom: 0; }
+.does[data-picks] article[hidden] { display: none; }
+.does[data-picks] h3 { display: none; }
+.does[data-picks] .show { font-size: clamp(1.1rem, calc((100cqi - 9rem) / 21.2), 2rem); }
+@media (max-width: 760px) { .does[data-picks] article { grid-template-columns: minmax(0, 1fr); grid-template-areas: "show" "show2" "p" "try"; min-height: 12.5rem; } }
+/* a reading the font makes of a sample and draws no letter by, named after it as the margin of the press names it */
+.does .tagged .show[data-hunch-worry]::after, .does .tagged .show[data-hunch-contrast]::after {
+  margin-left: 1.5ch; padding: 0.15em 0.55em; border: 1px solid var(--line); border-radius: var(--round); vertical-align: 0.2em;
+  font-size: var(--s-1); letter-spacing: 0; color: var(--dim); font-variation-settings: normal; font-feature-settings: "calt" 0, "liga" 0, "kern" 0;
+}
+.does .tagged .show[data-hunch-worry]::after { content: "worry"; }
+.does .tagged .show[data-hunch-contrast]::after { content: "contrast"; }
+.does .show ~ .show { grid-area: show2; }     /* (~: a sample is followed by its words for a screen reader) */
+.does p { grid-area: p; font-size: var(--s-1); color: var(--dim); }
+.does button { grid-area: try; align-self: center; }
+@media (max-width: 760px) {
+  .does article { grid-template-columns: minmax(0, 1fr); grid-template-areas: "h" "show" "show2" "p" "try"; }
+  .does button { justify-self: start; }
+}
+/* on a small phone the longest example does not fit in a row: it wraps, where it lost its last word */
+@media (max-width: 480px) { .does .show { white-space: normal; } }
+
+/* ---- draw a tone: the separations ---- */
+.separations { display: flex; flex-direction: column; border-top: 1px solid var(--line); container-type: inline-size; }
+/* a row: the tone, its word, and the pen that draws it.  The word is as large as its column lets fifteen letters be. */
+.sep { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) minmax(0, 9.5rem); grid-template-areas: "b w em"; align-items: baseline; gap: 0 1rem; padding: 0.35rem 0; border-bottom: 1px solid var(--line); }
+.sep b { grid-area: b; font-weight: 400; font-size: var(--s-1); color: var(--dim); }
+.sep em { grid-area: em; font-style: normal; font-size: var(--s-1); color: var(--dim); text-align: right; text-wrap: balance; }
+.sep span { grid-area: w; font-size: clamp(1.6rem, 6.2cqi, 3.6rem); line-height: 1.2; white-space: nowrap; overflow: hidden; color: var(--c); mix-blend-mode: var(--blend);
+  font-feature-settings: "calt" 0, "liga" 0, "kern" 0; }
+.sep[data-t="joy"] { --c: var(--m-joy); } .sep[data-t="joy"] span { font-variation-settings: "NJOY" 1; }
+.sep[data-t="calm"] { --c: var(--m-calm); } .sep[data-t="calm"] span { font-variation-settings: "NCLM" 1; }
+.sep[data-t="anger"] { --c: var(--m-anger); } .sep[data-t="anger"] span { font-variation-settings: "NANG" 1; }
+.sep[data-t="sad"] { --c: var(--m-sad); } .sep[data-t="sad"] span { font-variation-settings: "NSAD" 1; }
+.sep[data-t="fear"] { --c: var(--m-fear); } .sep[data-t="fear"] span { font-variation-settings: "NFEA" 1; }
+.sep[data-t="urgent"] { --c: var(--m-urgent); } .sep[data-t="urgent"] span { font-variation-settings: "NURG" 1; }
+.sep[data-t="sarcasm"] { --c: var(--m-sarcasm); } .sep[data-t="sarcasm"] span { font-variation-settings: "NSAR" 1; }
+@media (max-width: 560px) { .sep { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "b em" "w w"; gap: 0 1rem; } }
+/* the separation of the tone the line on the press reads, when "Draw sarcasm" (or another) brought you here */
+.sep[data-lead] { background: color-mix(in oklab, var(--c) 9%, var(--paper)); }
+.sep[data-lead] b { color: var(--ink); }
+.sep[data-lead] b::after { content: "your line"; display: block; color: var(--dim); }
+@media (max-width: 560px) { .sep[data-lead] b::after { display: inline; content: ", your line"; } }
+
+/* ---- inside ---- */
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; max-width: 44rem; font-size: var(--s-1); font-variant-numeric: tabular-nums; }
+caption { text-align: left; color: var(--dim); padding-bottom: 0.5rem; }
+th, td { text-align: right; padding: 0.5rem 0 0.5rem 0.9rem; border-top: 1px solid var(--line); font-weight: 400; }
+td { white-space: nowrap; }
+th[scope="row"], thead th:first-child { text-align: left; padding-left: 0; }
+thead th { color: var(--dim); border-top: 0; }
+td.own { color: var(--accent-text); }
+/* the four tables of the font: its name in ink, what it holds, what comes out; words, so set to the left and free to wrap */
+table.anatomy { max-width: none; }
+table.anatomy th, table.anatomy td { text-align: left; vertical-align: baseline; white-space: normal; padding: 0.7rem 1.5rem 0.7rem 0; }
+table.anatomy tbody th { font-size: var(--s0); color: var(--ink); white-space: nowrap; }
+table.anatomy td { color: var(--dim); min-width: 11rem; }
+table.anatomy td:last-child { color: var(--ink); padding-right: 0; }
+/* the README's figures: what was measured at the left, the figure at the right in the accent */
+table.numbers th[scope="row"] { white-space: normal; padding-right: 1.5rem; }
+table.numbers td { font-size: var(--s0); }
+table.numbers kbd { margin: 0; }
+/* what it gets wrong: rows ruled like the proof sheet's, the failing kind in ink and what happens beside it */
+.wrong { margin: 0; display: flex; flex-direction: column; }
+.wrong > div { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 0.2rem 1.75rem; align-items: baseline; padding: 0.9rem 0; border-top: 1px solid var(--line); }
+.wrong > div:last-child { border-bottom: 1px solid var(--line); }
+.wrong dt { color: var(--ink); }
+.wrong dd { margin: 0; font-size: var(--s-1); color: var(--dim); max-width: 54ch; }
+@media (max-width: 760px) { .wrong > div { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- get it ---- */
+.get { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 2rem 2.5rem; }
+.get > div { display: flex; flex-direction: column; gap: 0.8rem; min-width: 0; }
+/* beside a margin head: the font and the pages side by side, and under them the snippet at its full width, unscrolled */
+@media (min-width: 981px) {
+  .get { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "font more" "code code"; }
+  .get > div:nth-child(1) { grid-area: font; } .get > div:nth-child(2) { grid-area: code; } .get > div:nth-child(3) { grid-area: more; }
+}
+#copy { align-self: flex-start; }
+/* what the browser draws of its own: a sideways scroll of the snippet or the table, in the sheet's hairline */
+pre, .scroll { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+pre { margin: 0; padding: 1rem 1.1rem; background: var(--wash); border: 1px solid var(--line); border-radius: min(var(--round), 0.6em); overflow-x: auto; font: inherit; font-size: var(--s-1); line-height: 1.6; }
+.pages { display: flex; flex-direction: column; gap: 0.6rem; list-style: none; margin: 0; padding: 0; }
+/* 19 px high as drawn: a finger gets 29, and nothing moves (the rows are 10 px apart) */
+.pages a { display: inline-block; padding-block: 0.3rem; margin-block: -0.3rem; }
+/* the foot of the sheet: the name, the colophon, and the way back to each part */
+footer { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.6rem 2.5rem;
+  margin-top: clamp(1.75rem, 4.4vw, 3.25rem); border-top: 1px solid var(--line); padding-top: 1.25rem; font-size: var(--s-1); color: var(--dim); }
+@media (min-width: 981px) {
+  footer { display: grid; grid-template-columns: 15rem minmax(0, 1fr); column-gap: clamp(2rem, 4vw, 3.5rem); row-gap: 0.4rem; }
+  footer .name { grid-row: 1 / span 2; }
+  footer p, footer nav, footer .looks { grid-column: 2; }
+  footer .name { grid-row: 1 / span 4; }
+}
+footer .name { font-size: var(--s1); letter-spacing: -0.01em; color: var(--ink); text-decoration: none; }
+footer p { flex: 1 1 20rem; max-width: 56ch; }
+footer .slug { border: 0; padding: 0; max-width: none; flex: 1 1 100%; }
+footer .looks { flex: 1 1 100%; margin-top: 0.5rem; }
+footer nav { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+footer a { transition: none; }
+footer nav a { color: var(--dim); text-decoration: none; padding: 0.4rem 0; }
+footer nav a:hover { color: var(--ink); }
+/* From one tone to another the things that show the accent go by way of the hues between, and not
+   through grey (src/follow.css: each follows the colour it takes, the colour to pass by and the
+   count of turns, and is drawn in the first pulled towards the second).  Last in the sheet, to stand
+   over the plain rules for the same things above; and only where the browser can (:root.turns). */
+:where(:root.turns) a, :where(:root.turns) .does h3, :where(:root.turns) td.own, :where(:root.turns) #tone b, :where(:root.turns) .lede b {
+  --of: var(--accent-text); --by: var(--accent-text-by); --turn: var(--turns);
+  color: color-mix(in oklab, var(--of), var(--by) %%PULL%%); transition: %%TURNING%%;
+}
+:where(:root.turns) .btn.go, :where(:root.turns) button.go {
+  --of: var(--accent); --by: var(--accent-by); --turn: var(--turns);
+  background: color-mix(in oklab, var(--of), var(--by) %%PULL%%); transition: border-radius var(--shape-t) var(--drop) var(--wd), %%TURNING%%;
+}
+</style>
+<script>
+%%COLOURSJS%%
+</script>
+
+<div class="aura" aria-hidden="true">
+  <i class="wash" data-m="joy"></i><i class="wash" data-m="calm"></i><i class="wash" data-m="anger"></i><i class="wash" data-m="sad"></i><i class="wash" data-m="fear"></i><i class="wash" data-m="urgent"></i><i class="wash" data-m="sarcasm"></i>
+  <i class="glow" data-m="joy"></i><i class="glow" data-m="calm"></i><i class="glow" data-m="anger"></i><i class="glow" data-m="sad"></i><i class="glow" data-m="fear"></i><i class="glow" data-m="urgent"></i><i class="glow" data-m="sarcasm"></i>
+</div>
+<div class="sheet">
+  <header class="top">
+    <a class="name" href="#top" id="top">hunch</a>
+    <div class="reach">
+      <nav aria-label="On this page">
+        <a href="#try">The press</a><a href="#does">What it says</a><a href="#feels">What it feels</a><a href="#draw">Draw a tone</a><a href="#inside">Inside</a><a href="#get">Get it</a>
+      </nav>
+      <button type="button" class="quiet" id="still-all">Stop motion</button>
+    </div>
+  </header>
+
+  <main>
+  <!-- The title sheet: what this is, for someone who has never seen it.  The claim, what the font is and does in
+       plain words (table by table under "The model is in the font"), three ways in, and the font proving it. -->
+  <div class="cover" id="about">
+    <h1 class="net-letters">The font that reads what you type.</h1>
+    <div class="what">
+      <p class="lede"><b>Hunch is a font with a small language model and a neural network built into its font tables.</b> As you type, it finishes your words, answers simple questions, does sums, marks misspellings, and changes its letters to fit the mood of the line.</p>
+      <p class="plain">Font tables usually hold ligatures and letter widths. These also hold 51,000 word contexts, 2,400 answers and a network that knows %%NETFEATS%% words, all run by your browser's text engine. It works offline, and nothing you type is sent anywhere.</p>
+      <div class="ways">
+        <a class="btn go" href="#try" id="to-press">Type into it</a>
+        <a href="guide.html">Learn it by typing</a>
+        <a href="#draw">Draw a tone</a>
+      </div>
+    </div>
+    <div class="stage" role="group" aria-label="A line that types itself, and what the font says back">
+      <div class="live" id="live" data-hunch data-hunch-eager data-follow-from aria-hidden="true">who are you?</div>
+      <div class="row">
+        <span class="said" id="said">It answered. Only the solid letters were typed.</span>
+        <button type="button" class="quiet" id="hold" aria-pressed="false">Pause</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero" id="try">
+    <div class="bed" id="bed" role="group" aria-labelledby="h-bed">
+      <span class="reg tl" aria-hidden="true"><i></i></span><span class="reg tr" aria-hidden="true"><i></i></span>
+      <span class="reg bl" aria-hidden="true"><i></i></span><span class="reg br" aria-hidden="true"><i></i></span>
+      <h2 class="net-letters" id="h-bed">Type, and it has a hunch.</h2>
+      <p class="lead-in">Solid is what you type; hairline is what the font says. Nothing you type leaves the page.</p>
+      <div class="press">
+        <div class="notes" id="notes" aria-hidden="true"></div>
+        <div class="passes" id="passes" aria-hidden="true">
+          <div class="pass" data-t="joy"></div><div class="pass" data-t="calm"></div><div class="pass" data-t="anger"></div><div class="pass" data-t="sad"></div><div class="pass" data-t="fear"></div><div class="pass" data-t="urgent"></div><div class="pass" data-t="sarcasm"></div>
+        </div>
+        <div class="pad" id="pad" data-hunch data-hunch-eager contenteditable="true" role="textbox" aria-multiline="true" aria-label="Write here" aria-describedby="pad-hint" spellcheck="false" autocapitalize="off" autocorrect="off" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false"><div>I am so happy to see you</div><div>oh great, another meeting</div><div>who are you?</div></div>
+      </div>
+      <div class="press-actions press-foot">
+        <button type="button" id="take">Take the reply<kbd>Tab</kbd></button>
+        <p class="says" id="pad-hint"><span id="pad-says"></span>Tab takes the hairline reply.</p>
+      </div>
+      <div class="reading">
+        <p class="reads net-letters">reads as <b id="reads-as">&hellip;</b></p>
+        <p class="also" id="reads-also" aria-hidden="true"><span class="lead">also read, and not drawn:</span><span data-r="worry">worry <b>0</b></span><span data-r="contrast">contrast <b>0</b></span></p>
+        <p class="vh" id="announce" role="status"></p>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Lines to try">
+        <button type="button">thank y</button>
+        <button type="button">I will definately</button>
+        <button type="button">12 + 9 =</button>
+        <button type="button">what time is it?</button>
+        <button type="button">send it asap, the deadline is today</button>
+      </div>
+      <details class="apart">
+        <summary>Pull it apart: the seven inks</summary>
+        <p class="small dim">Each tone the font reads in the line is an ink pass of that same line. Misregister slides the seven apart; pressing an ink lifts it or lays it back.</p>
+        <div class="inks" id="inks" role="group" aria-label="The seven ink passes: press one to pull it or lift it">
+          <button type="button" class="ink" data-t="joy" aria-pressed="true" style="--c: var(--m-joy)"><i></i><span>joy</span><span>0</span></button>
+          <button type="button" class="ink" data-t="calm" aria-pressed="true" style="--c: var(--m-calm)"><i></i><span>calm</span><span>0</span></button>
+          <button type="button" class="ink" data-t="anger" aria-pressed="true" style="--c: var(--m-anger)"><i></i><span>anger</span><span>0</span></button>
+          <button type="button" class="ink" data-t="sad" aria-pressed="true" style="--c: var(--m-sad)"><i></i><span>sadness</span><span>0</span></button>
+          <button type="button" class="ink" data-t="fear" aria-pressed="true" style="--c: var(--m-fear)"><i></i><span>fear</span><span>0</span></button>
+          <button type="button" class="ink" data-t="urgent" aria-pressed="true" style="--c: var(--m-urgent)"><i></i><span>urgency</span><span>0</span></button>
+          <button type="button" class="ink" data-t="sarcasm" aria-pressed="true" style="--c: var(--m-sarcasm)"><i></i><span>sarcasm</span><span>0</span></button>
+        </div>
+
+        <div class="press-actions">
+          <button type="button" class="btn go" id="pull">Pull a print</button>
+          <button type="button" id="loose" aria-pressed="false">Misregister</button>
+          <a class="btn" id="draw-lead" href="#draw">Draw this tone</a>
+        </div>
+      </details>
+    </div>
+
+    <aside class="instrument" aria-labelledby="h-net">
+      <h2 class="net-letters" id="h-net">The network, reading your line</h2>
+      <div id="fig" role="img" aria-label="The words of the line, twelve hidden units, seven tones and two readings"></div>
+      <div id="timeline"></div>
+      <p class="heard" id="heard">Type a line.</p>
+    </aside>
+  </div>
+
+  <section id="does" aria-labelledby="h-does">
+    <h2 class="net-letters" id="h-does">It answers in hairline</h2>
+    <div class="body">
+      <div class="does">
+        <!-- each button says which line it tries: eleven buttons all called "Try this" cannot be told apart by ear -->
+        <article><h3 class="net-letters">Finishes</h3><div class="show" data-hunch data-hunch-eager>thank y</div><p>Stop part way through a word and it finishes the thought in hairline.</p><button type="button" data-try="thank y" aria-label="Try this: thank y">Try this</button></article>
+        <article><h3 class="net-letters">Answers</h3><div class="show" data-hunch>what time is it?</div><p>About 2,400 questions have an answer in the file. This one is told the time by the page.</p><button type="button" data-try="what time is it?" aria-label="Try this: what time is it?">Try this</button></article>
+        <article><h3 class="net-letters">Adds</h3><div class="show" data-hunch>12 + 9 =</div><p>Small sums, times tables, and division where it comes out whole.</p><button type="button" data-try="7 x 8 =" aria-label="Try this: 7 x 8 =">Try this</button></article>
+        <article><h3 class="net-letters">Proofreads</h3><div class="show" data-hunch>I will definately</div><p>About 800 misspellings and a handful of grammar slips get a wave and a fix.</p><button type="button" data-try="we could of gone" aria-label="Try this: we could of gone">Try this</button></article>
+        <article><h3 class="net-letters" data-short="In kind">Replies in kind</h3><div class="show" data-hunch>this is amazing!</div><p>Some lines get an answer, not an ending.</p><button type="button" data-try="I feel so alone." aria-label="Try this: I feel so alone.">Try this</button></article>
+      </div>
+      <p class="small dim">It never phones home. Every guess is a substitution rule, every answer was worked out when the font was built, and it all fits in a %%WOFF2MB%% MB web font.</p>
+    </div>
+  </section>
+
+  <section id="feels" aria-labelledby="h-feels">
+    <h2 class="net-letters" id="h-feels">It feels the line</h2>
+    <div class="body">
+      <p>A small neural network lives in the font's tables. It reads each line in seven tones, and every letter is redrawn to match: joy bounces, calm breathes, anger leans in and shakes, sadness sinks, fear trembles, urgency lunges, and sarcasm draws itself up tall.</p>
+      <div class="does">
+        <article><h3 class="net-letters" data-short="Tone">Hears the tone</h3><div class="show" data-hunch>I miss you so much it hurts</div><p>A network of %%NETFEATS%% words weighs the line. Seven tones come out, and they move every letter.</p><button type="button" data-try="I am scared and I cannot sleep" aria-label="Try this: I am scared and I cannot sleep">Try this</button></article>
+        <article><h3 class="net-letters" data-short="Word order">Knows some word order</h3><div class="show" data-hunch>I am happy, not sad</div><div class="show" data-hunch>I am sad, not happy</div><p>The same three words, read two ways.</p><button type="button" data-try="I am no longer scared of the dark" aria-label="Try this: I am no longer scared of the dark">Try this</button></article>
+        <article><h3 class="net-letters" data-short="Sarcasm">Catches some sarcasm</h3><div class="show" data-hunch>Love how the garden looks</div><div class="show" data-hunch>Love how the printer jams</div><p>The same opening, meant and not meant.</p><button type="button" data-try="Thanks for the quick reply, it only took you a month." aria-label="Try this: Thanks for the quick reply, it only took you a month.">Try this</button></article>
+        <article class="tagged" data-r="worry"><h3 class="net-letters" data-short="Worry">Notices worry</h3><div class="show" data-hunch>what if I fail again?</div><div class="show" data-hunch>what time is the test?</div><p>Two questions that open alike. One is worried, and the font says so without drawing a letter by it.</p><button type="button" data-try="are we going to miss the train?" aria-label="Try this: are we going to miss the train?">Try this</button></article>
+        <article class="tagged" data-r="contrast"><h3 class="net-letters" data-short="Two feelings">Hears two feelings</h3><div class="show" data-hunch>we won but I feel awful</div><div class="show" data-hunch>we won and I feel great</div><p>Glad and sorry in one line, turned by a word. It says there are two; which one wins, it gets right about half the time.</p><button type="button" data-try="great news, but the timing is awful" aria-label="Try this: great news, but the timing is awful">Try this</button></article>
+        <article><h3 class="net-letters">Moves</h3><div class="show" data-hunch>send it asap, the deadline is today</div><p>Motion is stored in the font on hidden axes. The page only supplies a clock.</p><button type="button" data-try="hurry up, we are late" aria-label="Try this: hurry up, we are late">Try this</button></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="draw" aria-labelledby="h-draw">
+    <h2 class="net-letters" id="h-draw">Draw a tone</h2>
+    <div class="body">
+      <p class="big net-letters">What does a sarcastic <q>o</q> look like?</p>
+      <p>Today a pen of its own for each tone decides: a pointed pen for sarcasm, a round one for joy, a square black one for anger. The shapes are open to a type designer's hand, one letter at a time.</p>
+      <div class="separations" role="img" aria-label="The same letters drawn by the font in each of the seven tones at full strength, each with a pen of its own: joy round and bubbly, calm a broad nib, anger black and spiked, sadness a dragging hairline, fear a thin shaky pen, urgency a hard condensed italic, sarcasm a pointed pen with ball ends">
+        <div class="sep" data-t="joy"><b>joy</b><span>Hamburgefontsiv</span><em>round and bubbly</em></div>
+        <div class="sep" data-t="calm"><b>calm</b><span>Hamburgefontsiv</span><em>a broad nib</em></div>
+        <div class="sep" data-t="anger"><b>anger</b><span>Hamburgefontsiv</span><em>black and spiked</em></div>
+        <div class="sep" data-t="sad"><b>sadness</b><span>Hamburgefontsiv</span><em>a dragging hairline</em></div>
+        <div class="sep" data-t="fear"><b>fear</b><span>Hamburgefontsiv</span><em>a thin shaky pen</em></div>
+        <div class="sep" data-t="urgent"><b>urgency</b><span>Hamburgefontsiv</span><em>a hard condensed italic</em></div>
+        <div class="sep" data-t="sarcasm"><b>sarcasm</b><span>Hamburgefontsiv</span><em>a pointed pen with ball ends</em></div>
+      </div>
+      <p>Draw any of them yourself: open the default letters as a UFO, move points (never add or remove them), and save it as that tone. The build takes your drawing in place of the code's, letter by letter.</p>
+      <div class="cta"><a class="btn" href="draw.html">Read the brief</a><a class="btn" href="hunch-masters.zip" download>The letters, as UFO</a></div>
+    </div>
+  </section>
+
+  <section id="inside" aria-labelledby="h-inside">
+    <h2 class="net-letters" id="h-inside">The model is in the font</h2>
+    <div class="body">
+      <p class="big net-letters">A font cannot run code.</p>
+      <p>While text is laid out it can only swap glyphs by rule, move them, and bend their outlines along variation axes. Hunch does everything with those three: its small language model and its neural network are compiled into font tables.</p>
+      <div class="scroll">
+        <table class="anatomy">
+          <caption class="vh">The four font tables Hunch uses: what each holds, and what comes out of it</caption>
+          <thead><tr><th scope="col">Table</th><th scope="col">What it holds</th><th scope="col">What comes out</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">GSUB</th><td>51,000 word contexts, 2,400 answers, 800 fixes</td><td>A hairline reply, with no width</td></tr>
+            <tr><th scope="row">HVAR</th><td>The network's first layer, as glyph widths on a hidden axis: laying out the line adds them up</td><td>Twelve sums, which the page measures and writes back as axes</td></tr>
+            <tr><th scope="row">avar 2</th><td>The second layer: thresholds and weights</td><td>Seven tone axes, and two readings no letter is drawn by</td></tr>
+            <tr><th scope="row">gvar</th><td>Every outline, bent by every tone with a pen of its own</td><td>Letters that feel</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><a href="specimen.html">Open the full specimen</a>, which draws every weight as you type and shows that the font and plain arithmetic give the same numbers.</p>
+    </div>
+  </section>
+
+  <section id="numbers" aria-labelledby="h-numbers">
+    <h2 class="net-letters" id="h-numbers">By the numbers</h2>
+    <div class="body">
+      <p>Measured on sentences the model and the network never saw. Every figure comes from a tool in the project.</p>
+      <div class="scroll">
+        <table class="numbers">
+          <caption class="vh">What was measured, and the figure</caption>
+          <tbody>%%NUMBERS%%</tbody>
+        </table>
+      </div>
+      <details class="apart">
+        <summary>By kind of sentence, beside a large model</summary>
+        <div class="scroll">%%SITETABLE%%</div>
+        <p class="small dim">The network learned from %%NETSENT%% sentences, written and labelled by a large model. None of the sentences counted here was among them. An everyday sentence counts where two separate readings of it agree on the mood. The lines written by hand count as what they were written to be.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="wrong" aria-labelledby="h-wrong">
+    <h2 class="net-letters" id="h-wrong">What it gets wrong</h2>
+    <div class="body">
+      <dl class="wrong">
+        <div><dt>Sarcasm that names nothing going wrong</dt><dd><q>Glad you could finally join us</q> reads as joy.</dd></div>
+        <div><dt>A plain fact in friendly words</dt><dd><q>Everyone but Sam has signed</q> reads as joy. It weighs the words, not what they are doing.</dd></div>
+        <div><dt>Anything outside its %%NETFEATS%% English words</dt><dd>A word it does not know weighs nothing.</dd></div>
+        <div><dt>Desktop apps</dt><dd>An installed font has no script to carry its sums to its axes, so there the older word lists do the reading and nothing moves.</dd></div>
+      </dl>
+      <p class="small dim">It is a small model in a font file. It has a hunch, and a hunch is sometimes wrong.</p>
+    </div>
+  </section>
+
+  <section id="get" aria-labelledby="h-get">
+    <h2 class="net-letters" id="h-get">Put it on a page</h2>
+    <div class="body">
+      <div class="get">
+        <div>
+          <h3 class="sub net-letters">The font</h3>
+          %%GETFONT%%
+        </div>
+        <div>
+          <h3 class="sub net-letters">On your own page</h3>
+          <pre id="snippet">&lt;script src="hunch.js" data-font="Hunch-Regular.woff2"&gt;&lt;/script&gt;
+&lt;p data-hunch&gt;thank y&lt;/p&gt;
+&lt;div data-hunch contenteditable&gt;&lt;/div&gt;</pre>
+          <button type="button" id="copy">Copy</button>
+        </div>
+        <div>
+          <h3 class="sub net-letters">More to open</h3>
+          <ul class="pages">
+            <li><a href="guide.html">The guide</a> <span class="dim small">learn it by typing: every example is live</span></li>
+            <li><a href="examples/">Examples</a> <span class="dim small">six small pages, each one way to use it on your own</span></li>
+            <li><a href="specimen.html">The specimen</a> <span class="dim small">every feature, and the network drawn live</span></li>
+            <li><a href="notes.html">Hunch Notes</a> <span class="dim small">a small writing app built on the font</span></li>
+            <li><a href="net-check.html">Network check</a> <span class="dim small">tests the font's arithmetic in your browser</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  </main>
+
+  <footer>
+    <a class="name" href="#top">hunch</a>
+    <p class="slug" aria-label="Printed with"><span>Hunch %%VERSION%%</span><span>%%GLYPHS%% glyphs</span><span>%%AXES%% variation axes</span><span>%%NETFEATS%% words with learned weights</span><span>%%WOFF2MB%% MB</span><span>0 requests to a model</span></p>
+    <p>Outlines, words and weights made for this font. Checked on a Mac in Chrome, Firefox, Safari and CoreText, and in Safari on a simulated iPhone.</p>
+    <nav aria-label="Back to a part of this page">
+      <a href="#try">The press</a><a href="#does">What it says</a><a href="#feels">What it feels</a><a href="#draw">Draw a tone</a><a href="#inside">Inside</a><a href="#get">Get it</a>
+    </nav>
+    <div class="looks">
+      <button type="button" class="quiet" id="tone" aria-pressed="true">The page follows the writing: <b id="tone-name">plain</b></button>
+      <div class="colours" id="colours" role="group" aria-label="Colours of the page">
+        <span class="label" aria-hidden="true">Colours</span>%%SWATCHES%%
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+%%HUNCHJS%%
+</script>
+<script>
+%%FOLLOWJS%%
+</script>
+<script>
+%%NETFIG%%
+</script>
+<script>
+(function () {
+  function byId(id) { return document.getElementById(id); }
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function typed(el) { el.dispatchEvent(new Event('input', { bubbles: true })); }
+
+  // ---- the page follows the writing ----
+  // The whole page takes the tone of the line being written: in the pad while someone writes
+  // there, and until then of the line that types itself at the top.  src/follow.js names the tone
+  // on the root element; src/follow.css does the rest.
+  var root = document.documentElement, toneBtn = byId('tone'), toneName = byId('tone-name'), following = true;
+  var SAID = { joy: 'joy', calm: 'calm', anger: 'anger', sad: 'sadness', fear: 'fear', urgent: 'urgency', sarcasm: 'sarcasm' }, lastTones = null;
+  function tonesOf(text) {                     // the tones the network reads in a line
+    var net = window.Hunch && window.Hunch.net, sums;
+    if (!net || !net.trained() || !text || !text.trim()) { return null; }
+    sums = net.sums(text);
+    return net.fromFont(sums) || net.tones(sums);
+  }
+  function follow(tones, text) {
+    lastTones = tones;
+    lastText = text || '';
+    var mood = window.HunchFollow.set(following ? tones : null), name = !following ? 'off' : (mood ? SAID[mood] : 'plain');
+    if (toneName.textContent !== name) { toneName.textContent = name; }       // (written at every key: only a change is put in)
+    letters(mood ? lastText : '');
+  }
+  // The large lines take the line's tones when typing pauses (0.7 s after the last key), as src/follow.js
+  // gives the other pages' large lines their mood: a line drawn anew should not land between two keys.
+  // Until someone writes in the pad, the page follows the line that types itself at the top; after that,
+  // only what was written, even when the pad is left.
+  var wrote = false;
+  var lastText = '', lettersOf = null, lettersAt = 0, KEYS = [];
+  (function () { var k; for (k = 1; k <= 12; k++) { KEYS.push('--line-n' + k); } for (k = 1; k <= 7; k++) { KEYS.push('--line-t' + k); } KEYS.push('--line-nn'); })();
+  function letters(text) {
+    if (text === lettersOf) { return; }
+    lettersOf = text;
+    clearTimeout(lettersAt);
+    lettersAt = setTimeout(function () {
+      var net = window.Hunch && window.Hunch.net, sums, tones, k, want = {};
+      if (text && net && net.trained()) {
+        sums = net.sums(text);
+        if (net.applied()) {
+          for (k = 0; k < 12; k++) { want['--line-n' + (k + 1)] = String(sums[k]); }
+          want['--line-nn'] = '1';
+        } else {
+          tones = net.tones(sums);
+          for (k = 0; k < 7; k++) { want['--line-t' + (k + 1)] = (tones[k] || 0).toFixed(3); }
+        }
+      }
+      KEYS.forEach(function (key) {
+        if (key in want) { root.style.setProperty(key, want[key]); } else { root.style.removeProperty(key); }
+      });
+    }, text ? 700 : 0);
+  }
+  toneBtn.addEventListener('click', function () {
+    following = !following;
+    toneBtn.setAttribute('aria-pressed', following ? 'true' : 'false');
+    follow(lastTones, lastText);
+  });
+
+  // ---- colours to try ----
+  // Each swatch is one row of the table in tools/colours.py.  The choice is kept in the browser,
+  // and the other pages of the site take it too.
+  var swatches = byId('colours');
+  function inkFor(paper) {                     // light paper multiplies the passes; dark paper adds them as light
+    var m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(paper), l;
+    if (!m) { return; }
+    l = (0.2126 * parseInt(m[1], 16) + 0.7152 * parseInt(m[2], 16) + 0.0722 * parseInt(m[3], 16)) / 255;
+    root.setAttribute('data-ink', l < 0.4 ? 'dark' : 'light');
+  }
+  function showColours() {                     // the pressed swatch is the one whose paper the page has
+    var paper = getComputedStyle(root).getPropertyValue('--paper').trim().toLowerCase();
+    inkFor(paper);
+    Array.prototype.forEach.call(swatches.querySelectorAll('.sw'), function (b) {
+      b.setAttribute('aria-pressed', b.style.getPropertyValue('--p').trim().toLowerCase() === paper ? 'true' : 'false');
+    });
+  }
+  swatches.addEventListener('click', function (e) {
+    var name = e.target.getAttribute && e.target.getAttribute('data-colours');
+    if (!name) { return; }
+    root.setAttribute('data-colours', name);
+    try { window.localStorage.setItem('hunch-colours', name); } catch (err) {}
+    showColours();
+  });
+  showColours();
+
+  // ---- the line at the top types by itself: one thing the font does, then the next ----
+  var live = byId('live'), said = byId('said'), hold = byId('hold'), paused = still, away = false, timer = 0, hop = 0, at = 0;
+  var SHOW = [
+    ['who are you?', 'It answered. Only the solid letters were typed.'],
+    ['I will definately', 'It marked the slip and offered the fix.'],
+    ['12 + 9 =', 'It did the sum.'],
+    ['I am so happy to see you', 'It heard joy: warmer ink, and the letters ride a wave.'],
+    ['Love how the printer jams every time', 'It heard sarcasm in the same words that open a compliment.'],
+    ['I am sad, not happy', 'It read the order of the words, not only the words.'],
+    ['send it asap, the deadline is today', 'It heard hurry, and leaned into it.'],
+    ['thank y', 'It finished the thought.']
+  ];
+  function rest() {                            // nothing moves: the whole line, and what it shows
+    var line = SHOW[at % SHOW.length];
+    clearTimeout(timer);
+    clearTimeout(hop);
+    live.textContent = line[0];
+    typed(live);
+    said.textContent = line[1];
+    if (!wrote && document.activeElement !== pad) { follow(tonesOf(line[0]), line[0]); }
+  }
+  function play() {
+    var line = SHOW[at % SHOW.length], i = 0;
+    clearTimeout(timer);
+    clearTimeout(hop);
+    live.textContent = '';
+    typed(live);
+    said.textContent = ' ';
+    (function key() {
+      if (paused) { return; }
+      i++;
+      live.textContent = line[0].slice(0, i);
+      typed(live);
+      if (!wrote && document.activeElement !== pad) { follow(tonesOf(live.textContent), live.textContent); }
+      if (i < line[0].length) { timer = setTimeout(key, 55 + 40 * Math.random()); return; }
+      timer = setTimeout(function () { said.textContent = line[1]; }, 450);
+      hop = setTimeout(function () { if (!paused) { at++; play(); } }, 3600);
+    })();
+  }
+  function pause(on) {
+    paused = on;
+    hold.textContent = on ? 'Play' : 'Pause';
+    hold.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (on) { rest(); } else { at++; play(); }
+  }
+  hold.textContent = paused ? 'Play' : 'Pause';
+  hold.setAttribute('aria-pressed', paused ? 'true' : 'false');
+  hold.addEventListener('click', function () { away = false; pause(!paused); });
+  // ---- stopping every moving letter ----
+  // The letters of this page move for as long as it is open: the headline types itself, and every
+  // line with a mood breathes, sways or shakes.  That is the font's own doing and half its point;
+  // but anything that moves for more than a few seconds should be something a reader can stop.
+  // One button at the head of the page stops all of it, the headline too, and starts it again.
+  // (Where the system asks for less motion nothing moves, and there is nothing to stop.)
+  var stillAll = byId('still-all'), stilled = false;
+  if (still) { stillAll.hidden = true; }
+  stillAll.addEventListener('click', function () {
+    stilled = !stilled;
+    stillAll.textContent = stilled ? 'Start motion' : 'Stop motion';
+    window.HunchFollow.still(stilled);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-hunch]'), function (el) {
+      var h = window.Hunch && window.Hunch.of ? window.Hunch.of(el) : null;
+      if (h) { h.set('motion', !stilled); }
+    });
+    away = false;
+    if (stilled !== paused) { pause(stilled); }
+  });
+  // Out of sight it waits, whole; back in sight it goes on.  Out of sight is another tab, or
+  // scrolled off the screen: a line nobody sees should not be typed, read and measured.
+  var shown = true;
+  function sight() {
+    if (document.hidden || !shown) { if (!paused) { away = true; pause(true); } } else if (away) { away = false; pause(false); }
+  }
+  document.addEventListener('visibilitychange', sight);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { shown = es[es.length - 1].isIntersecting; sight(); }).observe(live);
+  }
+
+  // ---- the pad: one div per line, because the font reads every line on its own ----
+  var pad = byId('pad'), heard = byId('heard'), fig = null, lastLine = null, timeline = null, lastGraphed = null;
+  function tidy() {
+    Array.prototype.slice.call(pad.childNodes).forEach(function (n) {
+      if (n.nodeType === 3 || n.nodeName !== 'DIV') {
+        var d = document.createElement('div');
+        d.textContent = n.textContent;
+        pad.replaceChild(d, n);
+        caretToEnd(d);
+      }
+    });
+    if (!pad.firstChild) { pad.appendChild(document.createElement('div')).appendChild(document.createElement('br')); }
+  }
+  function caretToEnd(node) {
+    var r = document.createRange(), sel = window.getSelection();
+    r.selectNodeContents(node);
+    r.collapse(false);
+    sel.removeAllRanges();
+    sel.addRange(r);
+  }
+  function caretLine() {
+    var sel = window.getSelection(), n = sel.rangeCount ? sel.focusNode : null;
+    while (n && n.parentNode !== pad) { n = n.parentNode; }
+    return (n && n.parentNode === pad) ? n : (lastLine && lastLine.parentNode === pad ? lastLine : pad.firstChild);
+  }
+  var NAMES = ['joy', 'calm', 'anger', 'sadness', 'fear', 'urgency', 'sarcasm'];
+  function watch() {
+    var d = caretLine(), text, r, order, parts, said;
+    if (!fig || !d) { return; }
+    lastLine = d;
+    text = d.textContent.replace(/ /g, ' ');
+    r = fig.show(text);
+    if (timeline && text !== lastGraphed) { lastGraphed = text; timeline.push(r.tones); }
+    if (document.activeElement === pad) { follow(text.trim() ? readingOf(text) : null, text); }      // (as on a key: see watchKey)
+    order = r.tones.map(function (v, j) { return j; }).sort(function (a, b) { return r.tones[b] - r.tones[a]; });
+    parts = order.filter(function (j) { return r.tones[j] >= 0.1; }).slice(0, 3).map(function (j) { return NAMES[j] + ' ' + r.tones[j].toFixed(2); });
+    said = !text.trim() ? 'Type a line.'
+      : 'The font hears: ' + (parts.length ? parts.join(', ') : 'nothing much') + '.' +
+        (r.links.length ? ' It weighs “' + r.links[0][1] + '” by the “' + r.links[0][0] + '” before it.' : '');
+    if (heard.textContent !== said) { heard.textContent = said; }
+  }
+  // ---- taking the reply without a Tab key, and the reply in words where it is cut off ----
+  // A reply has no width: it does not wrap, and in a narrow window its end can run past the pad.
+  // The script can tell (cut()), and then the reply is said under the pad as well.
+  var says = byId('pad-says'), saysTimer = 0;
+  function padHandle() { return window.Hunch && window.Hunch.of ? window.Hunch.of(pad) : null; }
+  function sayCut() {
+    clearTimeout(saysTimer);
+    saysTimer = setTimeout(function () {
+      var h = padHandle(), r = '';
+      if (h && document.activeElement === pad && h.cut()) {
+        r = 'Hunch says: ' + h.reply().trim().replace(/^→\s*once$/, 'typed twice').replace(/^→\s*/, 'did you mean ');
+      }
+      if (says.textContent !== r) { says.textContent = r; }
+    }, 350);
+  }
+  window.addEventListener('resize', sayCut);
+  byId('take').addEventListener('pointerdown', function (e) { e.preventDefault(); });     // the caret stays where it is
+  byId('take').addEventListener('click', function () {
+    var h = padHandle();
+    if (document.activeElement !== pad) { pad.focus(); caretToEnd(caretLine() || pad.lastChild || pad); }
+    if (h) { h.accept(); }
+  });
+  // The figure measures what each word adds where it stands and on its own: readings of the font that
+  // the line's own reading does not need, each a few milliseconds in Safari.  So a key does at once
+  // only what shows at once: the line is read (the script has read it already, and keeps the
+  // reading) and the page follows it.  The figure and the words under it are drawn just after the
+  // next frame is painted, while the figure is on screen; where it is not (on a phone it is below the
+  // pad, under the keyboard), when the keys stop for 300 ms, or as soon as it comes on screen.
+  var figSeen = true, figLate = 0, figSoon = 0;
+  function figNow() { clearTimeout(figLate); figLate = 0; figSoon = 0; watch(); }
+  if (window.IntersectionObserver && byId('fig')) {
+    new IntersectionObserver(function (seen) {
+      figSeen = seen[seen.length - 1].isIntersecting;
+      if (figSeen && figLate) { figNow(); }
+    }).observe(byId('fig'));
+  }
+  function watchKey() {
+    var d = caretLine(), text;
+    if (!fig || !d) { return; }
+    lastLine = d;
+    text = d.textContent.replace(/ /g, ' ');
+    if (document.activeElement === pad) { follow(text.trim() ? readingOf(text) : null, text); }
+    showReading(text.trim() ? readingOf(text) : null, text);
+    clearTimeout(figLate);
+    figLate = 0;
+    if (!figSeen) { figLate = setTimeout(figNow, 300); }
+    else if (!figSoon) { figSoon = requestAnimationFrame(function () { setTimeout(figNow, 0); }); }
+  }
+  // The passes are laid on after the key's own frame is painted, so the letter typed shows first.
+  var printSoon = 0;
+  function printLater() {
+    if (printSoon) { return; }
+    printSoon = requestAnimationFrame(function () { setTimeout(function () { printSoon = 0; printLines(); }, 0); });
+  }
+  pad.addEventListener('input', function () { wrote = true; tidy(); printLater(); watchKey(); sayCut(); });
+  // Back in the pad, the page takes its line again at once (not at the next key): the line at the top may
+  // have led it meanwhile, if nobody had written yet.
+  pad.addEventListener('focus', function () { setTimeout(watchKey, 0); });
+  pad.addEventListener('paste', function (e) {
+    e.preventDefault();
+    document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text').replace(/\s*\n\s*/g, ' '));
+  });
+  // The caret moves on every key; only a move to another line asks for the figure again.
+  document.addEventListener('selectionchange', function () {
+    if (document.activeElement === pad) { if (caretLine() !== lastLine) { watchKey(); } sayCut(); }
+  });
+  function put(text) {                         // a sample line replaces the line the caret is on
+    var d = caretLine() || pad.appendChild(document.createElement('div'));
+    d.textContent = text;
+    pad.focus();
+    caretToEnd(d);
+    typed(pad);
+  }
+  byId('chips').addEventListener('click', function (e) { if (e.target.tagName === 'BUTTON') { put(e.target.textContent); } });
+  document.addEventListener('click', function (e) {       // (any proof sheet: there are two since 5.63, and only the first one listened)
+    var t = e.target.getAttribute && e.target.getAttribute('data-try');
+    if (t) { put(t); byId('try').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' }); }
+  });
+
+  // ---- the press: every line of the pad printed in the tones it reads ----
+  // Each pass mirrors every line of the pad, in one tone's ink, drawn by the font at that tone's full
+  // strength, as strongly as the line was read in it.  The pad itself is the key plate on top.  Lines
+  // and passes share their type and width (.press), so each letter lands in register.
+  var bed = byId('bed'), passes = Array.prototype.slice.call(byId('passes').children), inks = Array.prototype.slice.call(byId('inks').children);
+  var TONE_KEYS = ['joy', 'calm', 'anger', 'sad', 'fear', 'urgent', 'sarcasm'], readsAs = byId('reads-as'), readings = {}, kept = 0;
+  var LABEL = { joy: 'joy', calm: 'calm', anger: 'anger', sad: 'sadness', fear: 'fear', urgent: 'urgency', sarcasm: 'sarcasm' };
+  var drawLead = byId('draw-lead'), announce = byId('announce'), announceSoon = 0;
+  function textOf(line) { return line.textContent.replace(/ /g, ' '); }
+  function readingOf(text) {                   // the network's reading of a line, read once and kept
+    if (!text || !text.trim()) { return null; }
+    if (!(text in readings)) {
+      if (++kept > 500) { readings = {}; kept = 0; }
+      readings[text] = tonesOf(text);
+    }
+    return readings[text];
+  }
+  var notes = byId('notes');
+  function printLines() {
+    var lines = Array.prototype.slice.call(pad.children), texts = lines.map(textOf), reads = texts.map(readingOf);
+    passes.forEach(function (pass, j) {
+      while (pass.children.length > lines.length) { pass.removeChild(pass.lastChild); }
+      while (pass.children.length < lines.length) { pass.appendChild(document.createElement('div')); }
+      texts.forEach(function (t, i) {
+        var d = pass.children[i], v = reads[i] ? reads[i][j] || 0 : 0, o = v >= 0.05 ? (0.22 + 0.78 * v).toFixed(2) : '0';
+        if (d.textContent !== t) { d.textContent = t; }
+        if (d.style.opacity !== o) { d.style.opacity = o; }
+      });
+    });
+    noteLines(lines, reads);
+  }
+  var READ_KEYS = ['worry', 'contrast'], extras = {}, extrasKept = 0;
+  function extrasOf(text) {                    // worry and contrast in a line: read by the font, read once and kept
+    var net = window.Hunch && window.Hunch.net;
+    if (!net || !net.trained() || !net.reads || !text || !text.trim()) { return null; }
+    if (!(text in extras)) {
+      if (++extrasKept > 500) { extras = {}; extrasKept = 0; }
+      extras[text] = net.reads(net.sums(text));
+    }
+    return extras[text];
+  }
+  // The margin: beside each line, the tone it reads strongest (from a quarter up), level with its first row; under it,
+  // worry and contrast where the font reads them (from a half up).
+  function noteLines(lines, reads) {
+    if (!notes.offsetParent) { return; }       // (no margin on a narrow screen)
+    while (notes.children.length > lines.length) { notes.removeChild(notes.lastChild); }
+    while (notes.children.length < lines.length) {
+      var made = document.createElement('div');
+      made.className = 'note';
+      made.appendChild(document.createElement('i'));
+      made.appendChild(document.createElement('b'));
+      made.appendChild(document.createElement('span'));
+      made.appendChild(document.createElement('em'));
+      made.appendChild(document.createElement('em'));
+      notes.appendChild(made);
+    }
+    var row = parseFloat(getComputedStyle(pad).lineHeight) || 0, top0 = pad.offsetTop;
+    lines.forEach(function (line, i) {
+      var n = notes.children[i], r = reads[i], x = extrasOf(textOf(line)), best = -1, any = false, j, top;
+      for (j = 0; r && j < TONE_KEYS.length; j++) { if ((r[j] || 0) >= 0.25 && (best < 0 || r[j] > r[best])) { best = j; } }
+      if (best < 0) { n.removeAttribute('data-tone'); }
+      else {
+        n.style.setProperty('--c', 'var(--m-' + TONE_KEYS[best] + ')');
+        if (n.children[1].textContent !== LABEL[TONE_KEYS[best]]) { n.children[1].textContent = LABEL[TONE_KEYS[best]]; }
+        n.children[2].textContent = String(Math.round(100 * r[best]));
+        n.setAttribute('data-tone', '');
+      }
+      READ_KEYS.forEach(function (name, q) {
+        var v = x ? x[q] || 0 : 0, s = v >= 0.5 ? name + ' ' + Math.round(100 * v) : '';
+        if (n.children[3 + q].textContent !== s) { n.children[3 + q].textContent = s; }
+        any = any || !!s;
+      });
+      if (best >= 0 || any) { n.setAttribute('data-on', ''); } else { n.removeAttribute('data-on'); }
+      top = Math.round(top0 + line.offsetTop + row / 2) + 'px';
+      if (n.style.top !== top) { n.style.top = top; }
+    });
+  }
+  addEventListener('resize', printLater);
+  var also = Array.prototype.slice.call(byId('reads-also').querySelectorAll('span[data-r]'));
+  function showReading(tones, text) {          // the line under the caret: what it reads as, its seven inks, and its two readings
+    var best = -1, j, v, n, said, x = tones && text ? extrasOf(text) : null, too = [];
+    READ_KEYS.forEach(function (name, q) {       // worry and contrast: a bar and a figure each, in ink from a half up
+      var r = x ? x[q] || 0 : 0, fig2 = String(Math.round(100 * r));
+      also[q].style.setProperty('--v', r.toFixed(2));
+      if (also[q].lastChild.textContent !== fig2) { also[q].lastChild.textContent = fig2; }
+      if (r >= 0.5) { also[q].setAttribute('data-on', ''); too.push(name); } else { also[q].removeAttribute('data-on'); }
+    });
+    for (j = 0; j < TONE_KEYS.length; j++) {
+      v = tones ? tones[j] || 0 : 0;
+      inks[j].style.setProperty('--v', v.toFixed(2));
+      n = String(Math.round(100 * v));
+      if (inks[j].lastChild.textContent !== n) { inks[j].lastChild.textContent = n; }
+      if (tones && v >= 0.1 && (best < 0 || v > tones[best])) { best = j; }
+    }
+    inks.forEach(function (b, k) { b.classList.toggle('lead', k === best); });
+    said = !tones ? 'nothing yet: write a line' : best < 0 ? 'even: no tone is strong' : LABEL[TONE_KEYS[best]] + ', ' + Math.round(100 * tones[best]) + ' out of 100';
+    if (readsAs.textContent !== said) { readsAs.textContent = said; }
+    n = best < 0 ? 'Draw this tone' : 'Draw ' + LABEL[TONE_KEYS[best]];
+    if (drawLead.textContent !== n) { drawLead.textContent = n; }
+    drawLead.setAttribute('data-t', best < 0 ? '' : TONE_KEYS[best]);
+    // A screen reader hears the reading once the writer pauses, not on every key.
+    clearTimeout(announceSoon);
+    if (document.activeElement === pad) {
+      announceSoon = setTimeout(function () {
+        var c = byId('pad-says').textContent, s = 'Reads as ' + said + '.' + (too.length ? ' Also ' + too.join(' and ') + '.' : '') + (c ? ' ' + c : '');
+        if (announce.textContent !== s) { announce.textContent = s; }
+      }, 800);
+    }
+  }
+  // an ink pressed is pulled or lifted: its pass shows or goes (and the inks are laid out to be seen)
+  inks.forEach(function (b, j) {
+    b.addEventListener('click', function () {
+      var on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (on) { passes[j].removeAttribute('data-off'); } else { passes[j].setAttribute('data-off', ''); }
+      if (!bed.hasAttribute('data-loose')) { byId('loose').click(); }
+    });
+  });
+  // "Draw sarcasm": down to the separations, with that tone's row marked as the one the line reads
+  drawLead.addEventListener('click', function () {
+    var t = drawLead.getAttribute('data-t');
+    Array.prototype.forEach.call(document.querySelectorAll('.sep'), function (s) {
+      if (t && s.getAttribute('data-t') === t) { s.setAttribute('data-lead', ''); } else { s.removeAttribute('data-lead'); }
+    });
+  });
+  // out of register: every pass slides its own way, so each tone's shape stands apart from the key
+  byId('loose').addEventListener('click', function () {
+    var on = !bed.hasAttribute('data-loose');
+    if (on) { bed.setAttribute('data-loose', ''); } else { bed.removeAttribute('data-loose'); }
+    byId('loose').setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  // pulling a print: a link that opens this page with these lines on the press (they stay in the link:
+  // nothing is sent anywhere), shared where the device can, copied where it cannot
+  var pull = byId('pull'), pullSaid = 0;
+  function pulled(word) {
+    clearTimeout(pullSaid);
+    pull.textContent = word;
+    pullSaid = setTimeout(function () { pull.textContent = 'Pull a print'; }, 1800);
+  }
+  pull.addEventListener('click', function () {
+    var lines = Array.prototype.map.call(pad.children, textOf).filter(function (t) { return t.trim(); }).slice(0, 12);
+    var url = location.href.split('#')[0] + '#print=' + encodeURIComponent(lines.join('\n'));
+    try { history.replaceState(null, '', url); } catch (err) {}
+    if (navigator.share && window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
+      navigator.share({ title: 'A print from Hunch', url: url }).then(function () { pulled('Shared'); }, function () {});
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { pulled('Link copied'); }, function () { pulled('Link in the address bar'); });
+    } else { pulled('Link in the address bar'); }
+  });
+  // a print someone shared: its lines go on the press
+  (function () {
+    var m = /^#print=(.+)$/.exec(location.hash), lines;
+    if (!m) { return; }
+    try { lines = decodeURIComponent(m[1]).split('\n').map(function (t) { return t.slice(0, 200); }).filter(function (t) { return t.trim(); }).slice(0, 12); } catch (err) { return; }
+    if (!lines.length) { return; }
+    pad.textContent = '';
+    lines.forEach(function (t) { pad.appendChild(document.createElement('div')).textContent = t; });
+  })();
+
+  // ---- one proof at a time ----
+  // Each proof sheet gets a row of names (tabs, with the arrow keys between them); the proof of the name pressed is
+  // shown and the others are hidden.  A hidden proof is still read by tellSamples, so a screen reader that opens it
+  // hears what the font adds.
+  Array.prototype.forEach.call(document.querySelectorAll('.does'), function (list, n) {
+    var arts = Array.prototype.filter.call(list.children, function (a) { return a.tagName === 'ARTICLE'; });
+    var row = document.createElement('div');
+    function pick(i, focus) {
+      arts.forEach(function (a, k) {
+        a.hidden = k !== i;
+        row.children[k].setAttribute('aria-selected', k === i ? 'true' : 'false');
+        row.children[k].tabIndex = k === i ? 0 : -1;
+      });
+      if (focus) { row.children[i].focus(); }
+    }
+    row.className = 'picks';
+    row.setAttribute('role', 'tablist');
+    row.setAttribute('aria-labelledby', list.closest('section').querySelector('h2').id);
+    arts.forEach(function (a, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.id = 'pick-' + n + '-' + i;
+      b.setAttribute('role', 'tab');
+      b.textContent = a.querySelector('h3').getAttribute('data-short') || a.querySelector('h3').textContent;
+      a.id = 'proof-' + n + '-' + i;
+      a.setAttribute('role', 'tabpanel');
+      a.setAttribute('aria-labelledby', b.id);
+      b.setAttribute('aria-controls', a.id);
+      b.addEventListener('click', function () { pick(i); });
+      b.addEventListener('keydown', function (e) {
+        var to = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? arts.length - 1 : -2;
+        if (to === -2) { return; }
+        e.preventDefault();
+        pick((to + arts.length) % arts.length, true);
+      });
+      row.appendChild(b);
+    });
+    list.insertBefore(row, list.firstChild);
+    list.setAttribute('data-picks', '');
+    pick(0);
+  });
+
+  // ---- "Type into it": down to the press, with the caret at the end of its last line ----
+  byId('to-press').addEventListener('click', function (e) {
+    e.preventDefault();
+    byId('try').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+    pad.focus({ preventScroll: true });
+    caretToEnd(pad.lastChild || pad);
+  });
+
+  // ---- the snippet ----
+  byId('copy').addEventListener('click', function () {
+    var text = byId('snippet').textContent, done = function () { byId('copy').textContent = 'Copied'; setTimeout(function () { byId('copy').textContent = 'Copy'; }, 1600); };
+    function select() { var r = document.createRange(); r.selectNodeContents(byId('snippet')); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); byId('copy').textContent = 'Selected: press copy'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, select); } else { select(); }
+  });
+
+  // ---- start once the font can be measured ----
+  // What a sample shows is drawn by the font, not written: a screen reader finds the typed letters
+  // and nothing more, which is the half of each card that is not the point.  So every sample is
+  // followed by what the font adds to it and the tone it reads in it, as text nobody sees.
+  function tellSamples() {
+    var net = window.Hunch.net;
+    Array.prototype.forEach.call(document.querySelectorAll('.does .show'), function (el) {
+      var text = el.textContent, says = [], tones, top = 0, s, rd;
+      var r = window.Hunch.read(text, el.hasAttribute('data-hunch-eager')).trim();
+      r = r.replace(/^→\s*once$/, 'typed twice').replace(/^→\s*/, 'did you mean ');
+      if (r) { says.push('Hunch adds: ' + r); }
+      if (net && net.trained()) {
+        tones = net.fromFont(net.sums(text)) || net.tones(net.sums(text));
+        tones.forEach(function (t, j) { if (t > tones[top]) { top = j; } });
+        if (tones[top] >= 0.3) { says.push('read as ' + NAMES[top]); }
+        // in a row about a reading, each of its two samples says whether the font makes it: the twin is the point
+        rd = net.reads ? net.reads(net.sums(text)) : [];
+        s = el.parentNode.getAttribute('data-r');
+        if (s === 'worry') { says.push((rd[0] || 0) >= 0.5 ? 'worry' : 'no worry'); }
+        if (s === 'contrast') { says.push((rd[1] || 0) >= 0.5 ? 'two opposed feelings' : 'one feeling'); }
+      }
+      s = (el.nextSibling && el.nextSibling.className === 'vh') ? el.nextSibling : null;
+      if (!says.length) { if (s) { s.textContent = ''; } return; }
+      if (!s) { s = document.createElement('span'); s.className = 'vh'; el.parentNode.insertBefore(s, el.nextSibling); }
+      says = ' (' + says.join('; ') + ') ';
+      if (s.textContent !== says) { s.textContent = says; }
+    });
+  }
+  // (and again every half minute: one sample tells the time)
+  window.Hunch.ready.then(function () { tellSamples(); setInterval(tellSamples, 30000); });
+  window.Hunch.ready.then(function () {
+    var net = window.Hunch.net, w = net.model();
+    if (w && window.HunchNetFigure) {
+      fig = window.HunchNetFigure(byId('fig'), {
+        up: w.up, down: w.down, vp: w.vp, vn: w.vn, sums: net.sums,
+        tones: function (sums) { return net.fromFont(sums) || net.tones(sums); },
+        reads: function (sums) { return net.reads(sums); },
+        where: function () { return net.applied() ? 'font' : 'script'; }
+      }, { narrow: true });
+      timeline = window.HunchNetFigure.timeline(byId('timeline'), { caption: 'each tone, key by key', width: 360, height: 120 });
+      lastLine = pad.children[Math.min(1, pad.children.length - 1)];
+      // the graph opens with the line it reads typed out key by key, so its tones are already drawn
+      (function (t) { for (var i = 1; i < t.length; i++) { if (t[i - 1] !== ' ' && readingOf(t.slice(0, i))) { timeline.push(readingOf(t.slice(0, i))); } } }(lastLine ? textOf(lastLine) : ''));
+      watch();
+      window.addEventListener('resize', function () { fig.redraw(); });
+    }
+    printLines();
+    showReading(lastLine ? readingOf(textOf(lastLine)) : null, lastLine ? textOf(lastLine) : '');
+    setTimeout(function () { if (!paused) { play(); } }, 2600);
+  });
+})();
+</script>

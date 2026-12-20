@@ -1,0 +1,160 @@
+the meeting is cancelled
+the meeting has been moved
+the meeting went well
+the deadline is tomorrow
+the deadline has been extended
+the project is on track
+the project is behind schedule
+the report is ready
+the plan is to
+the goal is to
+the next step is
+the only problem is
+the question is
+the truth is
+on track
+on hold
+on budget
+on board
+on vacation
+on a call
+in the office
+in the loop
+in stock
+in writing
+in detail
+in summary
+in conclusion
+in short
+in place
+out of scope
+out of the office
+out sick
+under review
+under control
+under pressure
+ahead of schedule
+ahead of time
+behind schedule
+off the record
+back on track
+back to normal
+top priority
+high priority
+best practices
+lessons learned
+key takeaways
+action plan
+point of contact
+proof of concept
+return on investment
+change of plans
+rule of thumb
+waste of time
+team meeting
+staff meeting
+conference call
+follow up call
+meeting notes
+conference room
+lunch break
+coffee break
+job offer
+job interview
+sick leave
+paid time off
+business trip
+business as usual
+team building
+team player
+project manager
+human resources
+work life balance
+get the job done
+get things done
+i will be out of office
+i am out of the office
+i will keep you updated
+i will be in touch
+i have a few questions
+i have some concerns
+i have good news
+if you get a chance
+if anything changes
+if all goes well
+let me know either way
+turn it off and on again
+restart your computer
+update the app
+download the app
+download the file
+attach the file
+open the app
+open the link
+open a new tab
+close the tab
+save your work
+save the changes
+send an email
+send a message
+send me a text
+check your email
+check your inbox
+check your spam folder
+check for updates
+change your password
+enter your password
+verify your email
+sign out
+log out
+share your screen
+share the link
+click on the link
+double click
+right click
+swipe left
+swipe right
+zoom in
+zoom out
+plug it in
+charge your phone
+my phone is dead
+my battery is low
+my internet is down
+the wifi is down
+the app crashed
+the app is not working
+the website is down
+the page is not loading
+the connection is slow
+the tests are failing
+the build failed
+the bug is fixed
+the issue is resolved
+an error occurred
+a new version is available
+a text message
+access denied
+file not found
+page not found
+no internet connection
+try again later
+email address
+phone number
+home screen
+internet connection
+cloud storage
+dark mode
+battery life
+software update
+tech support
+error message
+command line
+use case
+take a screenshot
+back up your files
+commit the changes
+open a pull request
+fix the issue
+read the docs
+try it out

@@ -1,0 +1,499 @@
+<title>Hunch, a guide you type into</title>
+<style>
+/* The guide: chapters, each with a live line set in Hunch to type into, a few things to try, and the
+   font's reply repeated as text.  The page follows the line being written, as the website does. */
+@font-face { font-family: "Hunch"; font-weight: 400; src: url(data:font/woff2;base64,%%FONT%%) format("woff2"); font-display: block; }
+@font-face { font-family: "Hunch"; font-weight: 700; src: url(data:font/woff2;base64,%%FONTBOLD%%) format("woff2"); font-display: swap; }
+@property --tone { syntax: "<color>"; inherits: true; initial-value: #3442e8; }
+@property --wash-amount { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
+%%COLOURS%%
+@property --tone-text { syntax: "<color>"; inherits: true; initial-value: #3442e8; }
+:root {
+  --hunch: "Hunch", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --s-1: 0.8125rem; --s0: 1rem; --s1: 1.25rem; --s2: 1.6rem;
+  --gap: clamp(3rem, 7vw, 5.5rem);
+  --tone: var(--mark); --wash-amount: 0%; --tone-text: var(--mark);
+}
+:root[data-mood] { --tone-text: color-mix(in oklab, var(--tone), var(--ink) %%DEEPENPC%%); }
+%%FOLLOWCSS%%
+h1 { --follow-base: "calt" 0, "liga" 0, "kern" 0; }     /* a sentence, not a line to answer: the font stays silent in it */
+:root[data-mood="joy"] { --tone: var(--w-joy); }
+:root[data-mood="calm"] { --tone: var(--w-calm); }
+:root[data-mood="anger"] { --tone: var(--w-anger); }
+:root[data-mood="sad"] { --tone: var(--w-sad); }
+:root[data-mood="fear"] { --tone: var(--w-fear); }
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--hunch);
+  font-size: var(--s0);
+  line-height: 1.65;
+  /* the page's own words in Hunch, but quiet: no replies to the prose, only to the lines you type */
+  font-feature-settings: "calt" 0, "liga" 0, "kern" 0;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  transition: --tone var(--ink-t) var(--flow), --tone-text var(--ink-t) var(--flow);
+}
+/* From one mood to another the tone goes by way of the hues between, and not through grey
+   (src/follow.css).  On this page the tone glides on the body, for everything at once; so the body
+   follows the colour to pass by and the count of turns as well, and hands its children the tone,
+   and the tone as text, each pulled towards that colour.  The turns are the mood's: here the mood
+   of the line names the tone (HunchFollow.turn('mood'), where the mood is set below). */
+:root { --turns: var(--mood-turns, 0); --was: var(--mood-was, var(--tone)); }
+:where(:root.turns) body {
+  --by: var(--tone-by); --turn: var(--turns);
+  --tone-live: var(--tone); --tone-text-live: var(--tone-text); --by-live: var(--by); --pull: %%PULL%%;
+  transition: --tone var(--ink-t) var(--flow), --tone-text var(--ink-t) var(--flow), --by calc(var(--ink-t) * 0.55) var(--flow), --turn var(--ink-t) var(--flow);
+}
+:where(:root.turns) body > * {
+  --tone: color-mix(in oklab, var(--tone-live), var(--by-live) var(--pull));
+  --tone-text: color-mix(in oklab, var(--tone-text-live), color-mix(in oklab, var(--by-live), var(--ink) %%DEEPENPC%%) var(--pull));
+}
+@media (prefers-reduced-motion: reduce) { body { transition: none; } }
+a { color: var(--tone-text); text-underline-offset: 0.2em; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--tone); outline-offset: 2px; }
+/* The sheet, the head and the foot are the website's (src/site.html): one wide sheet, the name at the left of the
+   head and small dim links at the right, the foot after a rule with a cross. */
+.wrap {
+  max-width: 70rem; margin: 0 auto;
+  padding: clamp(1.25rem, 3vw, 2.5rem) max(16px, env(safe-area-inset-right, 0px)) 4rem max(16px, env(safe-area-inset-left, 0px));
+}
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 2rem; }
+.top .name, footer .name { font-size: 1.5rem; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; }
+.top nav, footer nav { display: flex; flex-wrap: wrap; gap: 0.1rem 1.5rem; font-size: var(--s-1); }
+.top nav a, footer nav a { color: var(--dim); text-decoration: none; display: inline-flex; align-items: center; min-height: 28px; }
+.top nav a:hover, .top nav a[aria-current], footer nav a:hover { color: var(--ink); }
+/* the title sheet: the claim as the largest type on the page, then what to do and the ten chapters */
+.cover { display: flex; flex-direction: column; gap: clamp(1.1rem, 2.4vw, 1.9rem); margin-top: clamp(1.25rem, 2.6vw, 2.25rem); }
+h1 { margin: 0; font-size: clamp(2.1rem, 6.4vw, 4.6rem); line-height: 1.04; font-weight: 400; letter-spacing: -0.02em; max-width: 20ch; overflow-wrap: anywhere; text-wrap: balance; }
+.what { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1.5rem clamp(2rem, 4vw, 3.5rem); align-items: start; }
+@media (max-width: 860px) { .what { grid-template-columns: minmax(0, 1fr); } }
+.what > div { display: flex; flex-direction: column; gap: 0.8rem; }
+.what p { margin: 0; max-width: 62ch; }
+.what .big { font-size: clamp(1.2rem, 2.3vw, 1.65rem); line-height: 1.35; max-width: 30ch; }
+.dim { color: var(--dim); }
+.small { font-size: var(--s-1); }
+kbd { font: inherit; font-size: 0.9em; border: 1px solid currentColor; border-bottom-width: 2px; border-radius: 3px; padding: 0 0.35em; }
+code { font: inherit; background: var(--wash); border-radius: 3px; padding: 0 0.25em; }
+
+/* the contents: the ten chapters, numbered and ruled, in two columns */
+.toc { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 1.5rem; counter-reset: ch; font-size: var(--s-1); }
+.toc li { counter-increment: ch; break-inside: avoid; border-top: 1px solid var(--line); }
+.toc a { display: flex; gap: 0.9rem; align-items: baseline; min-height: 28px; padding: 0.4rem 0; color: var(--ink); text-decoration: none; }
+.toc a::before { content: counter(ch); min-width: 2ch; color: var(--dim); font-variant-numeric: tabular-nums; }
+.toc a:hover { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.25em; }
+
+/* A chapter begins as a section of the website does: a rule, a small registration cross, and from 981 px up its
+   heading in a margin column, in sight while the chapter passes.  (The heading spans the rows; the rest is the column
+   beside it.) */
+.ch { margin: var(--gap) 0 0; padding-top: clamp(1.5rem, 3vw, 2.5rem); border-top: 1px solid var(--line); position: relative; scroll-margin-top: 1rem; }
+.ch::before, footer::before { content: ""; position: absolute; left: 0; top: -6px; width: 11px; height: 11px;
+  background: linear-gradient(var(--ink), var(--ink)) center / 1.5px 100% no-repeat, linear-gradient(var(--ink), var(--ink)) center / 100% 1.5px no-repeat; }
+.ch h2 { font-size: clamp(1.2rem, 1.9vw, 1.5rem); line-height: 1.25; font-weight: 400; letter-spacing: -0.01em; margin: 0 0 0.6rem; text-wrap: balance; }
+.ch h2 .n { display: block; color: var(--dim); font-size: var(--s-1); letter-spacing: 0; margin-bottom: 0.2rem; font-variant-numeric: tabular-nums; }
+.ch > p { margin: 0 0 0.9rem; max-width: 62ch; }
+@media (min-width: 981px) {
+  .ch { display: grid; grid-template-columns: 15rem minmax(0, 1fr); column-gap: clamp(2rem, 4vw, 3.5rem); align-items: start; }
+  .ch > h2 { grid-column: 1; grid-row: 1 / span 14; position: sticky; top: 1.25rem; margin: 0; }
+  .ch > :not(h2) { grid-column: 2; }
+}
+
+/* a live line: Hunch with its features on, one line, room at the right for the font to answer */
+.field { display: flex; align-items: stretch; gap: 0.5rem; }
+.try {
+  flex: 1 1 auto; min-width: 0;
+  font-size: clamp(1.1rem, 2.6vw, 1.45rem); line-height: 1.9;
+  padding: 0.35em 0.6em; padding-right: 2ch;
+  background: var(--wash); border: 1px solid var(--line); border-bottom: 3px solid var(--hunch-mood, var(--tone));
+  border-radius: var(--round); transition: border-color 0.4s ease, border-radius var(--shape-t) var(--drop) var(--wd);
+  white-space: pre; overflow: hidden; outline: none; caret-color: var(--tone);
+  cursor: text;
+}
+.try:focus { border-color: var(--ink); border-bottom-color: var(--hunch-mood, var(--tone)); }
+.take {
+  font: inherit; font-size: var(--s-1); color: var(--mark-ink); background: var(--tone); border: 1px solid var(--tone);
+  border-radius: var(--round); padding: 0 0.9rem; cursor: pointer; transition: border-radius var(--shape-t) var(--drop) var(--wd);
+}
+.says { margin: 0.45rem 0 0; min-height: 1.65em; font-size: var(--s-1); }
+.says b { font-weight: 400; color: var(--dim); }
+.says .out { color: var(--ink); }
+.says .then { color: var(--dim); margin-left: 1.5ch; }
+.says .then:empty { display: none; }
+/* lines to try: text buttons underlined in the hairline's colour, as on the website; an action among them is a slab */
+.chips { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.2rem; margin: 0.5rem 0 0; font-size: var(--s-1); }
+.chips > span { color: var(--dim); margin-right: 0.4rem; }
+.chips button {
+  font: inherit; color: var(--ink); background: none; border: 0; border-radius: 4px; padding: 0.35rem 0.4rem; min-height: 28px;
+  cursor: pointer; white-space: normal; max-width: 100%; text-align: left;
+  text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.25em;
+}
+.chips button:hover { text-decoration-color: currentColor; }
+.chips button.act { text-decoration: none; background: var(--wash); border: 1px solid var(--line); border-radius: var(--round); padding: 0.35rem 0.75rem; margin-left: 0.4rem; transition: border-radius var(--shape-t) var(--drop) var(--wd); }
+.chips button.act:hover { border-color: var(--ink); }
+details { margin: 0.8rem 0 0; font-size: var(--s-1); color: var(--dim); max-width: 62ch; }
+summary { cursor: pointer; width: max-content; max-width: 100%; padding: 0.3rem 0; }
+details p { margin: 0.4rem 0 0; }
+
+/* the feeling chapter: what the line reads as, the network reading it, and each tone key by key */
+.reads { margin: 1rem 0 0.25rem; font-size: var(--s1); }
+.reads b { color: var(--tone-text); font-weight: 400; }
+/* under it, what else the font reads in the line and draws no letter by: worry and contrast, as on the website */
+.also { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 1.4rem; margin: 0 0 0.5rem; max-width: none; font-size: var(--s-1); color: var(--dim); font-variant-numeric: tabular-nums; }
+.also span[data-r]::before { content: ""; display: inline-block; width: 1.75rem; height: 4px; margin-right: 0.5rem; vertical-align: 0.2em; border-radius: 1px;
+  background: linear-gradient(to right, var(--ink) calc(var(--v, 0) * 100%), var(--line) 0); }
+.also span[data-r] b { font-weight: 400; }
+.also span[data-on] { color: var(--ink); }
+@media (max-width: 560px) { .also .lead { flex: 1 1 100%; } }
+@media (forced-colors: active) { .also span[data-r]::before { forced-color-adjust: none; } }
+.netview { margin: 0.5rem 0 0; max-width: 40rem; }
+.timeline { margin: 0.75rem 0 0.5rem; max-width: 40rem; }
+@media (prefers-reduced-motion: reduce) { .try { transition: none; } }
+
+/* the builders' corner: what a page can read back */
+.console { margin: 0.9rem 0 0; padding: 0.8rem 1rem; background: var(--wash); border: 1px solid var(--line); border-radius: var(--round);
+  font-size: var(--s-1); line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.console .k { color: var(--dim); }
+input.plain {
+  font: inherit; font-size: var(--s1); width: 100%; padding: 0.35em 0.6em; color: var(--ink); background: var(--paper);
+  border: 1px solid var(--line); border-radius: var(--round); font-feature-settings: "calt" 0, "liga" 0, "kern" 0;
+}
+pre.code { margin: 0.9rem 0 0; padding: 0.8rem 1rem; border: 1px solid var(--line); border-radius: var(--round); font-size: var(--s-1); overflow-x: auto; }
+
+footer { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.6rem 2.5rem;
+  margin-top: var(--gap); padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: var(--s-1); color: var(--dim); }
+footer p { margin: 0; flex: 1 1 20rem; max-width: 56ch; }
+@media (min-width: 981px) {
+  footer { display: grid; grid-template-columns: 15rem minmax(0, 1fr); column-gap: clamp(2rem, 4vw, 3.5rem); row-gap: 0.4rem; }
+  footer .name { grid-row: 1 / span 2; }
+  footer p, footer nav { grid-column: 2; }
+}
+.netfig, .netpanel, .netpanel-btn { --nf-ink: var(--ink); --nf-dim: var(--dim); --nf-line: var(--line); --nf-paper: var(--paper); --nf-mark: var(--mark); }
+.netpanel, .netpanel-btn { font-family: var(--hunch); }
+@media (max-width: 560px) { .take { padding: 0 0.6rem; } .toc { columns: 1; } }
+@media print { .take, .chips, .netpanel, .netpanel-btn { display: none; } }
+</style>
+<script>
+%%COLOURSJS%%
+</script>
+
+<div class="wrap">
+  <header class="top">
+    <a class="name" href="index.html" aria-label="Hunch, home">hunch</a>
+    <nav aria-label="The other pages">
+      <a href="index.html">Home</a><a href="guide.html" aria-current="page">Guide</a><a href="examples/">Examples</a><a href="notes.html">Notes</a><a href="specimen.html">Specimen</a><a href="net-check.html">Network check</a>
+    </nav>
+  </header>
+
+  <div class="cover">
+    <h1 class="follow-letters">Learn it by typing.</h1>
+    <div class="what">
+      <div>
+        <p class="big">Every grey line on this page is set in Hunch, and it is live. Type into it.</p>
+        <p>Solid letters are yours. The faint hairline after them is the font talking back. <kbd>Tab</kbd> takes
+          what it says; <kbd>&rarr;</kbd> takes one word. On a phone, press <b>Take</b>.</p>
+        <p class="dim small">Nothing you type leaves this page. There is no server and no model call: every reply below comes
+          out of the font file, through rules your browser already runs to lay out text.</p>
+      </div>
+      <ol class="toc" aria-label="Chapters">
+        <li><a href="#finish">Words</a></li><li><a href="#next">Next word</a></li><li><a href="#end">Sentence ends</a></li>
+        <li><a href="#ask">Questions</a></li><li><a href="#sums">Sums</a></li><li><a href="#fix">Spelling</a></li>
+        <li><a href="#feel">Tone</a></li><li><a href="#voice">Voice</a></li><li><a href="#kind">In kind</a></li>
+        <li><a href="#build">For builders</a></li>
+      </ol>
+    </div>
+  </div>
+
+  <section class="ch" id="finish" aria-labelledby="h-finish">
+    <h2 id="h-finish"><span class="n">1</span> It finishes your words</h2>
+    <p>Start a word and Hunch guesses the rest from the words before it, up to three of them. It even
+      knows its own name.</p>
+    <div class="field"><div class="try" contenteditable="true" role="textbox" aria-label="Try finishing a word" spellcheck="false" autocapitalize="off" autocorrect="off" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false">thank y</div><button type="button" class="take">Take</button></div>
+    <p class="says" aria-live="polite"><b>Hunch says</b> <span class="out"></span></p>
+    <div class="chips"><span>Try</span><button type="button">looki</button><button type="button">tomo</button><button type="button">Hun</button><button type="button">have a nice d</button></div>
+    <details><summary>How it does it</summary><p>A small word-guessing model, compiled into about 51,000 substitution
+      rules: the letters typed so far, after one, two or three words. Most rules came from counting which words follow
+      which in 65,000 sentences. It guesses the word you mean after its first letter 40% of the time.</p></details>
+  </section>
+
+  <section class="ch" id="next" aria-labelledby="h-next">
+    <h2 id="h-next"><span class="n">2</span> It guesses the next word</h2>
+    <p>After a space, on a single line like these, it guesses the word that comes next. Keep pressing
+      <kbd>Tab</kbd> and it keeps writing, until the sentence is done.</p>
+    <div class="field"><div class="try" contenteditable="true" role="textbox" aria-label="Try the next word" spellcheck="false" autocapitalize="off" autocorrect="off" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false">I am so happy to </div><button type="button" class="take">Take</button></div>
+    <p class="says" aria-live="polite"><b>Hunch says</b> <span class="out"></span></p>
+    <div class="chips"><span>Try</span><button type="button">thank you </button><button type="button">looking forward </button><button type="button">see you to</button></div>
+    <details><summary>Why only on one line</summary><p>Where text wraps, the browser hands the font one row at a
+      time, and the font would take the end of every row for the end of the text. So guessing past a finished word
+      is a feature of its own (<code>ss01</code>), which <code>hunch.js</code> turns on for single lines.</p></details>
+  </section>
+
+  <section class="ch" id="end" aria-labelledby="h-end">
+    <h2 id="h-end"><span class="n">3</span> It knows where a sentence ends</h2>
+    <p>Where people usually stop, the guess closes the sentence with its full stop, and a chain of guesses
+      ends instead of rambling on. <kbd>Tab</kbd> takes the mark too; <kbd>&rarr;</kbd> takes the word alone.</p>
+    <div class="field"><div class="try" contenteditable="true" role="textbox" aria-label="Try a sentence ending" spellcheck="false" autocapitalize="off" autocorrect="off" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false">it went better than e</div><button type="button" class="take">Take</button></div>
+    <p class="says" aria-live="polite"><b>Hunch says</b> <span class="out"></span></p>
+    <div class="chips"><span>Try</span><button type="button">bring an umb</button><button type="button">what a r</button><button type="button">before my presenta</button></div>
+    <details><summary>How it knows</summary><p>The training sentences were counted for where they end, and how often
+      the words before an ending were seen at all. Where a sentence ends after them 70% of the time or more, and
+      writers agree on the mark, the guess closes with it: right 76% of the time it does.</p></details>
+  </section>
+
+  <section class="ch" id="ask" aria-labelledby="h-ask">
+    <h2 id="h-ask"><span class="n">4</span> It answers questions</h2>
+    <p>About 2,400 of them: about itself, capitals, facts, the days in a month, and the time, once this page has
+      told it what time it is.</p>
+    <div class="field"><div class="try" contenteditable="true" role="textbox" aria-label="Try a question" spellcheck="false" autocapitalize="off" autocorrect="off" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false">are you a font?</div><button type="button" class="take">Take</button></div>
+    <p class="says" aria-live="polite"><b>Hunch says</b> <span class="out"></span></p>
+    <div class="chips"><span>Try</span><button type="button">who are you?</button><button type="button">what is a hunch?</button><button type="button">what is the capital of Peru?</button><button type="button">how many days in february?</button><button type="button">what time is it?</button></div>
+    <details><summary>Where the answers live</summary><p>Each answer is a rule that swaps the end of the question for
+      glyphs that spell the reply. The time works differently: the page sets eleven hidden axes to the hour, the minute
+      and the date, and the font draws digits from them.</p></details>
+  </section>
+
+  <section class="ch" id="sums" aria-labelledby="h-sums">
+    <h2 id="h-sums"><span class="n">5</span> It does sums</h2>
+    <p>Plus and minus to 20, times tables to 12, division where it comes out whole, squares, halves, primes.</p>
+    <div class="field"><div class="try" contenteditable="true" role="textbox" aria-label="Try a sum" spellcheck="false" autocapitalize="off" autocorrect="off" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false">12 + 9 =</div><button type="button" class="take">Take</button></div>
+    <p class="says" aria-live="polite"><b>Hunch says</b> <span class="out"></span></p>
+    <div class="chips"><span>Try</span><button type="button">84/7=</button><button type="button">7*8=</button><button type="button">what is 7 squared?</button><button type="button">is 17 prime?</button><button type="button">what is half of 40?</button></div>
+    <details><summary>Is it calculating?</summary><p>No: every sum it knows was worked out when the font was built, and
+      stored as a rule. That is why it stops at small numbers.</p></details>
+  </section>
+
+  <section class="ch" id="fix" aria-labelledby="h-fix">
+    <h2 id="h-fix"><span class="n">6</span> It fixes your spelling</h2>
+    <p>About 800 common misspellings get a wave and their fix, and so do slips that depend on the next word.
+      <kbd>Tab</kbd> takes the fix. Some slips are only clear mid-line; the button fixes every wave at once.</p>
+    <div class="field"><div class="try" contenteditable="true" role="textbox" aria-label="Try a misspelling" spellcheck="false" autocapitalize="off" autocorrect="off" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false">I will definately</div><button type="button" class="take">Take</button></div>
+    <p class="says" aria-live="polite"><b>Hunch says</b> <span class="out"></span></p>
+    <div class="chips"><span>Try</span><button type="button">teh</button><button type="button">recieve</button><button type="button">we could of</button><button type="button">its a shame</button><button type="button">I ate a apple</button><button type="button">the the</button><button type="button" class="act" data-fix>Fix every wave</button></div>
+    <details><summary>How the button works</summary><p>With feature <code>ss05</code> on, every marked word carries its
+      fix wherever it stands. The page reads the line back one word longer each time, by measuring, and applies what
+      the font says. That is <code>Hunch.proofread()</code>.</p></details>
+  </section>
+
+  <section class="ch" id="feel" aria-labelledby="h-feel">
+    <h2 id="h-feel"><span class="n">7</span> It feels the line</h2>
+    <p>A small neural network inside the font reads the tone of the line, and the letters change with it: joy
+      bounces, calm breathes, anger leans in and shakes, sadness sinks, fear trembles, urgency lunges, sarcasm
+      draws itself up. Watch the network read it, and the whole page take the colour of what you write.</p>
+    <div class="field"><div class="try" contenteditable="true" role="textbox" aria-label="Try a line with a feeling" spellcheck="false" autocapitalize="off" autocorrect="off" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-meter>I am so happy to see you!</div><button type="button" class="take">Take</button></div>
+    <p class="reads" aria-live="polite">Reads as <b id="reads-as">&hellip;</b></p>
+    <p class="also" id="reads-also" aria-hidden="true"><span class="lead">also read, and not drawn:</span><span data-r="worry">worry <b>0</b></span><span data-r="contrast">contrast <b>0</b></span></p>
+    <div class="netview" id="netview" aria-hidden="true"></div>
+    <div class="timeline" id="timeline"></div>
+    <p class="small dim">Left: the words of the line. Middle: the network's twelve hidden units, lit by the
+      sums the font measures. Right: the seven tones it reads, the strongest in bold, and under them two readings it
+      draws no letter by: worry and contrast. Below: each tone, key by key, as you type.</p>
+    <div class="chips"><span>Try</span><button type="button">sitting by the lake, everything is quiet and slow</button><button type="button">I am absolutely furious about the bill</button><button type="button">I miss him so much, the house is empty</button><button type="button">I am terrified of the results</button><button type="button">hurry, the deadline is in ten minutes</button><button type="button">oh great, another meeting</button><button type="button">I think someone followed me home</button></div>
+    <details><summary>A network in a font?</summary><p>Its first layer is extra glyph width on a hidden axis, so laying
+      out the line adds the words' weights up. The page measures twelve sums and writes them back as axes; an
+      <code>avar</code> version 2 table turns them into seven tones; and every outline bends with them. On everyday
+      sentences it has never seen, it reads the mood as it was meant 89% of the time. The card in the corner
+      draws it too, for whichever line you are typing in.</p>
+      <p>It is a hunch, and it is sometimes wrong. The last line to try, <i>I think someone followed me home</i>,
+      should read as fear; the network hears so little in it that it lands on the edge of nothing. It weighs words and a little of their order, not
+      what a sentence means.</p></details>
+  </section>
+
+  <section class="ch" id="voice" aria-labelledby="h-voice">
+    <h2 id="h-voice"><span class="n">8</span> It hears your voice</h2>
+    <p>Letters climb toward a question mark and thicken toward an exclamation. Capitals shout, a drawn-out word
+      waves, <code>*stars*</code> stress, <code>(brackets)</code> go quiet, and typed faces are drawn as faces.</p>
+    <div class="field"><div class="try" contenteditable="true" role="textbox" aria-label="Try a tone of voice" spellcheck="false" autocapitalize="off" autocorrect="off" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false">really?</div><button type="button" class="take">Take</button></div>
+    <p class="says" aria-live="polite"><b>Hunch says</b> <span class="out"></span></p>
+    <div class="chips"><span>Try</span><button type="button">NO WAY</button><button type="button">sooo good</button><button type="button">this is *really* good</button><button type="button">it was fine (I think)</button><button type="button">well...</button><button type="button">see you :)</button><button type="button">not again &gt;:(</button></div>
+  </section>
+
+  <section class="ch" id="kind" aria-labelledby="h-kind">
+    <h2 id="h-kind"><span class="n">9</span> It answers in kind</h2>
+    <p>End a sentence on a feeling and the font says something back.</p>
+    <div class="field"><div class="try" contenteditable="true" role="textbox" aria-label="Try a feeling, with a full stop" spellcheck="false" autocapitalize="off" autocorrect="off" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false">I feel so alone.</div><button type="button" class="take">Take</button></div>
+    <p class="says" aria-live="polite"><b>Hunch says</b> <span class="out"></span></p>
+    <div class="chips"><span>Try</span><button type="button">I am so happy!</button><button type="button">this is amazing!</button></div>
+  </section>
+
+  <section class="ch" id="build" aria-labelledby="h-build">
+    <h2 id="h-build"><span class="n">10</span> For builders: read the font back</h2>
+    <p>A page cannot ask a font what it drew, so Hunch has a hidden axis that spells its reply out in widths.
+      <code>hunch.js</code> measures them. Type below (plain text, no font tricks) and watch what a script can read.</p>
+    <input class="plain" id="probe" value="who are you?" aria-label="Text to read back" spellcheck="false" autocomplete="off">
+    <div class="console" id="console" aria-live="polite"></div>
+    <pre class="code">&lt;script src="hunch.js" data-font="Hunch-Regular.woff2"&gt;&lt;/script&gt;
+&lt;div data-hunch contenteditable&gt;&lt;/div&gt;
+
+await Hunch.ready
+Hunch.read('who are you?')                     // " a font with a hunch."
+Hunch.attach(el, { onMood: m =&gt; m.tones })     // { joy, calm, anger, sad, fear, urgent, sarcasm }</pre>
+    <p class="small"><a href="index.html#get">Get the font and the script</a> &middot; <a href="notes.html">Write a whole note in Hunch</a> &middot; <a href="specimen.html">See every feature in the specimen</a></p>
+  </section>
+
+  <footer>
+    <a class="name" href="index.html" aria-label="Hunch, home">hunch</a>
+    <p>Hunch, a typeface with a hunch. The font is under the SIL Open Font License; the code under MIT.</p>
+    <nav aria-label="The other pages, again">
+      <a href="index.html">Home</a><a href="examples/">Examples</a><a href="notes.html">Notes</a><a href="specimen.html">Specimen</a><a href="net-check.html">Network check</a>
+    </nav>
+  </footer>
+</div>
+
+<script>
+%%HUNCHJS%%
+</script>
+<script>
+%%FOLLOWJS%%
+</script>
+<script>
+%%NETFIG%%
+</script>
+<script>
+(function () {
+  var NAMES = ['joy', 'calm', 'anger', 'sad', 'fear', 'urgent', 'sarcasm'];
+  var LABEL = { joy: 'joy', calm: 'calm', anger: 'anger', sad: 'sadness', fear: 'fear', urgent: 'urgency', sarcasm: 'sarcasm' };
+  var COLOUR = { joy: 'var(--m-joy)', calm: 'var(--m-calm)', anger: 'var(--m-anger)', sad: 'var(--m-sad)', fear: 'var(--m-fear)',
+                 urgent: 'var(--ink)', sarcasm: 'var(--ink)' };
+  var fields = Array.prototype.slice.call(document.querySelectorAll('.try'));
+  var focused = fields[0], panel = null, figure = null, timeline = null, readsAs = document.getElementById('reads-as');
+  var feelField = document.querySelector('.try[data-meter]');
+  // the feeling chapter: the network reading the line, and each tone key by key
+  function showNetwork() {
+    if (!figure) { return; }
+    var text = textOf(feelField), r = figure.show(text), best = 0, j;
+    timeline.push(r.tones);
+    for (j = 1; j < r.tones.length; j++) { if (r.tones[j] > r.tones[best]) { best = j; } }
+    // worry and contrast: a bar and a figure each, and their names after the tone for a screen reader
+    var too = [];
+    Array.prototype.forEach.call(document.querySelectorAll('#reads-also span[data-r]'), function (el, q) {
+      var v = text.trim() && r.reads ? r.reads[q] || 0 : 0;
+      el.style.setProperty('--v', v.toFixed(2));
+      el.lastChild.textContent = String(Math.round(100 * v));
+      if (v >= 0.5) { el.setAttribute('data-on', ''); too.push(el.getAttribute('data-r')); } else { el.removeAttribute('data-on'); }
+    });
+    readsAs.textContent = !text.trim() ? 'nothing yet: type a line' : (r.tones[best] >= 0.1
+      ? LABEL[NAMES[best]] + ', ' + Math.round(100 * r.tones[best]) + ' out of 100'
+      : 'even: no tone is strong') + (too.length ? '; also ' + too.join(' and ') : '');
+  }
+
+  function caretToEnd(el) {
+    var r = document.createRange(), sel = window.getSelection();
+    r.selectNodeContents(el);
+    r.collapse(false);
+    sel.removeAllRanges();
+    sel.addRange(r);
+  }
+  function textOf(el) { return el.textContent.replace(/ /g, ' '); }
+
+  fields.forEach(function (el) {
+    var box = el.closest('.ch'), out = box.querySelector('.out'), timer = 0, then = document.createElement('span');
+    then.className = 'then';
+    if (out) { out.parentNode.appendChild(then); }
+    var handle = window.Hunch.attach(el, {
+      eager: true,
+      onMood: function (m) {
+        if (el !== focused) { return; }
+        var on = m.mood && m.strength >= 0.15;
+        if (on) { document.documentElement.setAttribute('data-mood', m.mood); }
+        else { document.documentElement.removeAttribute('data-mood'); }
+        if (window.HunchFollow) {
+          window.HunchFollow.turn('mood', on ? m.mood : '');
+          window.HunchFollow.set(m.tones ? [m.tones.joy, m.tones.calm, m.tones.anger, m.tones.sad, m.tones.fear, m.tones.urgent, m.tones.sarcasm]
+            : (on ? window.HunchFollow.of(m.mood, Math.min(1, m.strength)) : null));
+        }
+      }
+    });
+    // the reply, repeated as plain text under the line (and so to a screen reader)
+    function hear() {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(function () {
+        if (!out) { return; }
+        var raw = handle.reply() || '', r = raw.trim();
+        // and what Tab would make of the line, which is clearer than the letters alone
+        then.textContent = r ? 'Tab makes it "' + window.Hunch.taken(textOf(el), raw) + '"' : '';
+        out.textContent = r ? r.replace(/^→\s*once$/, 'typed twice: Tab drops one').replace(/^→\s*/, '→ ') : '';
+      }, 120);
+    }
+    function watch() { if (panel && el === focused) { panel.show(textOf(el)); } }
+    function set(text) {
+      el.textContent = text;
+      el.focus();
+      caretToEnd(el);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    el.addEventListener('input', function () { hear(); watch(); if (panel) { panel.offer(); } if (el === feelField) { showNetwork(); } });
+    el.addEventListener('focus', function () { focused = el; hear(); watch(); });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); } });   // one line each
+    el.addEventListener('paste', function (e) {                                                      // plain text, one line
+      e.preventDefault();
+      var t = (e.clipboardData || window.clipboardData).getData('text').replace(/\s*[\r\n]+\s*/g, ' ');
+      document.execCommand('insertText', false, t);
+    });
+    document.addEventListener('selectionchange', function () { if (document.activeElement === el) { hear(); } });
+    // the Take button: keep the caret in the line, then take what the font says (Tab, for a phone)
+    var take = box.querySelector('.take');
+    take.addEventListener('pointerdown', function (e) { e.preventDefault(); });
+    take.addEventListener('click', function () {
+      if (document.activeElement !== el) { el.focus(); caretToEnd(el); }
+      handle.accept();
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('.chips button'), function (b) {
+      b.addEventListener('pointerdown', function (e) { e.preventDefault(); });
+      b.addEventListener('click', function () {
+        if (b.hasAttribute('data-fix')) {
+          el.focus();
+          handle.proofread();
+          caretToEnd(el);
+          hear();
+          return;
+        }
+        set(b.textContent);
+      });
+    });
+    window.Hunch.ready.then(hear);
+  });
+
+  // the builders' corner: what a script can read back from the font, as you type
+  var probe = document.getElementById('probe'), consoleOut = document.getElementById('console');
+  function line(key, value) {
+    var k = document.createElement('span');
+    k.className = 'k';
+    k.textContent = key;
+    consoleOut.appendChild(k);
+    consoleOut.appendChild(document.createTextNode(value + '\n'));
+  }
+  function readBack() {
+    var text = probe.value, net = window.Hunch.net, sums, tones, top = [];
+    consoleOut.textContent = '';
+    line('Hunch.read(text)       ', JSON.stringify(window.Hunch.read(text)));
+    if (net && net.trained()) {
+      sums = net.sums(text);
+      tones = net.fromFont(sums) || net.tones(sums);
+      line('Hunch.net.sums(text)   ', '[' + sums.join(', ') + ']');
+      NAMES.forEach(function (n, i) { top.push(LABEL[n] + ' ' + (tones[i] || 0).toFixed(2)); });
+      line('tones                  ', top.join('  '));
+      line('Hunch.net.reads(sums)  ', net.reads(sums).map(function (v, i) { return ['worry', 'contrast'][i] + ' ' + v.toFixed(2); }).join('  '));
+      line('computed by            ', net.applied() ? 'the font (avar 2)' : 'the script (this browser skips avar 2)');
+    }
+  }
+  window.Hunch.ready.then(function () {
+    readBack();
+    probe.addEventListener('input', readBack);
+    var net = window.Hunch.net, w = net.model();
+    if (!w || !window.HunchNetFigure) { return; }
+    var model = {
+      up: w.up, down: w.down, vp: w.vp, vn: w.vn, sums: net.sums,
+      tones: function (sums) { return net.fromFont(sums) || net.tones(sums); },
+      reads: function (sums) { return net.reads(sums); },
+      where: function () { return net.applied() ? 'font' : 'script'; }
+    };
+    figure = window.HunchNetFigure(document.getElementById('netview'), model);
+    timeline = window.HunchNetFigure.timeline(document.getElementById('timeline'), { caption: 'each tone, key by key' });
+    showNetwork();
+    panel = window.HunchNetFigure.panel(model);
+    panel.show(textOf(focused));
+  });
+})();
+</script>

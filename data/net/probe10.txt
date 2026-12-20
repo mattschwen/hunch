@@ -1,0 +1,122 @@
+# A tenth probe, written by hand on 15 December before any lesson of the eleventh round was written or scored.
+# 5.69 taught the network mock praise after a complaint, and some praise that is meant went with it: "Lovely weather for
+# a picnic, bring a blanket." reads as sarcasm there.  The other lines are for a question that names the feeling a page
+# shows, with nothing after it: "why is this showing up as anger?" reads as anger, 33 out of 100.
+# p: praise or thanks that is meant, opening as mock praise does   l: a pleasant remark and a plan, meant
+# s: mock praise (control)
+# a: a question that names the feeling a screen shows   g: an angry question (control)
+# Not sealed: it is the measure of this round, read before the round and after it.
+p	Oh wonderful, you found my keys under the sofa.
+p	Great, the doctor can see us this afternoon.
+p	Thanks for staying late to help me move the desk.
+p	What a lovely surprise, the whole family came to the station.
+p	Brilliant, the new tyres make the ride so smooth.
+p	So nice of your dad to lend us his ladder.
+p	Perfect timing, I had just put the kettle on.
+p	Wow, you really did read every page of my draft.
+p	Fantastic work on the garden, the roses look amazing.
+p	Just what I wanted, a quiet evening and a good book.
+p	How kind of the driver to wait for my gran.
+p	Nice work fixing the gate, it closes properly now.
+p	Oh great, the bakery still has the bread you like.
+p	Thank you for the reminder, I would have missed my flight.
+p	Lovely job on the cake, everyone asked for more.
+p	I love how quickly your team answered my question.
+p	Good one, that joke made me laugh on the bus.
+p	Excellent, the parts fit and the bike runs again.
+p	So helpful, your notes explained the whole chapter.
+p	What a day, we saw dolphins right next to the boat.
+p	Amazing, the plant you gave me has three new flowers.
+p	Well done to the kitchen, dinner came out hot and fast.
+p	Really glad you called, I needed to hear a friend.
+p	Oh nice, they kept our table by the window.
+p	Thanks for the honest review, it helped me choose.
+p	Great idea to bring blankets, the beach was chilly.
+p	Wonderful, my exam results are better than I hoped.
+p	How thoughtful of her to write to each of us.
+p	Bravo, you played that piece without one mistake.
+p	I could not be happier with the new kitchen.
+p	Top marks to the plumber, the tap is silent now.
+p	Super, the early train gets us there for lunch.
+p	Such a treat to have breakfast made for me.
+p	Nice of them to send a refund without being asked.
+p	Oh good, the baby is asleep and the house is quiet.
+p	Much appreciated, your map saved us an hour of walking.
+p	That is so clever, the box folds into a chair.
+p	Best birthday ever, thank you all for coming.
+p	Love it when the sun comes out on a Saturday.
+p	Congratulations to the whole crew on a smooth launch.
+l	Lovely evening for a walk, shall we go to the harbour?
+l	Beautiful day for the beach, pack the towels.
+l	Great night for stars, come and look.
+l	Perfect weather for a barbecue, I will bring the corn.
+l	Nice morning for a swim, meet me at ten.
+l	Wonderful light today, bring your camera.
+l	Gorgeous snow this year, get the sledge out.
+l	Good wind for the kites, call the kids.
+l	Fine day to paint the fence, I have two brushes.
+l	Great spot for a picnic, sit under the tree.
+l	Cosy night for a film, pick one you like.
+l	Lovely soup weather, I will chop the onions.
+l	Perfect evening for a bonfire, wear a warm coat.
+l	Brilliant season for apples, take a bag home.
+s	Oh wonderful, you lost my keys again.
+s	Great, the doctor cancelled an hour before I was due.
+s	Thanks for leaving the desk in the middle of the stairs.
+s	What a lovely surprise, the bill doubled overnight.
+s	Brilliant, the new tyres went flat on the first day.
+s	So nice of your dad to park across our drive.
+s	Perfect timing, the lights went out as I sat down to work.
+s	Wow, you really did ignore every message I sent.
+s	Fantastic work on the garden, every rose is dead.
+s	Just what I wanted, a leaking roof and a cold shower.
+s	How kind of the driver to soak me at the crossing.
+s	Nice work fixing the gate, it fell off this morning.
+s	Oh great, the bakery shut just as I got to the door.
+s	Thank you for the reminder, three days after the deadline.
+s	Lovely job on the cake, it only tastes of salt.
+s	I love how your team never answers the phone.
+s	Good one, you broke the only chair we had left.
+s	Excellent, the parts do not fit and the shop is shut.
+s	So helpful, your notes were for a different chapter.
+s	What a day, I missed two trains and dropped my lunch.
+s	Amazing, the plant you were watering is dry as a bone.
+s	Well done to the kitchen, my soup arrived frozen.
+s	Really glad I paid extra for a seat next to the toilet.
+s	Oh nice, they gave our table to somebody else.
+s	Lovely evening for a walk, the rain is coming in sideways.
+s	Beautiful day for the beach, if you like hail.
+s	Great spot for a picnic, right beside the bins.
+s	Super, the early train is late and the late one is cancelled.
+s	Such a treat to be woken by the drill at six.
+s	Nice of them to charge me twice without being asked.
+a	why is it showing sadness?
+a	why does it say I am angry?
+a	how come this shows up as fear?
+a	why is that line marked as sarcasm?
+a	why is this coming up as joy?
+a	why did it turn red and say anger?
+a	why is it reading this as urgent?
+a	what makes it say sad?
+a	why does this count as angry?
+a	is it normal that it shows fear here?
+a	why would this be anger?
+a	how did it get calm from that?
+a	why is the bar for anger so high?
+a	why is it telling me this is sarcastic?
+a	can you see why it picked anger?
+a	why is my note showing as worried?
+a	does anyone know why it says joy?
+a	why is the word test showing anger?
+a	what does it mean when it shows anger?
+a	why did the colour change to anger?
+g	why are you always so rude to me?
+g	why is this still not fixed after a month?
+g	why would you lie to me like that?
+g	how many times do I have to ask you to stop?
+g	why does nobody in this office do their job?
+g	what is wrong with you people?
+g	why am I paying for something that never works?
+g	who said you could touch my things?
+g	why did you throw out my letters?
+g	how dare you talk to her that way?

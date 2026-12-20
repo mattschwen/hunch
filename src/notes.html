@@ -1,0 +1,485 @@
+<title>Hunch Notes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one screen. A thin bar of actions, the page you write on, and a status line where the
+   font's reply and its reading of the mood are repeated as ordinary text. The typeface is the
+   only ornament; the whole sheet takes a little of the colour of the line you are on. */
+@font-face { font-family: "Hunch"; font-weight: 400; src: url(data:font/woff2;base64,%%FONT%%) format("woff2"); font-display: block; }
+@font-face { font-family: "Hunch"; font-weight: 700; src: url(data:font/woff2;base64,%%FONTBOLD%%) format("woff2"); font-display: swap; }
+@property --tone { syntax: "<color>"; inherits: true; initial-value: #3442e8; }
+@property --wash-amount { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
+/* The colours: one table for every page (tools/colours.py).  Plum, unless the reader
+   picked another variation on the website; white on a printed sheet. */
+%%COLOURS%%
+@property --tone-text { syntax: "<color>"; inherits: true; initial-value: #3442e8; }
+:root {
+  --hunch: "Hunch", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --s-1: 0.8125rem; --s0: 1rem;
+  --tone: var(--mark); --wash-amount: 0%; --tone-text: var(--mark);
+}
+/* the tone as text, on paper washed with that same tone: a little towards the ink, to stay readable */
+:root[data-mood] { --tone-text: color-mix(in oklab, var(--tone), var(--ink) %%DEEPENPC%%); }
+/* The page follows the writing as the website does: wash, glow, accent, corners, the line across
+   the top, and the name in the mood of the line you are on (src/follow.css, src/follow.js). */
+%%FOLLOWCSS%%
+h1 { --follow-base: "calt" 1, "liga" 1, "kern" 0; }
+/* the font's own reading of the current line, handed over by hunch.js as an attribute */
+:root[data-mood="joy"] { --tone: var(--w-joy); }
+:root[data-mood="calm"] { --tone: var(--w-calm); }
+:root[data-mood="anger"] { --tone: var(--w-anger); }
+:root[data-mood="sad"] { --tone: var(--w-sad); }
+:root[data-mood="fear"] { --tone: var(--w-fear); }
+/* (the paper itself is washed by the layers of src/follow.css now, as on the website, and is not
+   painted again while the tone changes) */
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--hunch);
+  font-size: var(--s0);
+  line-height: 1.6;
+  font-feature-settings: "calt" 0, "liga" 0, "kern" 0;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;   /* outlines as they are, not fitted to the pixel grid: the letters move by tenths of a pixel */
+  transition: --tone var(--ink-t) var(--flow), --tone-text var(--ink-t) var(--flow);
+}
+/* From one mood to another the tone goes by way of the hues between, and not through grey
+   (src/follow.css).  On this page the tone glides on the body, for everything at once; so the body
+   follows the colour to pass by and the count of turns as well, and hands its children the tone,
+   and the tone as text, each pulled towards that colour.  The turns are the mood's: here the mood
+   of the line names the tone (HunchFollow.turn('mood'), where the mood is set below). */
+:root { --turns: var(--mood-turns, 0); --was: var(--mood-was, var(--tone)); }
+:where(:root.turns) body {
+  --by: var(--tone-by); --turn: var(--turns);
+  --tone-live: var(--tone); --tone-text-live: var(--tone-text); --by-live: var(--by); --pull: %%PULL%%;
+  transition: --tone var(--ink-t) var(--flow), --tone-text var(--ink-t) var(--flow), --by calc(var(--ink-t) * 0.55) var(--flow), --turn var(--ink-t) var(--flow);
+}
+:where(:root.turns) body > * {
+  --tone: color-mix(in oklab, var(--tone-live), var(--by-live) var(--pull));
+  --tone-text: color-mix(in oklab, var(--tone-text-live), color-mix(in oklab, var(--by-live), var(--ink) %%DEEPENPC%%) var(--pull));
+}
+@media (prefers-reduced-motion: reduce) { body { transition: none; } }
+.app {
+  height: 100%;
+  max-width: 70rem;
+  margin: 0 auto;
+  padding-block: clamp(1rem, 2.4vw, 1.75rem) 1rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.6rem; }
+/* the name, as in the head of every page of the site (it leads home), and after it which page this is */
+h1 { margin: 0 auto 0 0; font-size: 1.5rem; line-height: 1.2; font-weight: 400; letter-spacing: -0.01em; }
+h1 a { color: var(--ink); text-decoration: none; }
+h1 span { color: var(--tone-text); }
+a:focus-visible { outline: 2px solid var(--tone); outline-offset: 3px; }
+button {
+  font: inherit; font-size: var(--s-1); color: var(--ink);
+  background: var(--wash); border: 1px solid var(--line); border-radius: var(--round); transition: border-radius var(--shape-t) var(--drop) var(--wd);
+  padding: 0.4rem 0.75rem; cursor: pointer;
+}
+button:hover { border-color: var(--ink); }
+button:focus-visible { outline: 2px solid var(--tone); outline-offset: 2px; }
+button.go { background: var(--tone); color: var(--mark-ink); border-color: var(--tone); }
+button[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 -2px 0 var(--ink); }
+kbd { font: inherit; border: 1px solid currentColor; border-radius: 2px; padding: 0 0.4em; margin-left: 0.5em; }
+
+/* The page you write on is a bed, as the press of the website is: a hairline round it and a registration cross
+   standing just outside each corner.  (The crosses are the bed's; the page inside it scrolls.) */
+.bed { position: relative; flex: 1 1 auto; min-height: 0; display: flex; border: 1px solid var(--line); margin-inline: 11px; }
+.reg { position: absolute; width: 22px; height: 22px; pointer-events: none; }
+.reg::before, .reg::after { content: ""; position: absolute; background: var(--ink); }
+.reg::before { left: 10px; top: 0; width: 1.5px; height: 22px; }
+.reg::after { top: 10px; left: 0; height: 1.5px; width: 22px; }
+.reg i { position: absolute; inset: 5px; border: 1.5px solid var(--ink); border-radius: 50%; }
+.reg.tl { left: -11px; top: -11px; } .reg.tr { right: -11px; top: -11px; }
+.reg.bl { left: -11px; bottom: -11px; } .reg.br { right: -11px; bottom: -11px; }
+.page {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-inline: clamp(0.75rem, 2.4vw, 2rem);
+  /* When the note scrolls to keep the caret in sight, the caret's line stops this far above the
+     foot: on a narrow window the button for the network floats there, and the end of the line
+     being written was under it. */
+  scroll-padding-bottom: 4rem;
+}
+.ed {
+  min-height: 100%;
+  font-size: clamp(1.05rem, 2.1vw, 1.45rem);
+  line-height: 1.85;
+  /* the right margin is kept free: that is where the font writes back */
+  padding: 0.8em 14ch 3em 0;
+  outline: none;
+  caret-color: var(--tone);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.ed.bold { font-weight: 700; }
+.ed > div { min-height: 1.85em; position: relative; padding-left: 2.4ch; }
+/* the tone map: hunch.js marks every line with the mood the font read in it, and a dot in the line's margin takes
+   that mood's colour, as the margin of the press does on the website */
+.ed > div::before { content: ""; position: absolute; left: 0.5ch; top: 0.925em; width: 0.5rem; height: 0.5rem; margin-top: -0.25rem; border-radius: 50%;
+  background: var(--c, transparent); transition: background-color 0.7s var(--flow); }
+@media (forced-colors: active) { .ed > div::before { forced-color-adjust: none; } }
+.ed > div[data-hunch-mood="joy"] { --c: var(--m-joy); }
+.ed > div[data-hunch-mood="calm"] { --c: var(--m-calm); }
+.ed > div[data-hunch-mood="anger"] { --c: var(--m-anger); }
+.ed > div[data-hunch-mood="sad"] { --c: var(--m-sad); }
+.ed > div[data-hunch-mood="fear"] { --c: var(--m-fear); }
+@media (prefers-reduced-motion: reduce) { .ed > div::before { transition: none; } }
+.ed[data-empty]::before { content: "Write here. The font answers in hairline."; color: var(--dim); position: absolute;
+  pointer-events: none; padding-left: 2.4ch; }
+@media (max-width: 720px) { .ed { padding-right: 5ch; } }
+
+.status { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.4rem 1.5rem; font-size: var(--s-1); color: var(--dim); min-height: 2.6rem; }
+.status .said { flex: 1 1 16rem; min-width: 0; color: var(--ink); }
+.status .said b { font-weight: 400; color: var(--dim); }
+.status .said b.hint { margin-left: 2ch; white-space: nowrap; }
+.reads { display: flex; align-items: flex-end; gap: 0.6rem; }
+.reads strong { font-weight: 400; color: var(--tone-text); }
+.eq { display: flex; align-items: flex-end; gap: 3px; height: 1.5rem; }
+.eq i { width: 6px; height: calc(3px + var(--v, 0) * 1.3rem); background: var(--c); transition: height 0.5s var(--flow); }
+/* (where a reader's own colours are forced on the page a filled shape takes the page's colour and is gone: so in one of the system's) */
+@media (forced-colors: active) { .eq i { background: CanvasText; } }
+@media (prefers-reduced-motion: reduce) { .eq i { transition: none; } }
+.count { font-variant-numeric: tabular-nums; }
+.note { color: var(--dim); }
+.netfig, .netpanel, .netpanel-btn { --nf-ink: var(--ink); --nf-dim: var(--dim); --nf-line: var(--line); --nf-paper: var(--paper); --nf-mark: var(--mark); }
+.netpanel, .netpanel-btn { font-family: var(--hunch); --nf-bottom: 6.75rem; }
+/* On paper: the note, all of it, and nothing to press.  On the screen the note scrolls inside the
+   page; printed as that, a long note stopped at the foot of the window. */
+@media print {
+  html, body, .app { height: auto; }
+  .app { display: block; }
+  .bar button, .status, .reg { display: none; }
+  .bed { display: block; border: 0; margin: 0; }
+  .page { overflow: visible; padding: 0; }
+}
+/* (last in the sheet, so that it is the rule that holds) */
+</style>
+<script>
+%%COLOURSJS%%
+</script>
+
+<div class="app">
+  <header class="bar">
+    <h1 class="follow-letters"><a href="index.html" aria-label="Hunch, home">hunch</a> <span>notes</span></h1>
+    <button type="button" class="go" id="take">Take the reply<kbd>Tab</kbd></button>
+    <button type="button" id="fix" title="Ctrl or Cmd with Enter">Fix spelling</button>
+    <button type="button" id="bold" aria-pressed="false">Bold</button>
+    <button type="button" id="hold-still" aria-pressed="false">Still</button>
+    <button type="button" id="aloud" aria-pressed="false" hidden>Aloud</button>
+    <button type="button" id="copy">Copy</button>
+    <button type="button" id="clear">Clear</button>
+  </header>
+
+  <div class="bed">
+    <span class="reg tl" aria-hidden="true"><i></i></span><span class="reg tr" aria-hidden="true"><i></i></span>
+    <span class="reg bl" aria-hidden="true"><i></i></span><span class="reg br" aria-hidden="true"><i></i></span>
+    <main class="page">
+      <div class="ed" id="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Your note" aria-describedby="said" spellcheck="false" autocapitalize="off" autocorrect="off" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false"></div>
+    </main>
+  </div>
+
+  <footer class="status">
+    <div class="said" id="said" role="status" aria-live="polite"><span class="note" id="note">An example note. Clear it to start your own. Nothing you write leaves this page.</span></div>
+    <div class="reads">
+      <span>this line reads as <strong id="mood">even</strong><span id="also"></span></span>
+      <span class="eq" id="eq" aria-hidden="true">
+        <i style="--c: var(--m-joy)" title="joy"></i><i style="--c: var(--m-calm)" title="calm"></i><i style="--c: var(--m-anger)" title="anger"></i><i style="--c: var(--m-sad)" title="sadness"></i><i style="--c: var(--m-fear)" title="fear"></i>
+      </span>
+    </div>
+    <div class="count" id="whole">no mood yet</div>
+    <div class="count" id="count">0 words</div>
+  </footer>
+</div>
+
+<script>
+%%HUNCHJS%%
+</script>
+<script>
+%%FOLLOWJS%%
+</script>
+<script>
+%%NETFIG%%
+</script>
+<script>
+(function () {
+  function byId(id) { return document.getElementById(id); }
+  var ed = byId('ed'), said = byId('said'), moodOut = byId('mood'), count = byId('count'), eq = byId('eq');
+  var KEY = 'hunch-notes-draft';
+  var SAMPLE = [
+    'Dear Sam,',
+    'thank you for the quick reply. I am so happy with the numbers',
+    'I am a bit worried, we need the numbers asap',
+    'we could of shipped on friday, but teh build was not ready',
+    'this is *really* good news (I think)',
+    'who are you?',
+    'looki'
+  ];
+
+  // ---- the note: one div per line, because the font reads every line on its own ----
+  function lines() { return Array.prototype.slice.call(ed.children); }
+  function line(text) {
+    var d = document.createElement('div');
+    if (text) { d.textContent = text; } else { d.appendChild(document.createElement('br')); }
+    return d;
+  }
+  function setLines(list) {
+    ed.textContent = '';
+    (list.length ? list : ['']).forEach(function (t) { ed.appendChild(line(t)); });
+  }
+  function textOf() { return lines().map(function (d) { return d.textContent.replace(/ /g, ' '); }).join('\n'); }
+  function caretToEnd(node) {
+    var r = document.createRange(), sel = window.getSelection();
+    r.selectNodeContents(node);
+    r.collapse(false);
+    sel.removeAllRanges();
+    sel.addRange(r);
+  }
+  function tidy() {                         // stray text or markup becomes a line
+    Array.prototype.slice.call(ed.childNodes).forEach(function (n) {
+      if (n.nodeType === 3 || n.nodeName !== 'DIV') {
+        var d = line(n.textContent);
+        ed.replaceChild(d, n);
+        caretToEnd(d);
+      }
+    });
+    if (!ed.firstChild) { ed.appendChild(line('')); caretToEnd(ed.firstChild); }
+    if (textOf().trim()) { ed.removeAttribute('data-empty'); } else { ed.setAttribute('data-empty', ''); }
+  }
+
+  var saved = null;
+  try { saved = window.localStorage.getItem(KEY); } catch (err) { saved = null; }
+  setLines(saved !== null ? saved.split('\n') : SAMPLE);
+  if (saved !== null) { byId('note').textContent = 'Your note is kept in this browser only.'; }
+  try { document.execCommand('defaultParagraphSeparator', false, 'div'); } catch (err) { /* older browsers */ }
+
+  // ---- the font, through hunch.js: it reports the mood of the line you are on ----
+  var NAMES = ['joy', 'calm', 'anger', 'sad', 'fear'], LABEL = { sad: 'sadness' }, feltNow = '';
+  var hunch = window.Hunch.attach(ed, {
+    eager: true,
+    onMood: function (m) {
+      var bars = eq.children, i, on = m.mood && m.strength >= 0.15;
+      for (i = 0; i < bars.length; i++) {
+        // with the network on, the font's tones; without it, the share of letters each mood word carries
+        bars[i].style.setProperty('--v', m.tones ? m.tones[NAMES[i]].toFixed(3)
+          : (m.feel.letters ? Math.min(1, m.feel[NAMES[i]] / m.feel.letters / 2.2).toFixed(3) : 0));
+      }
+      feltNow = on ? m.mood : '';
+      moodOut.textContent = on ? (LABEL[m.mood] || m.mood) : 'even';
+      // and the two readings no letter is drawn by, when the font makes them of this line
+      var too = m.reads ? ['worry', 'contrast'].filter(function (name) { return m.reads[name] >= 0.5; }) : [];
+      byId('also').textContent = too.length ? ', with ' + too.join(' and ') : '';
+      if (on) { document.documentElement.setAttribute('data-mood', m.mood); }
+      else { document.documentElement.removeAttribute('data-mood'); }
+      window.HunchFollow.turn('mood', on ? m.mood : '');
+      // and the whole page follows: with the network, its tones; without it, the mood the word lists found
+      window.HunchFollow.set(m.tones ? [m.tones.joy, m.tones.calm, m.tones.anger, m.tones.sad, m.tones.fear, m.tones.urgent, m.tones.sarcasm]
+        : (on ? window.HunchFollow.of(m.mood, Math.min(1, m.strength)) : null));
+      sumUp();
+    }
+  });
+
+  // ---- the reply, repeated as ordinary text (and aloud, if asked) ----
+  var aloud = byId('aloud'), spoken = '', hearTimer = 0;
+  var PITCH = { joy: 1.4, calm: 1, anger: 0.7, sad: 0.6, fear: 1.5 }, RATE = { joy: 1.15, calm: 0.9, anger: 1.1, sad: 0.8, fear: 1.3 };
+  if (window.speechSynthesis && window.SpeechSynthesisUtterance) { aloud.hidden = false; }
+  function sayAloud(text) {
+    if (aloud.getAttribute('aria-pressed') !== 'true' || text === spoken) { return; }
+    spoken = text;
+    if (!text) { return; }
+    try {
+      var u = new window.SpeechSynthesisUtterance(text);
+      u.lang = 'en';
+      u.pitch = PITCH[feltNow] || 1.1;
+      u.rate = RATE[feltNow] || 1;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    } catch (err) { /* no voice here: stay silent */ }
+  }
+  function show(message, isReply) {
+    said.textContent = '';
+    if (isReply) {
+      var b = document.createElement('b');
+      b.textContent = 'Hunch says: ';
+      said.appendChild(b);
+      said.appendChild(document.createTextNode(message));
+      var hint = document.createElement('b');
+      hint.className = 'hint';
+      hint.textContent = 'Tab takes it.';
+      said.appendChild(hint);
+    } else {
+      var s = document.createElement('span');
+      s.className = 'note';
+      s.textContent = message;
+      said.appendChild(s);
+    }
+  }
+  function hear() {
+    window.clearTimeout(hearTimer);
+    hearTimer = window.setTimeout(function () {
+      var r = document.activeElement === ed ? hunch.reply().trim() : '';
+      r = r.replace(/^→\s*once$/, 'typed twice').replace(/^→\s*/, 'did you mean ');
+      if (r) { show(r, true); } else if (said.querySelector('b')) { show('', false); }
+      sayAloud(r);
+    }, 350);
+  }
+  // the whole note in a few words: how many lines carry each mood, by the font's own reading
+  var whole = byId('whole'), wholeTimer = 0;
+  function sumUp() {
+    window.clearTimeout(wholeTimer);
+    wholeTimer = window.setTimeout(function () {
+      var n = {}, parts = [], rush = 0;
+      lines().forEach(function (d) {
+        var m = d.getAttribute('data-hunch-mood');
+        if (m) { n[m] = (n[m] || 0) + 1; }
+        if (d.hunchRush || (d.hunchTones && d.hunchTones[5] >= 0.5)) { rush++; }
+      });
+      NAMES.forEach(function (m) { if (n[m]) { parts.push((LABEL[m] || m) + ' ' + n[m]); } });
+      if (rush) { parts.push('hurry ' + rush); }
+      whole.textContent = parts.length ? 'lines: ' + parts.join(', ') : 'no mood in any line';
+    }, 300);
+  }
+  function countWords() {
+    var n = textOf().trim().split(/\s+/).filter(Boolean).length;
+    count.textContent = n + (n === 1 ? ' word' : ' words');
+  }
+  var saveTimer = 0;
+  function save() {
+    window.clearTimeout(saveTimer);
+    saveTimer = window.setTimeout(function () {
+      try { window.localStorage.setItem(KEY, textOf()); } catch (err) { /* private window: nothing is kept */ }
+    }, 400);
+  }
+
+  // ---- the network, drawn in a small card in the corner: it follows the line the caret is on ----
+  var panel = null;
+  function caretLine() {
+    var sel = window.getSelection(), n = sel.rangeCount ? sel.focusNode : null;
+    while (n && n.parentNode !== ed) { n = n.parentNode; }
+    return n || ed.lastChild;
+  }
+  function watch() {
+    var d = panel ? caretLine() : null;
+    if (d) { panel.show(d.textContent.replace(/\u00a0/g, ' ')); }
+  }
+  window.Hunch.ready.then(function () {
+    var net = window.Hunch.net, w = net.model();
+    if (!w || !window.HunchNetFigure) { return; }
+    panel = window.HunchNetFigure.panel({
+      up: w.up, down: w.down, vp: w.vp, vn: w.vn, sums: net.sums,
+      tones: function (sums) { return net.fromFont(sums) || net.tones(sums); },
+      reads: function (sums) { return net.reads(sums); },
+      where: function () { return net.applied() ? 'font' : 'script'; }
+    });
+    watch();
+  });
+
+  ed.addEventListener('input', function () { tidy(); hear(); countWords(); save(); watch(); if (panel) { panel.offer(); } });
+  document.addEventListener('selectionchange', function () { if (document.activeElement === ed) { hear(); watch(); } });
+  ed.addEventListener('paste', function (e) {            // plain text only; each pasted line becomes a line
+    e.preventDefault();
+    var parts = (e.clipboardData || window.clipboardData).getData('text').replace(/\r/g, '').split(/\n+/);
+    document.execCommand('insertText', false, parts.shift());
+    if (!parts.length) { return; }
+    var sel = window.getSelection(), at = sel.rangeCount ? sel.focusNode : null, last;
+    while (at && at.parentNode !== ed) { at = at.parentNode; }
+    parts.forEach(function (t) {
+      last = line(t);
+      ed.insertBefore(last, at ? at.nextSibling : null);
+      at = last;
+    });
+    caretToEnd(last);
+    ed.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+
+  // ---- actions ----
+  function keepCaret(e) { e.preventDefault(); }
+  ['take', 'fix'].forEach(function (id) { byId(id).addEventListener('pointerdown', keepCaret); });
+  byId('take').addEventListener('click', function () {
+    if (document.activeElement !== ed) { ed.focus(); caretToEnd(ed.lastChild || ed); }
+    if (!hunch.accept()) { show('Nothing to take on this line.', false); }
+  });
+  byId('fix').addEventListener('click', function () {
+    var changed = hunch.proofread();
+    tidy();
+    show(changed ? 'Fixed every marked word.' : 'No marked words.', false);
+    if (document.activeElement === ed) { caretToEnd(ed.lastChild); }
+  });
+  function remember(key, value) { try { window.localStorage.setItem(key, value); } catch (err) { /* not kept */ } }
+  function recall(key) { try { return window.localStorage.getItem(key); } catch (err) { return null; } }
+  byId('bold').addEventListener('click', function () {
+    var on = this.getAttribute('aria-pressed') !== 'true';
+    this.setAttribute('aria-pressed', on);
+    ed.classList.toggle('bold', on);
+    remember('hunch-notes-bold', on ? '1' : '');
+  });
+  if (recall('hunch-notes-bold') === '1') { byId('bold').setAttribute('aria-pressed', 'true'); ed.classList.add('bold'); }
+  // Still: every line with a mood moves for as long as the note is open, and this holds the letters
+  // where they are.  The note keeps its tones and its colours.  (Where the system asks for less
+  // motion nothing moves, and the button is not shown.)
+  var holdStill = byId('hold-still');
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { holdStill.hidden = true; }
+  holdStill.addEventListener('click', function () {
+    var on = this.getAttribute('aria-pressed') !== 'true';
+    this.setAttribute('aria-pressed', on);
+    hunch.set('motion', !on);
+    window.HunchFollow.still(on);
+    remember('hunch-notes-still', on ? '1' : '');
+  });
+  if (recall('hunch-notes-still') === '1' && !holdStill.hidden) { holdStill.setAttribute('aria-pressed', 'true'); hunch.set('motion', false); window.HunchFollow.still(true); }
+  // Ctrl or Cmd with Enter fixes the spelling, like the button
+  ed.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); byId('fix').click(); }
+  });
+  aloud.addEventListener('click', function () {
+    var on = this.getAttribute('aria-pressed') !== 'true';
+    this.setAttribute('aria-pressed', on);
+    spoken = '';
+    if (!on && window.speechSynthesis) { window.speechSynthesis.cancel(); }
+    if (on) { hear(); }
+  });
+  byId('copy').addEventListener('click', function () {
+    var t = textOf(), done = function () { show('Copied.', false); };
+    function select() {
+      var r = document.createRange(), sel = window.getSelection();
+      r.selectNodeContents(ed);
+      sel.removeAllRanges();
+      sel.addRange(r);
+      show('Selected. Copy it with your keyboard.', false);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(done, select); }
+    else { select(); }
+  });
+  var clear = byId('clear'), armed = 0;
+  clear.addEventListener('click', function () {          // two presses: there is no dialog to ask in
+    if (!armed) {
+      clear.textContent = 'Clear everything?';
+      armed = window.setTimeout(function () { armed = 0; clear.textContent = 'Clear'; }, 3000);
+      return;
+    }
+    window.clearTimeout(armed);
+    armed = 0;
+    clear.textContent = 'Clear';
+    setLines(['']);
+    tidy();
+    ed.focus();
+    caretToEnd(ed.firstChild);
+    countWords();
+    save();
+    show('Cleared. Your note is kept in this browser only.', false);
+  });
+
+  tidy();
+  countWords();
+})();
+</script>

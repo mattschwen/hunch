@@ -1,0 +1,92 @@
+# A small probe for sarcasm, written by hand and never trained on.
+# s = sarcastic (pleasant words, the opposite meant), p = sincere (the same kind of opening, meant).
+s	Wonderful, the one day I leave early the train decides to stop.
+s	Thanks for telling me after the tickets sold out.
+s	So nice of the landlord to fix the heating in June.
+s	Great, my phone updated itself and now nothing opens.
+s	I just love finding out about meetings from the calendar invite.
+s	Nice of you to show up once the dishes were done.
+s	What a treat, three hours on hold for a wrong answer.
+s	Brilliant plan, let's repaint the hallway the night before the party.
+s	Oh sure, take your time, I only have a plane to catch.
+s	Lovely, the printer jammed again right on schedule.
+s	How generous of them to charge me twice for one coffee.
+s	Fantastic, the lift is broken and I live on the ninth floor.
+s	Thanks for the heads up, five minutes after it started.
+s	Well done, you found the only puddle on the whole street.
+s	I'm so lucky, my umbrella broke the minute it started raining.
+s	Great work everyone, we missed the deadline by a full week.
+s	Yes, please, put more work on my desk, I was getting bored.
+s	So glad the neighbours picked two in the morning for their drilling.
+s	Perfect, the wifi died exactly when the interview began.
+s	What a surprise, the bus is late on the one cold day.
+s	Love that the recipe forgot to mention the six hours of chilling.
+s	Thanks a million for eating the lunch I had labelled.
+s	Good to know my opinion mattered so much that nobody asked.
+s	Amazing, the app logged me out and forgot my password too.
+s	How kind of the bank to freeze my card on holiday.
+s	Sure, blame the intern, that always fixes the server.
+s	Oh joy, another form asking for the same details again.
+s	Great timing, the alarm went off right after I fell asleep.
+s	Really helpful of you to move my keys somewhere safe and forget where.
+s	Nice, the delivery came while I stepped out for one minute.
+s	Thank you so much for the feedback you sent after the launch.
+s	I'm thrilled to be working this weekend for the third time this month.
+s	Clever move, leaving the milk out all night in summer.
+s	So happy the dentist had a cancellation for seven in the morning.
+s	Lovely weather for a picnic, if you enjoy sitting in mud.
+s	Excellent, the car won't start and the meeting is across town.
+s	Thanks for waiting, I see you already ordered and ate.
+s	What a pleasure it is to redo the report from scratch.
+s	Good job remembering my birthday a week late.
+s	Wow, a whole two percent raise, I can finally buy a sandwich.
+s	Glad I rushed here so I could sit in the waiting room for an hour.
+s	Charming, the hotel gave us a view of the car park bins.
+s	I adore how the instructions skip the one step that matters.
+s	Super, the laptop restarted and took my essay with it.
+s	Thanks for fixing it by turning it off and leaving.
+s	Oh good, the queue goes round the corner and the shop shuts soon.
+s	How thoughtful, you saved me the burnt slice.
+s	Great idea to schedule the fire drill during the exam.
+s	So relaxing, the baby next door cries only at night.
+s	Nice of the update to delete all my settings.
+s	Just what I needed, a parking ticket on top of the dentist bill.
+s	Splendid, they sent the wrong size again after two returns.
+s	I love it when the group chat decides things while I'm asleep.
+s	Thanks for the invite, shame it arrived after the wedding.
+s	Top marks for locking us out with the keys inside.
+s	Delightful, the soup arrived cold and the bread arrived never.
+s	Glad we planned the hike for the only stormy day this month.
+s	Oh brilliant, the form needs a fax number in this century.
+s	Much appreciated, you left me the empty carton in the fridge.
+s	Fine, I'll do it myself, like every other time.
+p	Thanks for telling me early, I got the tickets in time.
+p	So nice of the landlord to fix the heating the same day.
+p	I just love finding little notes in my lunch box.
+p	Nice of you to help with the dishes after dinner.
+p	Brilliant plan, the hallway looks so much brighter now.
+p	Take your time, there is no rush at all today.
+p	How generous of them to give us the dessert for free.
+p	Fantastic, the lift is fixed and the stairs are clean.
+p	Thanks for the heads up, I moved the car just in time.
+p	Well done, you passed the driving test first time.
+p	I'm so lucky to have friends who check in on me.
+p	Great work everyone, we finished two days early.
+p	So glad the neighbours invited us over for dinner.
+p	Perfect, the wifi is fast and the call was clear.
+p	What a surprise, my sister flew in for the weekend.
+p	Thanks a million for bringing me lunch today.
+p	Good to know the team liked my idea and will use it.
+p	How kind of the bank to refund the fee right away.
+p	Great timing, you arrived just as the food came out.
+p	Really helpful of you to label all the boxes.
+p	Thank you so much for the feedback, it made the talk better.
+p	I'm thrilled to be starting the new job on Monday.
+p	So happy the dentist said my teeth are fine.
+p	Lovely weather for a picnic, bring a blanket.
+p	Thanks for waiting, I'm sorry I kept you.
+p	What a pleasure it is to cook for people who enjoy it.
+p	Good job remembering my birthday, the card made my day.
+p	Wow, a real raise, I can finally start saving.
+p	How thoughtful, you saved me the last slice.
+p	Glad we planned the hike for such a clear morning.

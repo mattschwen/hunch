@@ -1,0 +1,94 @@
+# A second probe for sarcasm, written by hand before the second round of lessons was made, and
+# kept sealed: nobody looked at how the network read any line of it until the final measurement.
+# The first probe (probe.txt) had by then been used to see where the network failed.
+# s = sarcastic (pleasant words, the opposite meant), p = sincere (the same kind of opening, meant).
+s	Oh perfect, the one umbrella I own is at the office.
+s	Thanks for saving me a seat, right behind the pillar.
+s	How lovely, the heating came on just in time for the heatwave.
+s	Great news, the fix for the bug broke two other things.
+s	I so enjoy being copied on forty emails about a stapler.
+s	Nice touch, sending the meeting notes a month after the meeting.
+s	What a bargain, the repair costs more than the bike.
+s	Sure, let's add one more password with a symbol I can't type.
+s	Wonderful service, they answered on the ninth call.
+s	Thanks for the lift, shame you left without me.
+s	So thoughtful of the airline to send my bag on a different holiday.
+s	Fantastic, my tea is cold and the microwave is broken too.
+s	Yes, I always wanted to spend my birthday filling in tax forms.
+s	Good thing I ironed this shirt before the bus splashed it.
+s	Lovely of them to dig up the road the week we move in.
+s	Brilliant, the map sent us to a field.
+s	I'm delighted the gym charged me for the year I cancelled.
+s	Just great, the cat chose my laptop for its nap during the deadline.
+s	How handy, the manual is in every language except mine.
+s	Thanks for asking, nobody else bothered to pretend.
+s	Oh nice, the new chair squeaks louder than the old one.
+s	Really smart to put the bins out the day after collection.
+s	So proud of the printer for managing half a page.
+s	Wow, fast work, the parcel only took six weeks.
+s	Perfect day for the roof to start leaking, during the storm.
+s	What fun, another survey about the last survey.
+s	Great of you to check with me after you booked it.
+s	Love the new layout, I can't find a single thing.
+s	Superb, the train is cancelled and so is the replacement bus.
+s	Thanks ever so much for the homework set on the last day of term.
+s	A real treat, sitting next to the speaker at a wedding.
+s	Oh good, the dog found the mud before the guests arrived.
+s	How clever of the app to hide the logout button.
+s	I love that the sale ended the hour before I got paid.
+s	Nice one, you watered the plastic plant.
+s	Glad the tap waited until midnight to start dripping.
+s	So kind of the wind to take my hat into the river.
+s	Excellent plan, we arrive just as everything closes.
+s	Thanks for the tip, a bit late for my burnt toast.
+s	Cheers for parking across my drive, I didn't need to go anywhere.
+s	Marvellous, the queue for the toilets is longer than the film.
+s	Well, that went well, said nobody who was in the room.
+s	Best news all week, the dentist found three more fillings.
+s	Oh how sweet, the kids drew on the wall I just painted.
+s	Great signal here, I can almost send a text.
+s	What a relief, the leak is only in the room with the books.
+s	I just adore being told to calm down.
+s	Top service, the waiter forgot us twice.
+s	Thanks for the birthday wishes, only three days early for next year.
+s	So refreshing to be rained on indoors.
+s	Nice of the boiler to retire in January.
+s	Clever me, I locked the spare key in with the first one.
+s	Smashing, the cake sank and the guests are at the door.
+s	How generous, a voucher that expired yesterday.
+s	Lovely surprise, the bill came to twice the quote.
+s	Good to see the roadworks are back for their fifth summer.
+s	Thrilled to learn the warranty ended on Tuesday.
+s	Oh yes, please do explain my own job to me.
+s	Fine work, the shelf fell down with everything on it.
+s	Thanks for listening, you looked at your phone the whole time.
+p	Oh perfect, you brought the umbrella I left behind.
+p	Thanks for saving me a seat, this is a great view.
+p	How lovely, the heating came on before we got home.
+p	Great news, the fix for the bug worked first time.
+p	I so enjoy our walks by the river on Sundays.
+p	Nice touch, sending flowers with the card.
+p	What a bargain, the bike was half price and runs well.
+p	Wonderful service, they answered straight away and solved it.
+p	Thanks for the lift, you saved me an hour.
+p	So thoughtful of you to send soup when I was ill.
+p	Fantastic, my tea is still warm and the cake is fresh.
+p	Good thing I brought a coat, it turned cold.
+p	Lovely of them to help us carry the boxes in.
+p	Brilliant, the map took us straight to the door.
+p	I'm delighted the gym gave me a free month.
+p	How handy, the manual has clear pictures for every step.
+p	Thanks for asking, I'm feeling much better today.
+p	Oh nice, the new chair is so comfortable.
+p	Really smart to book the tickets before they sold out.
+p	So proud of my sister for finishing her degree.
+p	Wow, fast work, the parcel arrived the next morning.
+p	Perfect day for a walk, clear sky and no wind.
+p	Great of you to check with me before you booked it.
+p	Love the new layout, everything is easy to find.
+p	Thanks ever so much for the lovely dinner last night.
+p	How clever of the kids to build that den themselves.
+p	Glad the rain waited until we were home.
+p	So kind of the neighbour to feed the cat while we were away.
+p	Excellent plan, we arrive just as the doors open.
+p	What a relief, the test results were all clear.

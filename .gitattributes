@@ -1,0 +1,20 @@
+# Text: normalised line endings
+* text=auto eol=lf
+
+# Fonts, images and the demo clip are binary
+*.ttf    binary
+*.otf    binary
+*.woff   binary
+*.woff2  binary
+*.png    binary
+*.jpg    binary
+*.gif    binary
+
+# Generated or bulky data: no line-by-line diffs, and not counted as source by GitHub
+data/runs.txt           -diff linguist-generated
+data/net/*.tsv          -diff linguist-generated
+data/net/weights.json   -diff linguist-generated
+data/net/order.json     -diff linguist-generated
+design/**/*.glif        linguist-generated
+docs/art/*.svg          -diff linguist-generated
+dist/hunch.js           linguist-vendored=false

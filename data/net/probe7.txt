@@ -1,0 +1,64 @@
+# A seventh probe: everyday chat writing, written by hand on 3 December for the 5.57 release, after every lesson of
+# that release was made, and kept sealed: it is measured once, and nothing is taught from it.
+# c: capitals   t: misspellings   s: chat slang   e: emoticons   b: but   w: worry   r: sarcasm in chat
+# x: swearing   p: plain   g: glad or warm
+c	THIS IS THE BEST DAY EVER
+c	STOP CALLING ME AT WORK
+c	I CANT FIND MY PASSPORT ANYWHERE
+c	we are SO proud of you
+c	why is the wifi down AGAIN
+c	PLEASE tell me you got the tickets
+t	im so greatful for your help
+t	that was a horible thing to say
+t	feeling realy anxous about tomorow
+t	so exited to see everyone
+t	the delivery was late and im frustated
+t	sory i forgot your birthday
+s	lol you are hilarious
+s	ngl that movie was kind of boring
+s	idk if i can make it tonight
+s	ugh my train is late again
+s	yay we finally finished
+s	smh nobody read the email
+e	cant wait for the weekend :D
+e	lost my wallet today :(
+e	nice try buddy ;)
+e	the report is due in an hour :/
+e	love this little guy <3
+e	so tired of this -_-
+b	The party was fun but I am exhausted now.
+b	I wanted to stay but the kids were sick.
+b	The new phone is fast but the battery dies by noon.
+b	It hurt a lot but I am glad I did it.
+b	Lovely house but the street is so noisy.
+b	He apologised but I still do not trust him.
+w	is she still mad at me?
+w	what if I miss the flight?
+w	do you think the dog is okay?
+w	are they going to cancel the trip?
+w	did the doctor call back yet?
+w	will they notice the dent in the car?
+r	oh perfect, the printer is out of ink again
+r	wow thanks for telling me at the last minute
+r	love waiting on hold for an hour lol
+r	great, another email that could have been a call
+r	sure, i will just do everything myself then
+r	cool cool, so nobody is coming
+x	what the hell were you thinking
+x	this damn app keeps crashing
+x	holy shit that was amazing
+x	shit, I think I left the oven on
+x	you absolute legend, hell yes
+x	screw this, I am going home
+p	the meeting moved to room 4
+p	can you send me the file
+p	the bus leaves at 8
+p	I will be there around six
+p	the store closes early on sunday
+p	what time is the game
+g	thank you so much for the flowers
+g	miss you, call me soon
+g	we had the loveliest time with you
+g	so happy for you both
+g	you did an amazing job today
+g	cannot wait to see you next week

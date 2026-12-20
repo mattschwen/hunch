@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5. Watch the network</title>
+<meta name="description" content="Draw the font's neural network as it reads a line: words, hidden units, the seven tones, and each tone as a line graph.">
+<link rel="stylesheet" href="examples.css">
+<script src="../dist/hunch.js" data-font="../dist/Hunch-Regular.woff2"></script>
+<!-- the drawing of the network: words, hidden units and tones, and the tones as line graphs -->
+<script src="../dist/hunch-netfig.js"></script>
+<style>
+  .netfig { --nf-ink: var(--ink); --nf-dim: var(--dim); --nf-line: var(--line); --nf-paper: var(--paper); --nf-mark: var(--accent); }
+  #figure { margin-top: 1rem; }
+  #timeline { margin-top: 0.5rem; }
+  .reads { font-size: 1.15rem; margin: 1rem 0 0; }
+  .reads b { color: var(--accent); }
+  .presets { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.75rem 0 0; }
+  .presets button { font-size: 0.8rem; padding: 0.25rem 0.6rem; }
+</style>
+
+<main>
+  <header class="ex">
+    <div class="crumbs"><a class="name" href="../">hunch</a><span><a href="./">Examples</a> / 5 of 6</span></div>
+    <h1>Watch the network</h1>
+    <p>The font holds a small neural network. <code>hunch-netfig.js</code> draws it reading your line: each word
+      on the left, the twelve hidden units it lights, and the seven tones on the right, the strongest in bold.
+      Under it, every tone as a line graph, key by key.</p>
+  </header>
+
+  <div class="box" id="line" data-hunch contenteditable spellcheck="false" role="textbox" aria-label="A line for the network to read">oh great, another meeting</div>
+  <div class="presets" id="presets">
+    <button type="button" class="quiet">I am so happy to see you!</button>
+    <button type="button" class="quiet">sitting by the lake, everything is quiet and slow</button>
+    <button type="button" class="quiet">I am absolutely furious about the bill</button>
+    <button type="button" class="quiet">I miss him so much, the house is empty</button>
+    <button type="button" class="quiet">I am terrified of the results</button>
+    <button type="button" class="quiet">hurry, the deadline is in ten minutes</button>
+  </div>
+  <p class="reads" aria-live="polite">Reads as <b id="reads">&hellip;</b></p>
+  <div id="figure" aria-hidden="true"></div>
+  <div id="timeline"></div>
+
+  <h2>How it is wired</h2>
+  <pre class="out">var net = Hunch.net, w = net.model();
+var model = { up: w.up, down: w.down, vp: w.vp, vn: w.vn, sums: net.sums,
+              tones: function (s) { return net.fromFont(s) || net.tones(s); },
+              reads: function (s) { return net.reads(s); },      // worry and contrast: rows under the tones
+              where: function () { return net.applied() ? 'font' : 'script'; } };
+var figure = HunchNetFigure(host, model);              // .show(text) draws it, returns { tones, sums, links }
+var lines  = HunchNetFigure.timeline(host2);           // .push(tones) adds a reading
+var card   = HunchNetFigure.panel(model);              // or: the small card in the corner</pre>
+
+  <footer class="ex">Source: <code>examples/05-network.html</code>. Next: <a href="06-read-back.html">6. Read the font back</a></footer>
+</main>
+
+<script>
+  var NAMES = ['joy', 'calm', 'anger', 'sadness', 'fear', 'urgency', 'sarcasm'];
+  var line = document.getElementById('line'), reads = document.getElementById('reads'), figure, lines;
+  function text() { return line.textContent.replace(/ /g, ' '); }
+  function read() {
+    if (!figure) { return; }
+    var r = figure.show(text()), best = 0, j;
+    lines.push(r.tones);
+    for (j = 1; j < r.tones.length; j++) { if (r.tones[j] > r.tones[best]) { best = j; } }
+    reads.textContent = r.tones[best] >= 0.1 ? NAMES[best] + ', ' + Math.round(100 * r.tones[best]) + ' out of 100' : 'even: no tone is strong';
+  }
+  Hunch.ready.then(function () {
+    var net = Hunch.net, w = net.model();
+    var model = { up: w.up, down: w.down, vp: w.vp, vn: w.vn, sums: net.sums,
+                  tones: function (s) { return net.fromFont(s) || net.tones(s); },
+                  reads: function (s) { return net.reads(s); },      // worry and contrast: rows under the tones
+                  where: function () { return net.applied() ? 'font' : 'script'; } };
+    figure = HunchNetFigure(document.getElementById('figure'), model);
+    lines = HunchNetFigure.timeline(document.getElementById('timeline'));
+    read();
+  });
+  line.addEventListener('input', read);
+  Array.prototype.forEach.call(document.querySelectorAll('#presets button'), function (b) {
+    b.addEventListener('click', function () { line.textContent = b.textContent; read(); });
+  });
+</script>
+</html>

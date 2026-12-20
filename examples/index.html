@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hunch examples</title>
+<meta name="description" content="Six small pages, each showing one way to use Hunch, from the font alone to drawing its network.">
+<link rel="stylesheet" href="examples.css">
+<style>
+  /* the six pages as a ruled list: a number, a name, what the page adds */
+  main > ol.ex-list, main > ol.ex-list ~ * { grid-column: 1 / -1; }
+  ol.ex-list { list-style: none; padding: 0; margin: 1rem 0 0; max-width: none; border-bottom: 1px solid var(--line); }
+  ol.ex-list a { display: grid; grid-template-columns: 3ch minmax(0, 1fr); gap: 0.1rem 1rem; align-items: baseline; padding: 0.9rem 0; border-top: 1px solid var(--line);
+                 text-decoration: none; color: var(--ink); }
+  ol.ex-list .n { grid-row: span 2; color: var(--dim); font-variant-numeric: tabular-nums; }
+  ol.ex-list .t { font-size: 1.25rem; line-height: 1.3; }
+  ol.ex-list .d { color: var(--dim); font-size: 0.8125rem; max-width: 62ch; }
+  ol.ex-list a:hover .t { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.25em; }
+  @media (min-width: 761px) {
+    ol.ex-list a { grid-template-columns: 3ch 15rem minmax(0, 1fr); }
+    ol.ex-list .n { grid-row: auto; }
+  }
+</style>
+
+<main>
+  <header class="ex">
+    <div class="crumbs"><a class="name" href="../">hunch</a><span>Examples</span></div>
+    <h1>Examples</h1>
+    <p>Six small pages, each one way to use Hunch. Read them in order: each adds one thing. Every page is
+      short and commented; open its source next to it.</p>
+  </header>
+
+  <ol class="ex-list">
+    <li><a href="01-just-the-font.html"><span class="n">1</span><span class="t">Just the font</span><span class="d">No script: a textarea set in Hunch still guesses, answers, fixes and shows moods.</span></a></li>
+    <li><a href="02-one-tag.html"><span class="n">2</span><span class="t">One tag</span><span class="d">Add hunch.js: Tab takes replies, the network reads the tone, the letters move.</span></a></li>
+    <li><a href="03-mood-colours.html"><span class="n">3</span><span class="t">Colour by mood</span><span class="d">Style the page from the font's reading, with CSS alone.</span></a></li>
+    <li><a href="04-chat-box.html"><span class="n">4</span><span class="t">A chat box</span><span class="d">A composer with a Take button for phones, the reply as text, and messages that keep their mood.</span></a></li>
+    <li><a href="05-network.html"><span class="n">5</span><span class="t">Watch the network</span><span class="d">Draw the neural network reading a line, and each tone as a line graph.</span></a></li>
+    <li><a href="06-read-back.html"><span class="n">6</span><span class="t">Read the font back</span><span class="d">Use the font from code: its reply, proofreading, the network's numbers.</span></a></li>
+  </ol>
+
+  <p class="note" style="margin-top:1.5rem">These pages load <code>../dist/hunch.js</code> and the fonts in
+    <code>../dist/</code>, so open them through a local server (<code>make play</code>), not as files.</p>
+  <footer class="ex">Also: <a href="../site/guide.html">the guide</a>, where every example is a line to type into.</footer>
+</main>
+</html>

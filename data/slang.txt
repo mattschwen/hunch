@@ -1,0 +1,7 @@
+# Chat slang and interjections: words the font must read, so the network can weigh them, and never suggests
+# (silent_words in src/model.py, as for data/swearing.txt).  tools/teach.py slang teaches how each is meant.
+lol lmao lmfao rofl omg ikr
+smh idk idc tbh imo ngl fr btw brb ttyl jk np nvm wth
+ty thx tysm pls plz
+ugh ew yay woohoo yikes oof meh bruh aww hmm argh phew hooray ouch yass
+sus yolo fomo irl rn gg hbu wyd lowkey xoxo fml

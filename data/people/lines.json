@@ -1,0 +1,502 @@
+[
+ {
+  "text": "Part of me is relieved and part of me is sad.",
+  "source": "probe 3, hard everyday",
+  "id": "L001"
+ },
+ {
+  "text": "not a fan of the new fence colour but it's up to you",
+  "source": "everyday, anger",
+  "id": "L002"
+ },
+ {
+  "text": "The test results are back and I'm so relieved it was a false alarm.",
+  "source": "everyday, calm",
+  "id": "L003"
+ },
+ {
+  "text": "don't panic the flight is still on time",
+  "source": "everyday, calm",
+  "id": "L004"
+ },
+ {
+  "text": "Congratulations on the promotion, you absolutely deserve it!",
+  "source": "everyday, joy",
+  "id": "L005"
+ },
+ {
+  "text": "sadly the equivalent role was cut in the reorg",
+  "source": "everyday, sadness",
+  "id": "L006"
+ },
+ {
+  "text": "are you heading home right after the meeting",
+  "source": "twins that turn on one word",
+  "id": "L007"
+ },
+ {
+  "text": "The pan got hot while I cut the peppers, and I snapped at the kid.",
+  "source": "twins that turn on one word",
+  "id": "L008"
+ },
+ {
+  "text": "My favourite part of the day is untangling the cables.",
+  "source": "probe 3, sarcastic",
+  "id": "L009"
+ },
+ {
+  "text": "Wow, fast work, the parcel arrived the next morning.",
+  "source": "probe 2, sincere",
+  "id": "L010"
+ },
+ {
+  "text": "no longer upset about the rain, the market was still open",
+  "source": "everyday, calm",
+  "id": "L011"
+ },
+ {
+  "text": "It is fine, really, do not worry about me.",
+  "source": "probe 3, hard everyday",
+  "id": "L012"
+ },
+ {
+  "text": "Thrilled to be on hold for the fifth time this morning.",
+  "source": "probe 3, sarcastic",
+  "id": "L013"
+ },
+ {
+  "text": "Loved the dinner last night, the soup was perfect.",
+  "source": "probe 3, warm or sincere",
+  "id": "L014"
+ },
+ {
+  "text": "Clever me, I locked the spare key in with the first one.",
+  "source": "probe 2, sarcastic",
+  "id": "L015"
+ },
+ {
+  "text": "Not a single cloud today, I'm so glad we got this sun.",
+  "source": "everyday, joy",
+  "id": "L016"
+ },
+ {
+  "text": "please send the signed records to the office before noon",
+  "source": "everyday, none",
+  "id": "L017"
+ },
+ {
+  "text": "got the locking badge and the keys this morning, feeling settled",
+  "source": "everyday, calm",
+  "id": "L018"
+ },
+ {
+  "text": "Something bad might happen if the database isn't backed up tonight.",
+  "source": "everyday, fear",
+  "id": "L019"
+ },
+ {
+  "text": "I am a little nervous about the interview.",
+  "source": "probe 3, hard everyday",
+  "id": "L020"
+ },
+ {
+  "text": "Something is scratching inside the wall and I am alone tonight.",
+  "source": "probe 3, hard everyday",
+  "id": "L021"
+ },
+ {
+  "text": "I cannot stop smiling today.",
+  "source": "probe 3, hard everyday",
+  "id": "L022"
+ },
+ {
+  "text": "he brings so much energy to every room he walks in",
+  "source": "everyday, joy",
+  "id": "L023"
+ },
+ {
+  "text": "Thrilled to learn the warranty ended on Tuesday.",
+  "source": "probe 2, sarcastic",
+  "id": "L024"
+ },
+ {
+  "text": "the view from the balcony is honestly stunning",
+  "source": "everyday, joy",
+  "id": "L025"
+ },
+ {
+  "text": "Good thing I ironed this shirt before the bus splashed it.",
+  "source": "probe 2, sarcastic",
+  "id": "L026"
+ },
+ {
+  "text": "Sure, because standing in this queue is my idea of fun.",
+  "source": "probe 3, sarcastic",
+  "id": "L027"
+ },
+ {
+  "text": "Mom found my grades and she is FURIOUS, call me the second you see this",
+  "source": "twins that turn on one word",
+  "id": "L028"
+ },
+ {
+  "text": "It did not hurt as much as I feared.",
+  "source": "probe 3, hard everyday",
+  "id": "L029"
+ },
+ {
+  "text": "we got the job, I can't believe it, so thrilled",
+  "source": "everyday, joy",
+  "id": "L030"
+ },
+ {
+  "text": "my account was locked and i'm terrified i'll lose my files",
+  "source": "everyday, fear",
+  "id": "L031"
+ },
+ {
+  "text": "no longer worried about the surgery, it went well",
+  "source": "everyday, calm",
+  "id": "L032"
+ },
+ {
+  "text": "i don't feel angry about it, just let down",
+  "source": "everyday, sadness",
+  "id": "L033"
+ },
+ {
+  "text": "Wow, a reply after only three weeks, how efficient.",
+  "source": "probe 3, sarcastic",
+  "id": "L034"
+ },
+ {
+  "text": "Was it sunny at all yesterday, or just grey all day?",
+  "source": "everyday, none",
+  "id": "L035"
+ },
+ {
+  "text": "Nice of the bus to show up full after forty minutes.",
+  "source": "probe 3, sarcastic",
+  "id": "L036"
+ },
+ {
+  "text": "just booked the flight to lisbon for march, finally",
+  "source": "everyday, joy",
+  "id": "L037"
+ },
+ {
+  "text": "I'm so sad we lost the Halvorsen pilot, it hurt the team",
+  "source": "everyday, sadness",
+  "id": "L038"
+ },
+ {
+  "text": "Why would anyone park across two spaces?",
+  "source": "probe 3, hard everyday",
+  "id": "L039"
+ },
+ {
+  "text": "Excellent, my flight is delayed and the cafe just closed.",
+  "source": "probe 3, sarcastic",
+  "id": "L040"
+ },
+ {
+  "text": "oh great, another box marked misc, just what i needed",
+  "source": "everyday, anger",
+  "id": "L041"
+ },
+ {
+  "text": "What a beautiful morning for a walk by the river.",
+  "source": "probe 3, warm or sincere",
+  "id": "L042"
+ },
+ {
+  "text": "So glad the train waited until I reached the platform to leave.",
+  "source": "probe 3, sarcastic",
+  "id": "L043"
+ },
+ {
+  "text": "The results came back clear, so we are going to the beach to celebrate Dad.",
+  "source": "twins that turn on one word",
+  "id": "L044"
+ },
+ {
+  "text": "I can't stop crying over that old song",
+  "source": "everyday, sadness",
+  "id": "L045"
+ },
+ {
+  "text": "Glad you got home safe, sleep well.",
+  "source": "probe 3, warm or sincere",
+  "id": "L046"
+ },
+ {
+  "text": "Brilliant, the update deleted every setting I had.",
+  "source": "probe 3, sarcastic",
+  "id": "L047"
+ },
+ {
+  "text": "Thank you so much for sitting with me at the hospital.",
+  "source": "probe 3, warm or sincere",
+  "id": "L048"
+ },
+ {
+  "text": "Lovely, the parcel was left in the rain again.",
+  "source": "probe 3, sarcastic",
+  "id": "L049"
+ },
+ {
+  "text": "The bus leaves at eight from the north stop.",
+  "source": "probe 3, hard everyday",
+  "id": "L050"
+ },
+ {
+  "text": "That noise again, is someone downstairs?",
+  "source": "probe 3, hard everyday",
+  "id": "L051"
+ },
+ {
+  "text": "the verb tense in this sentence is past perfect",
+  "source": "everyday, none",
+  "id": "L052"
+ },
+ {
+  "text": "Great job on the presentation, everyone loved it.",
+  "source": "probe 3, warm or sincere",
+  "id": "L053"
+ },
+ {
+  "text": "we're really overdue on the report, please send it now",
+  "source": "everyday, anger",
+  "id": "L054"
+ },
+ {
+  "text": "Oh yes, please do explain my own job to me.",
+  "source": "probe 2, sarcastic",
+  "id": "L055"
+ },
+ {
+  "text": "Not bad at all, I could get used to this.",
+  "source": "probe 3, hard everyday",
+  "id": "L056"
+ },
+ {
+  "text": "oh great, another late night of drilling, just what we needed",
+  "source": "everyday, anger",
+  "id": "L057"
+ },
+ {
+  "text": "Rain all week, which is fine, but my invoice is now sixty days overdue.",
+  "source": "twins that turn on one word",
+  "id": "L058"
+ },
+ {
+  "text": "Well done on passing the exam, you worked so hard.",
+  "source": "probe 3, warm or sincere",
+  "id": "L059"
+ },
+ {
+  "text": "The server is down and customers are waiting.",
+  "source": "probe 3, hard everyday",
+  "id": "L060"
+ },
+ {
+  "text": "nobody answered the phone and I'm getting scared",
+  "source": "everyday, fear",
+  "id": "L061"
+ },
+ {
+  "text": "Is the pet fountain easy to refill each morning?",
+  "source": "twins that turn on one word",
+  "id": "L062"
+ },
+ {
+  "text": "The dessert trolley finally arrived, and the whole room cheered with delight.",
+  "source": "twins that turn on one word",
+  "id": "L063"
+ },
+ {
+  "text": "Customer service says my lost files may be gone for good, I'm worried.",
+  "source": "twins that turn on one word",
+  "id": "L064"
+ },
+ {
+  "text": "So thoughtful of you to send soup when I was ill.",
+  "source": "probe 2, sincere",
+  "id": "L065"
+ },
+ {
+  "text": "yeah sure because your idea is always perfect",
+  "source": "everyday, anger",
+  "id": "L066"
+ },
+ {
+  "text": "he is no longer in the team, sadly",
+  "source": "everyday, sadness",
+  "id": "L067"
+ },
+ {
+  "text": "did you remember to subscribe to the utility service at the new address",
+  "source": "everyday, none",
+  "id": "L068"
+ },
+ {
+  "text": "Thanks for the lift, you saved me an hour.",
+  "source": "probe 2, sincere",
+  "id": "L069"
+ },
+ {
+  "text": "I'm so anxious the fog of this job search is getting to me",
+  "source": "everyday, fear",
+  "id": "L070"
+ },
+ {
+  "text": "Hammer the numbers out first, then we can talk about strategy.",
+  "source": "everyday, none",
+  "id": "L071"
+ },
+ {
+  "text": "Not sure what the context of this email is.",
+  "source": "everyday, none",
+  "id": "L072"
+ },
+ {
+  "text": "I'm delighted the gym gave me a free month.",
+  "source": "probe 2, sincere",
+  "id": "L073"
+ },
+ {
+  "text": "i'm a little nervous about the speech but mostly excited",
+  "source": "everyday, joy",
+  "id": "L074"
+ },
+ {
+  "text": "we're flying to iceland in march, can't wait",
+  "source": "everyday, joy",
+  "id": "L075"
+ },
+ {
+  "text": "Thanks for eating the last slice, very generous of you.",
+  "source": "probe 3, sarcastic",
+  "id": "L076"
+ },
+ {
+  "text": "So kind of the wind to take my hat into the river.",
+  "source": "probe 2, sarcastic",
+  "id": "L077"
+ },
+ {
+  "text": "i feel so at peace sitting here by the window",
+  "source": "everyday, calm",
+  "id": "L078"
+ },
+ {
+  "text": "honestly kind of sad the team is breaking up after the merger",
+  "source": "everyday, sadness",
+  "id": "L079"
+ },
+ {
+  "text": "I am happy but also scared about the baby.",
+  "source": "probe 3, hard everyday",
+  "id": "L080"
+ },
+ {
+  "text": "Amazing how the wifi only fails during exams.",
+  "source": "probe 3, sarcastic",
+  "id": "L081"
+ },
+ {
+  "text": "not happy with the vendor's response, shall we escalate",
+  "source": "everyday, anger",
+  "id": "L082"
+ },
+ {
+  "text": "yes, the shop does accept returns without receipts",
+  "source": "everyday, none",
+  "id": "L083"
+ },
+ {
+  "text": "the hail is smashing the windows, please hurry",
+  "source": "everyday, fear",
+  "id": "L084"
+ },
+ {
+  "text": "The old oak in the yard is seventeen feet tall and still growing.",
+  "source": "everyday, none",
+  "id": "L085"
+ },
+ {
+  "text": "Really appreciate the meeting that could have been one sentence.",
+  "source": "probe 3, sarcastic",
+  "id": "L086"
+ },
+ {
+  "text": "Something feels wrong, I can't shake this dread.",
+  "source": "everyday, fear",
+  "id": "L087"
+ },
+ {
+  "text": "What a bargain, the repair costs more than the bike.",
+  "source": "probe 2, sarcastic",
+  "id": "L088"
+ },
+ {
+  "text": "I am so sorry for your loss, I am here if you need anything.",
+  "source": "probe 3, warm or sincere",
+  "id": "L089"
+ },
+ {
+  "text": "I'm really worried the results will come back bad.",
+  "source": "everyday, fear",
+  "id": "L090"
+ },
+ {
+  "text": "Honestly I feel so calm now that the big launch is finally behind us.",
+  "source": "everyday, calm",
+  "id": "L091"
+ },
+ {
+  "text": "Oh great, another form to fill out, just what I needed today",
+  "source": "everyday, anger",
+  "id": "L092"
+ },
+ {
+  "text": "i was lonely after the move and it hit me hard",
+  "source": "everyday, sadness",
+  "id": "L093"
+ },
+ {
+  "text": "I applied to a few programs this spring, and I'm content with where things stand.",
+  "source": "twins that turn on one word",
+  "id": "L094"
+ },
+ {
+  "text": "I am sorry I snapped at you earlier, that was not fair.",
+  "source": "probe 3, warm or sincere",
+  "id": "L095"
+ },
+ {
+  "text": "my grandmother is no longer with us and i miss her",
+  "source": "everyday, sadness",
+  "id": "L096"
+ },
+ {
+  "text": "wonderful, the insurance setup took only three hours to fix",
+  "source": "everyday, anger",
+  "id": "L097"
+ },
+ {
+  "text": "i'm really scared the storm will hit before we leave",
+  "source": "everyday, fear",
+  "id": "L098"
+ },
+ {
+  "text": "i'm calm now that the test results came back clean",
+  "source": "everyday, calm",
+  "id": "L099"
+ },
+ {
+  "text": "The chair creaked from day one, and I am not going to keep quiet about it.",
+  "source": "twins that turn on one word",
+  "id": "L100"
+ }
+]

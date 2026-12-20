@@ -1,0 +1,114 @@
+# A third probe, written by hand on 29 November before the third round of lessons was made, and kept
+# sealed: nobody looks at how the network reads any line of it until the final measurement.
+# s: sarcastic   p: sincere, often warm   e: everyday lines that are hard to read (fear or sadness,
+# calm or plain, urgency said softly, a feeling turned over or turned down)
+s	Fantastic, the one day I forget my umbrella it pours.
+s	Oh sure, let me just drop everything for your third reminder today.
+s	Nothing says weekend like answering work emails at midnight.
+s	Wonderful, another password I have to change every month.
+s	So glad the train waited until I reached the platform to leave.
+s	Great to know the refund will arrive sometime this year.
+s	Really appreciate the meeting that could have been one sentence.
+s	What a treat, the neighbours started drilling at seven again.
+s	Of course the printer works perfectly the moment the technician arrives.
+s	Love that my coffee went cold during the five minute call.
+s	Brilliant, the update deleted every setting I had.
+s	Yes, please tell me again how easy this is.
+s	Nice of the bus to show up full after forty minutes.
+s	Thrilled to be on hold for the fifth time this morning.
+s	Such a relief to learn the form was the wrong form.
+s	Good thing I spent all night on slides nobody opened.
+s	Cool, so the deadline moved up and nobody told me.
+s	My favourite part of the day is untangling the cables.
+s	How kind of the app to log me out mid sentence.
+s	Perfect, the one ingredient I forgot is the main one.
+s	Another surprise fee, just what my budget needed.
+s	Amazing how the wifi only fails during exams.
+s	Lovely, the parcel was left in the rain again.
+s	Wow, a reply after only three weeks, how efficient.
+s	Sure, because standing in this queue is my idea of fun.
+s	Can't wait to redo the whole report from scratch.
+s	Excellent, my flight is delayed and the cafe just closed.
+s	Fabulous weather for the one day I planned a picnic.
+s	Glad to see the shared fridge is still a science project.
+s	So helpful of you to reply all with a thumbs up.
+s	What a great idea to schedule it during lunch.
+s	Honestly, three hours of traffic was the highlight of my week.
+s	Thanks for eating the last slice, very generous of you.
+s	Oh good, the dentist moved my appointment to my birthday.
+s	Living the dream, folding laundry on a Saturday night.
+s	Really smart to leave the gate open with the dog outside.
+s	Nice touch, putting the instructions inside the sealed box.
+s	Splendid, the elevator broke on moving day.
+s	I just love explaining the same thing four times.
+s	Impressive, you managed to lose the keys inside the house.
+p	Thank you so much for sitting with me at the hospital.
+p	I really appreciate you checking in on me this week.
+p	So proud of you for finishing the marathon.
+p	Your note made my whole day, thank you.
+p	I am so sorry for your loss, I am here if you need anything.
+p	Congratulations on the new job, you earned it.
+p	Thanks for covering my shift, you saved me.
+p	It was lovely to see you after all these years.
+p	The flowers you sent are beautiful, thank you.
+p	I am grateful for your patience while I sort this out.
+p	Wishing you a calm and easy recovery.
+p	Great job on the presentation, everyone loved it.
+p	Thank you for the kind words, they meant a lot.
+p	Sending you a big hug, things will get better.
+p	What a beautiful morning for a walk by the river.
+p	I am really happy for you both.
+p	You were so brave today, I am proud of you.
+p	Thank you for fixing the sink so quickly.
+p	Loved the dinner last night, the soup was perfect.
+p	So kind of you to bring soup when I was ill.
+p	Well done on passing the exam, you worked so hard.
+p	Glad you got home safe, sleep well.
+p	It means a lot that you remembered my birthday.
+p	I am sorry I snapped at you earlier, that was not fair.
+p	Take all the time you need, there is no rush.
+e	I keep checking the door and I cannot sleep.
+e	The test results come back tomorrow and my hands are shaking.
+e	I miss how the house sounded when the kids lived here.
+e	It is the first winter without her.
+e	Something is scratching inside the wall and I am alone tonight.
+e	He has not answered his phone since yesterday.
+e	I feel empty after the move.
+e	The meeting is at three in room four.
+e	Please send the signed copy today if you can.
+e	Can you call me back when you get a minute?
+e	We need the keys before noon or we lose the flat.
+e	The bus leaves at eight from the north stop.
+e	Just breathe, we have plenty of time.
+e	The lake was still and the evening felt slow.
+e	I am not angry, just tired.
+e	I am not worried about it anymore.
+e	It was not the worst day, honestly.
+e	I am a little nervous about the interview.
+e	I am a bit sad the holiday is over.
+e	I am absolutely furious about the bill.
+e	Never been happier to see my own bed.
+e	I cannot stop smiling today.
+e	Why would anyone park across two spaces?
+e	Stop calling me after ten at night.
+e	The doctor wants to see me again on Monday.
+e	I think someone followed me home.
+e	My dog died this morning.
+e	The order number is in the email from Tuesday.
+e	Remind me to buy milk on the way back.
+e	Whenever you have a moment, could you look at this?
+e	The server is down and customers are waiting.
+e	I need an answer by five, it is urgent.
+e	Everything is quiet now and I finally feel at ease.
+e	Sitting by the fire with tea, no plans at all.
+e	I am happy but also scared about the baby.
+e	Part of me is relieved and part of me is sad.
+e	It did not hurt as much as I feared.
+e	I hardly ever get to see you anymore.
+e	Nobody showed up to my party.
+e	That noise again, is someone downstairs?
+e	Your tone in that email was completely unacceptable.
+e	The flight is boarding now, run!
+e	Not bad at all, I could get used to this.
+e	I dread going back to that office.
+e	It is fine, really, do not worry about me.

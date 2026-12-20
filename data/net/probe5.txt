@@ -1,0 +1,59 @@
+# A probe of everyday chat writing, written by hand on 1 December to find what the network had not been taught.
+# Not sealed: how the network read it was seen before the lessons in slang were made, so it shows what changed,
+# not how well the network does on lines nobody looked at.
+# e: emoticons  s: chat slang  l: long letters  c: all capitals  t: misspelt feelings  a: no apostrophes
+# b: mixed with but  v: love and longing  n: plain technical  w: questions of worry
+e	great job today :)
+e	missed the bus again :(
+e	see you soon :D
+e	well that went badly :/
+e	love you <3
+e	ok :P
+s	lol that was hilarious
+s	lmao I cannot stop laughing
+s	omg we did it
+s	smh he forgot again
+s	ugh not this again
+s	yay pizza tonight
+s	idk what to do anymore
+s	pls help asap
+l	sooo happy right now
+l	noooo the game is over
+l	yessss we won
+l	whyyy does this keep happening
+l	pleaseeee answer me
+l	thank youuuu
+c	I AM SO HAPPY
+c	I AM SO ANGRY
+c	WE WON
+c	HELP ME
+c	THANK YOU SO MUCH
+c	WHY WOULD YOU DO THAT
+t	im so hapy today
+t	i am realy angy
+t	feeling so sadd
+t	im scard of the dark
+t	so exited for tomorow
+t	this is terible
+a	im so happy
+a	dont do that again
+a	i cant believe you did this
+a	thats so sad
+a	youre the best
+a	were going to be late
+b	I was happy but now I am sad
+b	great view but the food was awful
+b	scared at first but it went fine
+b	tired but proud of us
+v	I love you so much
+v	I miss you every day
+v	you mean the world to me
+v	cannot wait to hug you
+n	git push origin main
+n	the meeting is at 3pm in room 4
+n	set the timeout to 30 seconds
+n	restart the server and check the logs
+w	is it going to be okay?
+w	what if I fail the exam?
+w	did they say anything about me?
+w	are you mad at me?

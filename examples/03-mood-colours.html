@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3. Colour by mood</title>
+<meta name="description" content="Style your page from the font's reading: data-hunch-mood, --hunch-mood and --hunch-mood-strength.">
+<link rel="stylesheet" href="examples.css">
+<script src="../dist/hunch.js" data-font="../dist/Hunch-Regular.woff2"></script>
+<style>
+  /* The font's reading arrives as an attribute and two custom properties on the element.  Nothing else
+     is needed to colour by mood: no script of your own. */
+  .card { border: 1px solid color-mix(in oklab, var(--hunch-mood, var(--line)) 45%, var(--line)); border-radius: var(--round);
+          padding: 0.6rem 0.9rem; margin: 0 0 0.75rem; transition: border-color 0.4s, background-color 0.4s; }
+  /* a dot in the mood's colour beside the name */
+  .card .who::before { content: ""; display: inline-block; width: 0.55em; height: 0.55em; border-radius: 50%; margin-right: 0.4em;
+                       background: var(--hunch-mood, var(--line)); vertical-align: 0.05em; }
+  .card[data-hunch-mood="joy"]   { background: color-mix(in oklab, var(--hunch-mood) 12%, transparent); }
+  .card[data-hunch-mood="anger"] { background: color-mix(in oklab, var(--hunch-mood) 12%, transparent); }
+  .card[data-hunch-mood="sad"]   { background: color-mix(in oklab, var(--hunch-mood) 10%, transparent); }
+  .card[data-hunch-mood="fear"]  { background: color-mix(in oklab, var(--hunch-mood) 10%, transparent); }
+  .card[data-hunch-mood="calm"]  { background: color-mix(in oklab, var(--hunch-mood) 10%, transparent); }
+  .card .who { font-size: 0.8rem; color: var(--dim); display: block; font-feature-settings: "calt" 0, "liga" 0, "kern" 0; font-variation-settings: normal; }
+  .card .what { font-family: "Hunch", ui-monospace, monospace; font-size: 1.15rem; }
+  /* one more: the strength of the reading as the width of a bar */
+  .strength { height: 4px; background: var(--hunch-mood, var(--line)); width: calc(var(--hunch-mood-strength, 0) * 100%); border-radius: 2px; transition: width 0.3s; }
+</style>
+
+<main>
+  <header class="ex">
+    <div class="crumbs"><a class="name" href="../">hunch</a><span><a href="./">Examples</a> / 3 of 6</span></div>
+    <h1>Colour by mood</h1>
+    <p>Every element <code>hunch.js</code> drives carries the font's reading: <code>data-hunch-mood</code>
+      (<code>joy</code>, <code>calm</code>, <code>anger</code>, <code>sad</code>, <code>fear</code>),
+      <code>--hunch-mood</code> (a colour) and <code>--hunch-mood-strength</code> (0 to 1). Style from them.</p>
+  </header>
+
+  <h2>A feed, coloured by the font</h2>
+  <!-- each card is read by the font on its own; the CSS above does the colouring -->
+  <div class="card" data-hunch data-hunch-replies="off"><span class="who">Sam</span><span class="what">we won the match, I am so happy!</span></div>
+  <div class="card" data-hunch data-hunch-replies="off"><span class="who">Alex</span><span class="what">I am absolutely furious about the bill</span></div>
+  <div class="card" data-hunch data-hunch-replies="off"><span class="who">Kim</span><span class="what">I miss him so much, the house is empty</span></div>
+  <div class="card" data-hunch data-hunch-replies="off"><span class="who">Jo</span><span class="what">sitting by the lake, everything is quiet and slow</span></div>
+
+  <h2>Your own line</h2>
+  <div class="card" data-hunch contenteditable spellcheck="false" aria-label="Write a line" id="mine"><span class="what">I am terrified of the results</span></div>
+  <div class="strength" id="bar"></div>
+  <p class="note">The bar under it is <code>--hunch-mood-strength</code>. It reads the element above it, so the
+    bar copies the property across with three lines of script (see the source).</p>
+
+  <footer class="ex">Source: <code>examples/03-mood-colours.html</code>. Next: <a href="04-chat-box.html">4. A chat box</a></footer>
+</main>
+<script>
+  // custom properties belong to the element they are set on: copy the line's reading to the bar beneath it
+  var mine = document.getElementById('mine'), bar = document.getElementById('bar');
+  setInterval(function () { var s = getComputedStyle(mine); bar.style.setProperty('--hunch-mood', s.getPropertyValue('--hunch-mood')); bar.style.setProperty('--hunch-mood-strength', s.getPropertyValue('--hunch-mood-strength')); }, 250);
+</script>
+</html>

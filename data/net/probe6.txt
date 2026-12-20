@@ -1,0 +1,44 @@
+# A sixth probe, written by hand on 3 December before the font learned emoticons, stretched letters or a rule for
+# "but", and before any lessons in them; kept sealed: nobody looks at how the network reads any line of it until the
+# final measurement.
+# e: emoticons   b: a feeling turned by "but"   w: worried questions   l: stretched letters
+e	finally finished the report :)
+e	my flight got cancelled :(
+e	we got the puppy!! :D
+e	cant believe you ate my fries :P
+e	see you at the party ;)
+e	not sure this plan will work :/
+e	miss you already <3
+e	he never called back :'(
+e	that meme was so funny xD
+e	another meeting about meetings -_-
+b	The hotel was lovely but the staff were rude.
+b	The exam was hard but I think I passed.
+b	I love my job but I am so tired.
+b	It rained all week but we still had fun.
+b	The food was cheap but it made me sick.
+b	I was nervous at first but it went really well.
+b	Nice idea but it will never work.
+b	The movie started slow but the ending was amazing.
+b	She said sorry but I am still angry.
+b	We lost the game but I am proud of the team.
+w	what if they find out?
+w	do you think she hates me now?
+w	is the lump something serious?
+w	are we going to lose the house?
+w	did I say something wrong?
+w	will he be okay after the surgery?
+w	why is nobody answering my calls?
+w	am I going to get fired for this?
+w	is it safe to drive in this storm?
+w	what if the test comes back positive?
+l	nooooo not again
+l	sooooo happy for you
+l	yessss we did it
+l	whyyyy is this happening
+l	pleaseeee help me
+l	thank youuuu so much
+l	i miss you sooooo much
+l	ugh i hate mondaysssss
+l	omggggg this is amazing
+l	noooo i lost my keys

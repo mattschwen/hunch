@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Try Hunch in your browser
+    url: https://hunch-ebon.vercel.app
+    about: The live site, to check whether something happens there too.
+  - name: Report a security problem privately
+    url: https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability
+    about: Please do not open a public issue for security problems; see SECURITY.md.

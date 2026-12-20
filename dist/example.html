@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hunch, minimal example</title>
+<script src="hunch.js" data-font="Hunch-Regular.woff2" data-font-bold="Hunch-Bold.woff2"></script>
+<style>
+  /* On a phone the edges and the type come down, so that 33 letters fit across: a reply does not
+     wrap, and "who are you?" with its reply is that long. */
+  body { margin: clamp(1rem, 5vw, 2.5rem); font-size: clamp(1rem, 4.2vw, 1.5rem); line-height: 1.9; max-width: 46rem; }
+  /* A reply has no width, until a reader sets wider letter spacing: then every glyph of it takes
+     some, and the page would scroll sideways.  It is cut at the window's edge instead. */
+  html { overflow-x: hidden; overflow-x: clip; }
+  h1 { font: 400 1.25rem/1.5 system-ui, sans-serif; margin: 0 0 1em; display: flex; flex-wrap: wrap; gap: 0.5em 1.5em; align-items: baseline; justify-content: space-between; }
+  button { font: 1rem system-ui, sans-serif; padding: 0.4rem 0.8rem; }
+  small { font: 0.875rem/1.5 system-ui, sans-serif; color: #555; display: block; margin-top: 1.5rem; }
+  [contenteditable], input, textarea {
+    display: block; width: 100%; box-sizing: border-box; font-size: inherit; line-height: inherit;
+    border: 0; border-bottom: 3px solid var(--hunch-mood, currentColor);   /* the font's reading, as a colour */
+    outline-offset: 4px; min-height: 1.9em; padding: 0; background: none; transition: border-color 0.4s;
+    white-space: pre-wrap;
+  }
+  /* the font's reading, as an attribute */
+  [data-hunch-mood="anger"] { background: #fff1f1; }
+  [data-hunch-mood="joy"] { background: #fff8e6; }
+  /* in an editor with several lines, every line carries its own reading: a tone map */
+  #letter > div { border-left: 4px solid var(--hunch-mood, transparent); padding-left: 0.6em; background: none; }
+  strong { font-weight: 700; }
+</style>
+
+<main>
+<!-- Letters that move by themselves should be something a reader can stop: one button, at the top. -->
+<h1>Hunch, a minimal example <button type="button" id="still">Stop motion</button></h1>
+
+<p data-hunch>thank y</p>
+<p data-hunch>I am so happy to see you</p>
+<p data-hunch>what time is it?</p>
+<small>The bold face knows the same things.</small>
+<!-- (A sample with a reply is kept to one row.  Where text wraps the font is handed a row at a
+     time, takes the end of each for the end of the text, and may finish a word there.) -->
+<p data-hunch><strong>who are you?</strong></p>
+<p data-hunch data-hunch-symbols>1 -> 2, "quoted", 3 != 4</p>
+<p data-hunch>this is *really* good (I think), send it asap</p>
+<p data-hunch data-hunch-motion="off" data-hunch-colour="off">this one is still and plain: I hate it</p>
+
+<small>Type here. Tab takes the reply, the right arrow takes one word of it. The rule under the line takes the colour of the mood.</small>
+<div data-hunch data-hunch-announce contenteditable role="textbox" aria-label="A line to type in" spellcheck="false">I will definately</div>
+
+<small>An ordinary input works too.</small>
+<input data-hunch data-hunch-eager value="who are you?" spellcheck="false" aria-label="An input set in Hunch">
+
+<small>Several lines: each one gets a tick in the colour of its own mood. The button fixes every marked word.</small>
+<div id="letter" contenteditable role="textbox" aria-multiline="true" aria-label="A letter of several lines" spellcheck="false"><div>thank you so much, I am so happy</div><div>I am sorry about teh delay</div><div>we could of sent it sooner, its a shame</div><div>honestly I am worried</div></div>
+<button type="button" id="fix" style="margin-top: 0.75rem;">Fix every marked word</button>
+
+<small>A textarea: Tab takes the reply on the line the caret is in.</small>
+<textarea data-hunch rows="3" spellcheck="false" aria-label="A textarea set in Hunch">thank y
+who are you?</textarea>
+
+<small>With tools/serve.py running, this one also asks an outside model for the tone.</small>
+<div data-hunch data-hunch-bridge="/tone" contenteditable role="textbox" aria-label="A line an outside model also reads" spellcheck="false">oh great, another meeting</div>
+
+<small id="out">What the page read back out of the font will appear here.</small>
+</main>
+<script>
+  // The reply and the feeling are in the font.  The page reads them back by measuring.
+  var letter = Hunch.attach(document.getElementById('letter'), { eager: true });
+  document.getElementById('fix').addEventListener('click', function () { letter.proofread(); });
+  // Every element the script drives has a handle (Hunch.of), and motion is one of its settings.
+  // The line that was switched off in its markup stays off.
+  var still = document.getElementById('still'), stopped = false;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { still.hidden = true; }   // nothing moves then
+  still.addEventListener('click', function () {
+    stopped = !stopped;
+    still.textContent = stopped ? 'Start motion' : 'Stop motion';
+    document.querySelectorAll('[data-hunch]:not([data-hunch-motion="off"]), #letter').forEach(function (el) {
+      var handle = Hunch.of(el);
+      if (handle) { handle.set('motion', !stopped); }
+    });
+  });
+  Hunch.ready.then(function () {
+    var m = Hunch.mood(Hunch.feel('this is terrible and I hate it'));
+    document.getElementById('out').textContent =
+      'Hunch.read("who are you?") gives "' + Hunch.read('who are you?') + '". ' +
+      'Hunch.mood(Hunch.feel("this is terrible and I hate it")) gives ' + m.mood + ', strength ' + m.strength.toFixed(1) + ' of 3. ' +
+      'Hunch.proofread("I could of gone") gives "' + Hunch.proofread('I could of gone') + '".';
+  });
+</script>
+</html>

@@ -1,0 +1,24 @@
+name: Idea or feature
+description: Something Hunch could know, say, read or draw
+labels: [idea]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: The idea
+      description: What should Hunch do, and for whom? An example text helps.
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How it might work
+      description: |
+        Optional. A font can only swap glyphs by rule, move them, and vary their shapes and widths
+        along axes (see docs/how-it-works.md). If you have a thought on which of those it would use,
+        say so.
+  - type: textarea
+    id: measure
+    attributes:
+      label: How we would know it works
+      description: Optional. What could be measured before and after?

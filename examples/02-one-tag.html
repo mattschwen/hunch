@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2. One tag</title>
+<meta name="description" content="One script tag and a data-hunch attribute: Tab takes replies, the network reads the tone, letters move.">
+<link rel="stylesheet" href="examples.css">
+<!-- One tag.  data-font names the font file; the script loads it and drives every [data-hunch] element. -->
+<script src="../dist/hunch.js" data-font="../dist/Hunch-Regular.woff2" data-font-bold="../dist/Hunch-Bold.woff2"></script>
+
+<main>
+  <header class="ex">
+    <div class="crumbs"><a class="name" href="../">hunch</a><span><a href="./">Examples</a> / 2 of 6</span></div>
+    <h1>One tag</h1>
+    <p>Add <code>hunch.js</code> and mark elements with <code>data-hunch</code>. Now <kbd>Tab</kbd> takes a
+      reply, <kbd>&rarr;</kbd> takes one word, the network reads the tone, and the letters move.</p>
+  </header>
+
+  <h2>An editable line</h2>
+  <ul class="try-list">
+    <li>Type <code>thank y</code> and press <kbd>Tab</kbd></li>
+    <li>Type <code>I am so happy to</code>, a space, and keep pressing <kbd>Tab</kbd></li>
+    <li>Type <code>I am absolutely furious about the bill</code> and watch the letters</li>
+  </ul>
+  <!-- contenteditable: Tab and the right arrow take replies.  One line: guessing past a word is on. -->
+  <div class="box" data-hunch contenteditable spellcheck="false" aria-label="Type here, in Hunch">thank y</div>
+
+  <h2>An input</h2>
+  <!-- inputs and textareas work the same way -->
+  <input class="box" data-hunch value="what is the capital of Peru?" aria-label="An input set in Hunch" spellcheck="false">
+
+  <h2>Text that is not editable</h2>
+  <!-- any element: it replies, feels and moves, but there is no caret to take a reply with -->
+  <p class="box" data-hunch>I feel so alone.</p>
+
+  <h2>Options</h2>
+  <p>Turn parts off with attributes: <code>data-hunch-motion="off"</code>, <code>data-hunch-replies="off"</code>,
+    <code>data-hunch-colour="off"</code>, and more in <a href="../docs/usage.md">docs/usage.md</a>.</p>
+
+  <footer class="ex">Source: <code>examples/02-one-tag.html</code>. Next: <a href="03-mood-colours.html">3. Colour by mood</a></footer>
+</main>
+</html>

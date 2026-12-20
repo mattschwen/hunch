@@ -1,0 +1,173 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Typing cost</title>
+<style>
+body { margin: 0; font: 13px/1.4 ui-monospace, monospace; background: #fff; color: #111; }
+#status { padding: 6px 10px; } pre { margin: 0; padding: 0 10px; max-height: 30vh; overflow: auto; }
+iframe { display: block; border: 0; width: min(1200px, 100vw); height: 900px; }
+@media (max-width: 700px) { iframe { height: 70vh; } }
+</style>
+<div id="status">starting</div>
+<pre id="log"></pre>
+<iframe id="f" title="The page under test"></iframe>
+<script>
+/* What a key costs on the website, part by part.  Served by tools/probe.mjs:
+     node tools/probe.mjs safari /speed.html          (or ios, firefox, chrome; ?rounds=3 for more)
+   The control is tools/control.html: one editable box, no script, no Hunch, the floor for a browser.
+   Each variant loads the website afresh, switches some parts off, and types the probe's forty keys
+   into the network pad, sixty milliseconds apart.  Per variant: the frames while typing (longest,
+   mean, how many over 20 ms), the time the keys' own handlers took (all the page's and the
+   script's work that runs at once), and the time spent measuring the font. */
+(async function () {
+  var frame = document.getElementById('f'), logEl = document.getElementById('log'), statusEl = document.getElementById('status');
+  function log(s) { logEl.textContent += s + '\n'; }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  var TEXT = ' I am so happy today, what a day this is';
+  var VARIANTS = [
+    ['as is', []], ['control: a bare box', ['control']], ['page follows: off', ['follow']], ['figure: hidden', ['figure']],
+    ['motion: off', ['motion']], ['glide: off', ['glide']]
+  ];
+  var ROUNDS = +(new URLSearchParams(location.search).get('rounds') || 2), out = [];
+  async function load(path) {
+    await new Promise(function (r) { frame.onload = r; frame.src = (path || '/index.html') + '?speed=' + Date.now(); });
+    var w = frame.contentWindow;
+    if (w.Hunch && w.Hunch.ready) { await w.Hunch.ready; }
+    await sleep(2500);
+    return w;
+  }
+  async function run(name, off) {
+    var w = await load(off.indexOf('control') >= 0 ? '/control.html' : ''), d = w.document, pad = d.getElementById('pad');
+    var h = w.Hunch && w.Hunch.of ? w.Hunch.of(pad) : null;
+    var hold = d.getElementById('hold');
+    if (hold && hold.getAttribute('aria-pressed') !== 'true') { hold.click(); }
+    if (off.indexOf('follow') >= 0 && d.getElementById('tone')) { d.getElementById('tone').click(); }
+    if (off.indexOf('figure') >= 0 && d.getElementById('fig')) { d.getElementById('fig').style.display = 'none'; }
+    if (h && off.indexOf('motion') >= 0) { h.set('motion', false); }
+    if (h && off.indexOf('colour') >= 0) { h.set('colour', false); }
+    if (h && off.indexOf('net') >= 0) { h.set('net', false); }
+    if (off.indexOf('nospell') >= 0) { pad.setAttribute('spellcheck', 'false'); pad.setAttribute('autocorrect', 'off'); }
+    if (off.indexOf('plainfont') >= 0) { d.head.appendChild(d.createElement('style')).textContent = '#pad, #pad * { font-family: Menlo, monospace !important; font-variation-settings: normal !important; font-feature-settings: normal !important; }'; }
+    if (h && off.indexOf('detach') >= 0) { ['replies', 'net', 'colour', 'motion', 'feeling'].forEach(function (o) { h.set(o, false); }); }
+    if (off.indexOf('glowstill') >= 0) { d.head.appendChild(d.createElement('style')).textContent = '.aura .glow { animation: none !important; }'; }
+    if (off.indexOf('noaura') >= 0) { d.head.appendChild(d.createElement('style')).textContent = '.aura { display: none !important; }'; }
+    if (off.indexOf('glowlayer') >= 0) { d.head.appendChild(d.createElement('style')).textContent = '.aura i { will-change: transform, opacity; }'; }
+    if (off.indexOf('stillall') >= 0) { d.getElementById('still-all').click(); }
+    if (off.indexOf('glide') >= 0) { d.head.appendChild(d.createElement('style')).textContent = '.hunch, .hunch * { transition: none !important; }'; }
+    pad.scrollIntoView({ block: 'center' });
+    pad.focus();
+    var r = d.createRange(), s = w.getSelection();
+    r.selectNodeContents(pad.lastElementChild); r.collapse(false); s.removeAllRanges(); s.addRange(r);
+    await sleep(1200);
+    var gb = w.Element.prototype.getBoundingClientRect, measuring = 0, calls = 0;
+    w.Element.prototype.getBoundingClientRect = function () { var t = w.performance.now(), q = gb.call(this); measuring += w.performance.now() - t; calls++; return q; };
+    var gaps = [], last = 0, going = true, keyAt = [], ends = [];
+    w.requestAnimationFrame(function f(t) { if (last) { gaps.push(t - last); ends.push(t); } last = t; if (going) { w.requestAnimationFrame(f); } });
+    await sleep(200);
+    var handlers = [], i, t0;
+    for (i = 0; i < TEXT.length; i++) {
+      t0 = w.performance.now();
+      keyAt.push(t0);
+      if (off.indexOf('quiet') < 0) { d.execCommand('insertText', false, TEXT.charAt(i)); }
+      handlers.push(w.performance.now() - t0);
+      await sleep(60);
+    }
+    await sleep(300);
+    going = false;
+    w.Element.prototype.getBoundingClientRect = gb;
+    gaps = gaps.slice(1); ends = ends.slice(1);
+    var longKeys = [];
+    gaps.forEach(function (g, q) {
+      if (g <= 20) { return; }
+      var k = -1; keyAt.forEach(function (kt, j) { if (kt < ends[q]) { k = j; } });
+      longKeys.push(Math.round(g) + 'ms after ' + (k < 0 ? 'no key' : JSON.stringify(TEXT.charAt(k)) + '#' + k));
+    });
+    var sum = function (a) { return a.reduce(function (x, y) { return x + y; }, 0); };
+    var res = { name: name, frames: gaps.length, longest: Math.round(Math.max.apply(null, gaps)), mean: +(sum(gaps) / gaps.length).toFixed(1),
+      over20: gaps.filter(function (g) { return g > 20; }).length, over34: gaps.filter(function (g) { return g > 34; }).length,
+      keyMs: +(sum(handlers) / handlers.length).toFixed(1), keyMax: Math.round(Math.max.apply(null, handlers)),
+      measureMsPerKey: +(measuring / TEXT.length).toFixed(1), callsPerKey: +(calls / TEXT.length).toFixed(1),
+      tone: d.documentElement.getAttribute('data-tone'), longKeys: longKeys };
+    log(JSON.stringify(res));
+    return res;
+  }
+  // What one reading costs with the page laid out already, and with the page changed just before
+  // (as a key leaves it): the difference is the page's own layout, which the reading forces.
+  async function parts() {
+    var w = await load(), d = w.document, H = w.Hunch, heard = d.getElementById('heard'), pad = d.getElementById('pad');
+    var hold = d.getElementById('hold');
+    if (hold && hold.getAttribute('aria-pressed') !== 'true') { hold.click(); }
+    pad.scrollIntoView({ block: 'center' });
+    await sleep(1500);
+    var res = {}, n = 24, i, t, base = 'I am so happy today, what a day this is ';
+    function time(label, dirty, fn) {
+      var sum = 0;
+      for (i = 0; i < n; i++) {
+        var text = base + 'word' + label.length + 'x' + i + Math.random().toString(36).slice(2, 6);
+        if (dirty) { pad.lastElementChild.textContent = text; }
+        else { d.body.getBoundingClientRect(); }
+        t = w.performance.now(); fn(text); sum += w.performance.now() - t;
+      }
+      res[label] = +(sum / n).toFixed(2);
+    }
+    time('page layout alone', true, function () { d.body.getBoundingClientRect(); });
+    time('sums, page clean', false, function (s) { H.net.sums(s); });
+    time('sums, page changed', true, function (s) { H.net.sums(s); });
+    time('reply, page clean', false, function (s) { H.read(s); });
+    time('feel, page clean', false, function (s) { H.feel(s); });
+    log('parts: ' + JSON.stringify(res));
+    return res;
+  }
+  // Which readings a key makes: each measurement is put down to its bench (by what the bench's
+  // spans are set to), and a reading is counted at its bench's first span.  For three keys, the
+  // texts the sums bench read are kept.
+  async function who(hideFigure) {
+    var w = await load(), d = w.document, pad = d.getElementById('pad');
+    var hold = d.getElementById('hold');
+    if (hold && hold.getAttribute('aria-pressed') !== 'true') { hold.click(); }
+    if (hideFigure) { d.getElementById('fig').style.display = 'none'; }
+    pad.scrollIntoView({ block: 'center' });
+    pad.focus();
+    var r = d.createRange(), s = w.getSelection();
+    r.selectNodeContents(pad.lastElementChild); r.collapse(false); s.removeAllRanges(); s.addRange(r);
+    await sleep(1200);
+    var gb = w.Element.prototype.getBoundingClientRect, counts = {}, texts = [], keyAt = -1;
+    function kind(el) {
+      var p = el.parentNode, v = el.style.fontVariationSettings || '';
+      if (!p || !p.style || p.getAttribute('aria-hidden') !== 'true') { return 'page'; }
+      if (/NSUM/.test(v)) { return 'sums'; }
+      if (/NNON|NH01/.test(v)) { return 'tones'; }
+      if (/PROB/.test(v) && p.children.length > 20) { return 'reply'; }
+      if (/PROB/.test(v)) { return 'feel or looks'; }
+      return p.children.length === 5 ? 'looks' : 'other bench';
+    }
+    w.Element.prototype.getBoundingClientRect = function () {
+      var k = kind(this);
+      if (this.parentNode && this === this.parentNode.firstElementChild || k === 'page') {
+        counts[k] = (counts[k] || 0) + 1;
+        if (k === 'sums' && keyAt >= 10 && keyAt < 13) { texts.push(keyAt + ': ' + this.textContent); }
+      }
+      return gb.call(this);
+    };
+    for (var i = 0; i < TEXT.length; i++) { keyAt = i; d.execCommand('insertText', false, TEXT.charAt(i)); await sleep(60); }
+    keyAt = -1;
+    await sleep(300);
+    w.Element.prototype.getBoundingClientRect = gb;
+    Object.keys(counts).forEach(function (k) { counts[k] = +(counts[k] / TEXT.length).toFixed(2); });
+    var res = { name: 'who' + (hideFigure ? ', figure hidden' : ''), readingsPerKey: counts, sumsTexts: texts };
+    log(JSON.stringify(res));
+    return res;
+  }
+  for (var k = 0; k < ROUNDS; k++) {
+    for (var v = 0; v < VARIANTS.length; v++) {
+      statusEl.textContent = 'round ' + (k + 1) + ': ' + VARIANTS[v][0];
+      out.push(await run(VARIANTS[v][0], VARIANTS[v][1]));
+    }
+  }
+  statusEl.textContent = 'done';
+  await fetch('/report', { method: 'POST', body: JSON.stringify({ ua: navigator.userAgent, viewport: innerWidth + 'x' + innerHeight, dpr: devicePixelRatio, speed: out }) });
+})().catch(function (e) {
+  document.getElementById('status').textContent = 'failed: ' + e.message;
+  fetch('/report', { method: 'POST', body: JSON.stringify({ error: String(e && e.stack || e) }) });
+});
+</script>

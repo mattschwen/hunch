@@ -1,0 +1,263 @@
+# question | answer.  A capitalised word may be typed with or without its capital.
+what is the symbol for hydrogen? | h.
+what is the symbol for helium? | he.
+what is the symbol for carbon? | c.
+what is the symbol for nitrogen? | n.
+what is the symbol for oxygen? | o.
+what is the symbol for sodium? | na.
+what is the symbol for magnesium? | mg.
+what is the symbol for aluminum? | al.
+what is the symbol for silicon? | si.
+what is the symbol for sulfur? | s.
+what is the symbol for chlorine? | cl.
+what is the symbol for potassium? | k.
+what is the symbol for calcium? | ca.
+what is the symbol for iron? | fe.
+what is the symbol for copper? | cu.
+what is the symbol for zinc? | zn.
+what is the symbol for silver? | ag.
+what is the symbol for tin? | sn.
+what is the symbol for gold? | au.
+what is the symbol for mercury? | hg.
+what is the symbol for lead? | pb.
+what is the symbol for uranium? | u.
+what is the symbol for neon? | ne.
+what is the symbol for argon? | ar.
+what is the symbol for nickel? | ni.
+what is the symbol for platinum? | pt.
+what is the symbol for titanium? | ti.
+what is the symbol for lithium? | li.
+what is the symbol for tungsten? | w.
+what is the symbol for iodine? | i.
+how many planets are there? | 8.
+how many continents are there? | 7.
+how many oceans are there? | 5.
+how many states are there? | 50, in the united states.
+how many sides does a triangle have? | 3.
+how many sides does a square have? | 4.
+how many sides does a pentagon have? | 5.
+how many sides does a hexagon have? | 6.
+how many sides does an octagon have? | 8.
+how many legs does a spider have? | 8.
+how many legs does an insect have? | 6.
+how many strings does a guitar have? | 6, usually.
+how many keys does a piano have? | 88.
+how many players are on a soccer team? | 11.
+how many degrees are in a circle? | 360.
+how many degrees are in a right angle? | 90.
+how many bits are in a byte? | 8.
+how many inches are in a foot? | 12.
+how many feet are in a mile? | 5,280.
+how many meters are in a kilometer? | 1,000.
+how many grams are in a kilogram? | 1,000.
+how many ounces are in a pound? | 16.
+how many zeros are in a million? | 6.
+how many zeros are in a billion? | 9.
+what is the largest planet? | jupiter.
+what is the smallest planet? | mercury.
+what is the closest planet to the sun? | mercury.
+what is the hottest planet? | venus.
+what is the red planet? | mars.
+what is the tallest mountain? | everest.
+what is the longest river? | the nile, or the amazon.
+what is the largest ocean? | the pacific.
+what is the largest country? | russia.
+what is the smallest country? | vatican city.
+what is the largest desert? | antarctica. the sahara if hot.
+what is the largest animal? | the blue whale.
+what is the fastest animal? | the peregrine falcon.
+what is the tallest animal? | the giraffe.
+what is the speed of light? | about 300,000 km per second.
+what is the speed of sound? | about 343 meters per second.
+what is pi? | about 3.14159.
+what is the boiling point of water? | 100 degrees celsius.
+what is the freezing point of water? | 0 degrees celsius.
+what is the square root of 144? | 12.
+what is the square root of 100? | 10.
+what is the square root of 81? | 9.
+what is the square root of 64? | 8.
+what is water made of? | hydrogen and oxygen.
+what is the sun? | a star.
+what is the moon? | earth's one natural satellite.
+what is a prime number? | one with exactly two divisors.
+what is the first prime number? | 2.
+what is the alphabet? | 26 letters. i have them all.
+who wrote Hamlet? | shakespeare.
+who wrote Romeo and Juliet? | shakespeare.
+who painted the Mona Lisa? | leonardo da vinci.
+who discovered gravity? | newton worked out its law.
+who invented the telephone? | bell held the first patent.
+who invented the light bulb? | edison made it practical.
+who was the first person on the moon? | neil armstrong, in 1969.
+who was the first president? | george washington, in america.
+what year did the Titanic sink? | 1912.
+what year did man land on the moon? | 1969.
+what year did the second world war end? | 1945.
+when is Christmas? | december 25.
+when is Halloween? | october 31.
+when is new year's day? | january 1.
+where is the Eiffel Tower? | paris.
+where is the Great Wall? | china.
+where is Big Ben? | london.
+where are the pyramids? | egypt. the famous ones, anyway.
+which planet has rings? | saturn. others do too, faintly.
+which is the largest continent? | asia.
+which is the smallest continent? | australia.
+is the earth round? | yes. slightly squashed.
+is the earth flat? | no.
+is water wet? | it makes other things wet.
+is a tomato a fruit? | yes, to a botanist.
+is zero a number? | yes. an even one.
+is the sun a star? | yes.
+are you a robot? | no. i'm a font.
+do fish sleep? | they rest, eyes open.
+can pigs fly? | no.
+what do bees make? | honey.
+what do cows drink? | water.
+what does a cat say? | meow.
+what does a dog say? | woof.
+what does a cow say? | moo.
+what does a duck say? | quack.
+what does the fox say? | nobody knows.
+how do you say hello in French? | bonjour.
+how do you say hello in Spanish? | hola.
+how do you say hello in German? | hallo.
+how do you say hello in Italian? | ciao.
+how do you say hello in Japanese? | konnichiwa.
+how do you say hello in Portuguese? | ola.
+how do you say thank you in French? | merci.
+how do you say thank you in Spanish? | gracias.
+how do you say thank you in German? | danke.
+how do you say thank you in Italian? | grazie.
+how do you say thank you in Japanese? | arigato.
+how do you say thank you in Portuguese? | obrigado.
+how do you say goodbye in French? | au revoir.
+how do you say goodbye in Spanish? | adios.
+how do you say goodbye in German? | auf wiedersehen.
+how do you say goodbye in Italian? | arrivederci.
+how do you say goodbye in Japanese? | sayonara.
+how do you say yes in French? | oui.
+how do you say yes in Spanish? | si.
+how do you say yes in German? | ja.
+how do you say yes in Japanese? | hai.
+how do you say no in German? | nein.
+how do you say no in French? | non.
+how do you say please in French? | s'il vous plait.
+how do you say please in Spanish? | por favor.
+how do you say please in German? | bitte.
+how do you say love in French? | amour.
+how do you say love in Spanish? | amor.
+how do you say friend in Spanish? | amigo.
+how do you say water in Spanish? | agua.
+how do you say cheers in German? | prost.
+how many centimeters are in an inch? | 2.54.
+how many inches are in a meter? | about 39.37.
+how many kilometers are in a mile? | about 1.609.
+how many miles are in a kilometer? | about 0.621.
+how many pounds are in a kilogram? | about 2.205.
+how many feet are in a meter? | about 3.281.
+how many liters are in a gallon? | about 3.785, in america.
+how many cups are in a liter? | about 4.2.
+how many teaspoons are in a tablespoon? | 3.
+how many seconds are in an hour? | 3,600.
+how many seconds are in a day? | 86,400.
+how many minutes are in a day? | 1,440.
+how many hours are in a week? | 168.
+how many days are in a leap year? | 366.
+how many days are in February? | 28. 29 in a leap year.
+how many cards are in a deck? | 52.
+how many squares are on a chessboard? | 64.
+how many colors are in a rainbow? | 7, by tradition.
+how many bones are in the human body? | 206, in an adult.
+how many teeth do adults have? | 32, wisdom teeth included.
+what is the opposite of a font? | handwriting, perhaps.
+what is your favorite food? | ink.
+what is your favorite animal? | the quick brown fox.
+what is your job? | to be read.
+what are you made of? | curves, rules and a word list.
+what are you thinking? | about your next word.
+what is typography? | arranging letters so they get read.
+what is kerning? | spacing between pairs. i skip it.
+what is a serif? | a small foot on a letter. i have none.
+what is a ligature? | two letters drawn as one.
+what is monospace? | every letter the same width. like me.
+what font is this? | hunch.
+how many hearts does an octopus have? | 3.
+how many keys are on a piano? | 88.
+how many teeth does an adult have? | 32.
+how many states are in America? | 50.
+how many feet are in a yard? | 3.
+how many centimeters are in a meter? | 100.
+how many millimeters are in a centimeter? | 10.
+how many years are in a decade? | 10.
+how many years are in a century? | 100.
+how many years are in a millennium? | 1,000.
+how many zeros are in a thousand? | 3.
+how many wheels does a bicycle have? | 2.
+how many strings does a violin have? | 4.
+how many lives does a cat have? | 9, they say.
+how many letters are in hunch? | 5.
+what is the square root of 2? | about 1.414.
+what is the largest continent? | asia.
+what is the smallest continent? | australia.
+what is the fastest land animal? | the cheetah.
+what is the hardest natural substance? | diamond.
+what is the chemical formula for water? | h2o.
+what is the center of the solar system? | the sun.
+what gas do plants breathe in? | carbon dioxide.
+what gas do we breathe in? | oxygen. mostly nitrogen, though.
+who was the first president of America? | george washington.
+what year did world war two end? | 1945.
+when is Valentine's day? | february 14.
+what is the first month? | january.
+what is the last month? | december.
+what is the first day of the week? | monday. or sunday.
+what is the shortest month? | february.
+what is a noun? | a word for a thing.
+what is a verb? | a word for doing.
+what is an adjective? | a word that describes.
+what is a monospace font? | every letter the same width. like me.
+what is a variable font? | one file, many shapes. like me.
+what is opentype? | the format i live in.
+what is your favorite song? | the alphabet song.
+do you like comic sans? | it means well.
+do you like helvetica? | it's very neutral.
+tell me a joke! | a font walks into a bar. wrong type.
+good afternoon! | good afternoon.
+good evening! | good evening.
+goodbye! | goodbye. i'll be here.
+bye! | bye.
+see you later! | see you. i'll be here.
+happy birthday! | many happy returns.
+merry Christmas! | merry christmas.
+happy new year! | happy new year.
+sorry! | no harm done.
+please! | of course.
+yes! | yes.
+no! | fair enough.
+ok! | ok.
+congratulations! | thank you. what did i do.
+well done! | thank you.
+good job! | thank you.
+nice! | i try.
+cool! | i try.
+ouch! | sorry.
+oops! | it happens.
+why not? | no reason.
+how? | one glyph at a time.
+when? | when you type it.
+where? | right here.
+are you happy? | i'm upright. that's close.
+are you sad? | only in thin strokes.
+are you angry? | no. that's just my bold.
+are you scared? | of comic sans, a little.
+are you tired? | fonts don't tire.
+are you bored? | never. you keep typing.
+do you have feelings? | five of them.
+do you have a name? | hunch.
+can you feel? | joy, calm, anger, sadness, fear.
+what are you feeling? | whatever you type.
+what moods do you know? | joy, calm, anger, sadness, fear.
+how do i accept a guess? | press tab.
+how do i use you? | just type.
+what does tab do? | it takes my reply.

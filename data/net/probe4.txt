@@ -1,0 +1,45 @@
+# A fourth probe, written by hand on 1 December before the lessons in swearing were made, and kept sealed:
+# nobody looks at how the network reads any line of it until the final measurement.
+# a: hostile (swearing or an insult aimed at someone or something, in anger)
+# f: friendly or glad (swearing for joy, in admiration, between friends, as a fond tease)
+# o: other feelings with a swear word (fright, despair, hurry, relief, sarcasm)
+a	What the hell is happening you bitch!
+a	You absolute idiot, you deleted the whole folder.
+a	Screw you and your stupid rules.
+a	This fucking printer jammed again.
+a	Get your shit together, I am done covering for you.
+a	Who the hell parks like that, you jackass?
+a	I am so pissed off at my landlord right now.
+a	Shut up, you have no idea what you are talking about, moron.
+a	This bullshit meeting could have been an email.
+a	My boss is a complete prick and everyone knows it.
+a	Stop texting me, you lying bastard.
+a	The bloody train is late again and nobody cares.
+a	Damn it, the app crashed and took my notes with it.
+a	You are such a jerk for saying that to her.
+f	Holy shit, we actually won the final!
+f	Fuck yes, I got the job!
+f	Damn, that was the best pizza I have ever had.
+f	Hell yeah, see you at the beach tomorrow.
+f	You lucky bastard, enjoy the holiday.
+f	Shut up, that is amazing news, congrats!
+f	This song is so fucking good, play it again.
+f	Oh my god you idiot, I love you, happy birthday.
+f	Shit, you look great in that suit.
+f	Damn right we are celebrating tonight.
+f	That was a badass move on the dance floor.
+f	Bloody brilliant work on the report, thank you.
+o	Oh shit, I think someone is in the house.
+o	Fuck, the test results came back and it is bad.
+o	Shit shit shit, the flight leaves in twenty minutes.
+o	Damn, I really miss her today.
+o	Thank fuck, the dog is home and safe.
+o	Oh great, another fucking Monday, just what I needed.
+o	Crap, I left the stove on, I need to go back now.
+o	Wow, thanks for nothing, you useless piece of crap app.
+o	I feel like shit and I just want to sleep for a week.
+o	Holy crap, that car nearly hit us.
+o	Hurry the hell up, the shop closes in five minutes.
+o	Phew, thank god, I thought I had lost my damn passport.
+o	Lovely, the bloody heating broke on the coldest night of the year.
+o	Everything is shit lately and I do not know what to do.

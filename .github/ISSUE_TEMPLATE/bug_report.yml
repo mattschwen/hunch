@@ -1,0 +1,55 @@
+name: Bug report
+description: Something the font, the script or a page does wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. A short text that shows the problem is the most useful thing you can give us.
+        Please do not paste an API key or anything private.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you typed, what Hunch did, and what you expected instead.
+      placeholder: |
+        I typed "thank y" and the reply was ... where I expected "ou for".
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - The website (hunch-ebon.vercel.app)
+        - My own page with hunch.js
+        - My own page, font only (no script)
+        - The font installed in an app
+        - Building or testing from source
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser or app, and its version
+      placeholder: Safari 26.1 on iPhone, Chrome 158 on Windows 11, TextEdit on macOS 27.3 ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Hunch version
+      description: The font's version (the specimen page shows it), or the commit if you built it.
+      placeholder: "5.71"
+  - type: textarea
+    id: netcheck
+    attributes:
+      label: net-check.html (if the tones look wrong)
+      description: Open net-check.html in the same browser and paste its first lines.
+      render: text
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Screenshots, console errors, steps to reproduce.

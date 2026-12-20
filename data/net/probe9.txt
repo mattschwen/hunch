@@ -1,0 +1,158 @@
+# A ninth probe, written by hand on 7 December before any lesson of the tenth round was written or scored.  It was
+# asked for by a line the owner typed into the website, "This is a test, why is this showing up as anger? I love you!",
+# which the network read as anger, 73 out of 100.  Three things were wrong there, and each has lines here with a
+# control beside it that should still read as it did:
+# n: a tone is named and not felt   f: a tone word, felt (control)
+# q: a plain or curious question that opens as a complaint might   c: a complaint that is a question (control)
+# t: a question or a plain remark, and then something warm, meant   x: a complaint, and then mock praise (control)
+# Not sealed: it is the measure of this round, read before the round and after it.
+n	why is this showing up as anger?
+n	it says anger but I am not angry at all
+n	the meter says sad for some reason
+n	is that word joy or calm?
+n	how do you spell furious?
+n	the page turned red and said anger
+n	what does the fear bar mean?
+n	it reads my line as sarcasm
+n	anger is the third one on the list
+n	she asked me what angry means in french
+n	the label on this one says sadness
+n	does the font have a setting for joy?
+n	I am testing the word angry
+n	which colour stands for fear?
+n	the song is called happy
+n	it marked the sentence as urgent
+n	he plays a sad clown in the film
+n	type the word scared and see what it does
+n	the chart has anger in red and calm in green
+n	is worried spelled with two r's?
+n	that emoji is the angry one
+n	the book has a chapter on grief and anger
+n	calm is the green line, right?
+n	why does it say fear here?
+n	my test line came out as joy
+n	the word hate is on the vocabulary list
+n	what tone is this supposed to be?
+n	the angry face button is next to the sad one
+n	we studied anger and fear in class today
+n	does it know the word furious?
+n	I typed happy and nothing changed
+n	it thinks this sentence is sad
+n	the teacher wrote angry on the board
+n	there is a slider for sarcasm
+f	I am so angry right now
+f	this makes me furious
+f	I'm really sad today
+f	I am scared of what comes next
+f	so happy for you!
+f	I feel calm at last
+f	I'm worried about mum
+f	I hate this so much
+f	we are so excited!
+f	he made me so mad
+f	I am terrified
+f	honestly I'm just sad about it
+f	I love this so much
+f	feeling really anxious tonight
+f	this is such a joy
+f	I'm fed up and angry
+q	why is this blue?
+q	why is this one bigger than the others?
+q	why is the sky darker in winter?
+q	why is this showing twice?
+q	why does it do that?
+q	why is this here?
+q	is this the right page?
+q	is this yours?
+q	is this a new version?
+q	why is there a line under it?
+q	how come it moves?
+q	why does the letter change shape?
+q	what is this for?
+q	why is this called a hunch?
+q	why is the text grey?
+q	is this working the way it should?
+q	why did it pick that word?
+q	why are there two of them?
+q	what is this showing me?
+q	why is it bold now?
+q	is this on?
+q	why does this one have a dot?
+q	how come the number went up?
+q	why is this in italics?
+q	is this what you meant?
+q	why was it moved to tuesday?
+q	why do the letters lean?
+q	is this still open?
+q	why is this the default?
+q	what is this button?
+q	why is it called that?
+q	is this the latest one?
+q	why is the first one red?
+q	why would it guess that?
+c	why is this so slow?
+c	why is this still broken?
+c	why does this keep happening to me?
+c	why is nobody answering?
+c	why is it always me who cleans up?
+c	is this some kind of joke?
+c	why can't you just listen?
+c	how come I always get blamed?
+c	why is this taking forever?
+c	why does it never work when I need it?
+c	is this seriously the best you can do?
+c	why are you ignoring me?
+c	what is this mess?
+c	why would you do that to me?
+c	why is the bill wrong again?
+c	why do I even bother?
+t	This is a test, why is this showing up as anger? I love you!
+t	why is this showing up as anger? I love you!
+t	is this on? I love it
+t	what is this? it looks great!
+t	why does it do that? so cool
+t	how does this work? I love it already
+t	is this the new one? it's lovely
+t	just testing. I love you!
+t	this is a test. you are the best!
+t	why is it purple? I really like it
+t	what did you make? this is wonderful
+t	is this yours? it's beautiful
+t	how did you do this? I'm so impressed
+t	why is this so good? I love it!
+t	this is only a test, love you lots
+t	is that you? so happy to see you!
+t	where did you find this? thank you so much!
+t	what is this font? it makes me smile
+t	does it read my mood? that's amazing
+t	why are the letters moving? I love that
+t	who made this? it's brilliant
+t	is this live? so excited!
+t	testing one two three. love you guys!
+t	what does this button do? oh that's lovely
+t	how is it this fast? great work
+t	is it meant to do that? I like it a lot
+t	why did nobody tell me about this? it's great!
+t	is this for me? you're so kind
+t	can it really do sums? that's so clever
+t	what is happening? I can't stop smiling
+t	did you write this? I'm proud of you
+t	is this the surprise? I love you so much!
+t	why is it glowing? how pretty
+t	just a test, nothing wrong, I love you
+x	why is this broken again? I love it.
+x	is this a joke? great work everyone.
+x	why is it down again? fantastic.
+x	you forgot again? I love that for me.
+x	why is nobody here? what a great team.
+x	another delay? wonderful.
+x	is this the third time today? brilliant.
+x	why did I even ask? thanks a lot.
+x	it crashed again? love that.
+x	still no answer? so helpful.
+x	why is it always late? I just love waiting.
+x	the printer died again? perfect timing.
+x	you lost my order? amazing service.
+x	why do I bother? great job as usual.
+x	is this cold again? lovely.
+x	no signal again? best network ever.

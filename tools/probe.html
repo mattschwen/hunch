@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hunch probe</title>
+<style>
+/* The test page of tools/probe.mjs.  It loads each page of the site into the frame below and checks
+   it from the inside, in whatever browser opened it, then posts what it found to the server. */
+body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: #fff; color: #111; }
+header { padding: 8px 12px; border-bottom: 1px solid #ccc; display: flex; gap: 1rem; justify-content: space-between; }
+#status { font-weight: 600; }
+#log { font: 12px/1.35 ui-monospace, Menlo, monospace; white-space: pre-wrap; max-height: 28vh; overflow: auto; margin: 0; padding: 6px 12px; border-bottom: 1px solid #ccc; }
+iframe { display: block; border: 0; width: min(1200px, 100vw); height: 900px; }
+@media (max-width: 700px) { iframe { height: 70vh; } }
+</style>
+</head>
+<body>
+<header><span id="status">Starting</span><span id="count"></span></header>
+<pre id="log"></pre>
+<iframe id="f" title="The page under test"></iframe>
+<script>
+(async function () {
+  var frame = document.getElementById('f'), logEl = document.getElementById('log'), statusEl = document.getElementById('status');
+  var results = [], errors = [], support = {}, phone = window.innerWidth < 700;
+  function log(s) { logEl.textContent += s + '\n'; logEl.scrollTop = 1e9; }
+  // A browser stops drawing a window that is hidden or covered: then nothing glides or moves, and
+  // a check of motion says nothing.  Each result says if the window was hidden at any time before it.
+  var hiddenAt = 0;
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { hiddenAt++; } });
+  function check(name, pass, detail) {
+    if (hiddenAt) { detail = String(detail) + ' [the window had been hidden ' + hiddenAt + ' times by then]'; }
+    results.push({ name: name, ok: !!pass, detail: String(detail) });
+    log((pass ? 'ok   ' : 'FAIL ') + name + ': ' + detail);
+    document.getElementById('count').textContent = results.filter(function (r) { return !r.ok; }).length + ' failed of ' + results.length;
+  }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function guard(name, fn) {                 // a check that throws is a failed check, and the rest go on
+    return Promise.resolve().then(fn).catch(function (e) { check(name, false, 'threw: ' + (e && e.message || e)); });
+  }
+  async function load(path, wait) {
+    statusEl.textContent = 'Loading ' + path;
+    await new Promise(function (r) { frame.onload = r; frame.src = path + (path.indexOf('?') < 0 ? '?' : '&') + 'probe=' + Date.now(); });
+    var w = frame.contentWindow;
+    w.addEventListener('error', function (e) { errors.push(path + ': ' + (e.message || e.type)); });
+    w.addEventListener('unhandledrejection', function (e) { errors.push(path + ': ' + String(e.reason)); });
+    if (w.Hunch && w.Hunch.ready) { await w.Hunch.ready; }
+    await sleep(wait || 2500);
+    statusEl.textContent = 'Checking ' + path;
+    return w;
+  }
+  function select(w, node, collapse) {
+    var r = w.document.createRange(), s = w.getSelection();
+    r.selectNodeContents(node);
+    if (collapse) { r.collapse(false); }
+    s.removeAllRanges();
+    s.addRange(r);
+  }
+  function replaceLine(w, ed, line, text) { ed.focus(); select(w, line); w.document.execCommand('insertText', false, text); }
+  async function typeInto(w, text, gap) {
+    for (var i = 0; i < text.length; i++) { note = 'key ' + i + ' of ' + text.length; w.document.execCommand('insertText', false, text.charAt(i)); await sleep(gap); }
+    note = 'after the last key';
+  }
+  // Frames over ms, and for the longest: how long the script spent measuring in it (each measurement
+  // may lay the page out), and what was going on (the note: the key being typed, say).
+  var note = '';
+  function frames(w, ms) {
+    var gb = w.Element.prototype.getBoundingClientRect, spent = 0, calls = 0;
+    w.Element.prototype.getBoundingClientRect = function () { var t = w.performance.now(), r = gb.call(this); spent += w.performance.now() - t; calls++; return r; };
+    return new Promise(function (res) {
+      var worst = 0, at = '', slow = 0, n = 0, last = 0, t0 = w.performance.now();
+      w.requestAnimationFrame(function f(t) {
+        var d = last && t - t0 > 250 ? t - last : 0;
+        if (d) { n++; if (d > worst) { worst = d; at = 'measuring ' + Math.round(spent) + ' ms in ' + calls + ' calls, ' + note; } if (d > 50) { slow++; } }
+        spent = 0; calls = 0; last = t;
+        if (t - t0 < ms) { w.requestAnimationFrame(f); }
+        else { w.Element.prototype.getBoundingClientRect = gb; res({ worst: Math.round(worst), at: at, slow: slow, fps: Math.round(1000 * n / (t - t0 - 250)) }); }
+      });
+    });
+  }
+  function rows(w, node) {
+    var r = w.document.createRange(), tops = {};
+    r.selectNodeContents(node);
+    Array.prototype.forEach.call(r.getClientRects(), function (q) { if (q.width > 0) { tops[Math.round(q.top)] = 1; } });
+    return Object.keys(tops).length;
+  }
+  function most(w, sel) {
+    return Math.max.apply(null, [0].concat(Array.prototype.map.call(w.document.querySelectorAll(sel), function (e) { return parseFloat(w.getComputedStyle(e).opacity); })));
+  }
+  async function stepping(w, lines, ms) {    // how many of these lines changed their own settings over ms (the clock gives them numbers)
+    var before = lines.map(function (l) { return l.getAttribute('style') || ''; }), changed = lines.map(function () { return 0; }), t0 = Date.now();
+    while (Date.now() - t0 < ms) {
+      await sleep(100);
+      lines.forEach(function (l, i) { if ((l.getAttribute('style') || '') !== before[i]) { changed[i] = 1; } });
+    }
+    return changed.reduce(function (a, b) { return a + b; }, 0);
+  }
+
+  // ---- what this browser can do ----
+  var C = window.CSS && CSS.supports ? function (p, v) { return CSS.supports(p, v); } : function () { return false; };
+  support = {
+    colorMix: C('color', 'color-mix(in oklab, red, blue)'), registerProperty: !!(window.CSS && CSS.registerProperty),
+    individualTransforms: C('translate', '1px 1px'), containerQueries: C('container-type', 'inline-size'),
+    contentAltText: C('content', '"a" / ""'), fontVariation: C('font-variation-settings', '"wght" 400'),
+    textWrapBalance: C('text-wrap', 'balance'), resizeObserver: 'ResizeObserver' in window,
+    longAnimationFrame: !!(window.PerformanceObserver && PerformanceObserver.supportedEntryTypes && PerformanceObserver.supportedEntryTypes.indexOf('long-animation-frame') >= 0)
+  };
+  log('supports: ' + JSON.stringify(support));
+
+  // ---- the website ----
+  var w = await load('/index.html', 3000), d = w.document, H = w.Hunch;
+  check('the website loads with the font and the script', !!H && d.fonts.check('16px Hunch'), H ? 'font ' + (d.fonts.check('16px Hunch') ? 'loaded' : 'NOT loaded') : 'no Hunch on the page');
+  await guard('replies', function () {
+    var hold = d.getElementById('hold');
+    if (hold && hold.getAttribute('aria-pressed') !== 'true') { hold.click(); }       // the line at the top waits
+    var samples = [['who are you?', false, 'a font with a hunch.'], ['what is the capital of Peru?', false, 'lima.'], ['12 + 9 =', false, '21'],
+                   ['thank y', true, 'ou for'], ['I will definately', false, '→ definitely']];
+    var wrong = samples.filter(function (s) { return H.read(s[0], s[1]).trim() !== s[2]; }).map(function (s) { return s[0] + ' -> "' + H.read(s[0], s[1]).trim() + '"'; });
+    check('replies are read back from the font', wrong.length === 0, wrong.length ? wrong.join('; ') : samples.length + ' of ' + samples.length + ' as in HarfBuzz');
+    var m = H.mood(H.feel('I am so happy to see you'));
+    check('the word lists read a mood', m.mood === 'joy', 'joy ' + (m.strength || 0).toFixed(2));
+  });
+  await guard('the network', function () {
+    var net = H.net, s = net.sums('I am so happy to see you'), byScript = net.tones(s), byFont = net.fromFont(s), diff = null;
+    support.avar2 = net.applied();
+    if (byFont) { diff = Math.max.apply(null, byFont.map(function (v, j) { return Math.abs(v - byScript[j]); })); }
+    check('the network reads a line', net.trained() && s.some(Boolean) && byScript[0] > 0.3, 'joy ' + byScript[0].toFixed(2) + (byFont ? '; the font computes the tones itself (avar 2), within ' + diff.toFixed(4) + ' of the script' : '; this browser does not apply avar 2: the script computes the tones'));
+    if (byFont) { check('the font\'s tones agree with plain arithmetic', diff <= 0.002, diff.toFixed(4)); }
+  });
+  var pad = d.getElementById('pad');
+  await guard('motion', async function () {
+    pad.scrollIntoView({ block: 'center' });
+    await sleep(2500);
+    var moving = await stepping(w, Array.prototype.slice.call(pad.children), 1500);
+    check('lines in a mood move with the clock', moving > 0, moving + ' of ' + pad.children.length + ' lines stepped in 1.5 s');
+    var ink = Array.prototype.filter.call(pad.children, function (l) { return /color-mix/.test(l.style.color); }).length;
+    check('a line in a mood takes its colour into its ink', ink > 0, ink + ' lines');
+  });
+  await guard('typing', async function () {
+    pad.focus();
+    select(w, pad.lastElementChild, true);
+    var before = w.getComputedStyle(d.querySelector('.btn.go')).backgroundColor;
+    await sleep(800);                        // (focusing the pad scrolls, and on a phone brings up the keyboard: not typing)
+    note = 'before the first key';
+    var counting = frames(w, 3400);
+    await sleep(300);
+    await typeInto(w, ' I am so happy today, what a day this is', 60);
+    var F = await counting;
+    check('typing in the pad drops no frame', F.slow === 0, F.fps + ' frames a second, longest ' + F.worst + ' ms (' + F.at + ')');
+    await sleep(1500);
+    var root = d.documentElement, h1 = w.getComputedStyle(d.querySelector('h1')).fontVariationSettings;    // the large line is drawn by the line's own network
+    var after = w.getComputedStyle(d.querySelector('.btn.go')).backgroundColor;
+    check('the whole page takes the tone of the line', root.getAttribute('data-tone') === 'joy' && most(w, '.aura .wash') > 0 && most(w, '.aura .glow') > 0 && after !== before && /"NNON" 1|"NJOY" 0\.[1-9]/.test(h1),
+      'tone ' + root.getAttribute('data-tone') + ', wash ' + most(w, '.aura .wash') + ', glow ' + most(w, '.aura .glow') + ', button ' + before + ' to ' + after + ', large lines ' + h1.replace(/"/g, '').slice(0, 90));
+  });
+  await guard('read in pieces', function () {
+    // While typing, the script reads a line it read at the key before in two short pieces (netSums in
+    // dist/hunch.js).  The line just typed, as kept that way, must have the sums of the whole line.
+    var text = pad.lastElementChild.textContent.replace(/ /g, ' '), kept = H.net.sums(text).join(), whole = H.net.sums(text, true).join();
+    check('a typed line read in pieces has the sums of the whole line', text.length > 30 && kept === whole && /[1-9]/.test(whole),
+      '"' + text.slice(-36) + '": ' + (kept === whole ? 'the same' : kept + ' against ' + whole));
+  });
+  await guard('one reply', async function () {
+    // the font draws a one-row line's reply itself, in every browser: the script must not draw a second one
+    replaceLine(w, pad, pad.lastElementChild, 'who are you?');
+    await sleep(1200);
+    var one = pad.lastElementChild;
+    check('the script adds no second reply where the font draws one', rows(w, one) === 1 && !one.hasAttribute('data-hunch-said') && H.of(pad).reply().trim() === 'a font with a hunch.',
+      rows(w, one) + ' row; script-drawn reply: ' + (one.getAttribute('data-hunch-said') || 'none') + '; the font says "' + H.of(pad).reply().trim() + '"');
+  });
+  await guard('a split question', async function () {
+    var line = pad.lastElementChild;
+    replaceLine(w, pad, line, 'well then, tell me this: what is the capital of Peru?');
+    await sleep(1400);
+    line = pad.lastElementChild;
+    var n = rows(w, line), said = line.getAttribute('data-hunch-said'), drawn = w.getComputedStyle(line, '::after').content;
+    check('a question split over two rows has its reply drawn', n < 2 || (said === ' lima.' && /lima/.test(drawn)),
+      n < 2 ? 'on one row here (the font answers it itself)' : n + ' rows; the script says "' + said + '", drawn: ' + drawn);
+  });
+  await guard('colours', function () {
+    var root = d.documentElement, paper = function () { return w.getComputedStyle(root).getPropertyValue('--paper').trim(); };
+    var first = w.localStorage.getItem('hunch-colours') ? '' : '#170d1e';      // (nothing picked before: plum, whatever the system's scheme)
+    var p0 = paper();
+    d.querySelector('.sw[data-colours="night"]').click();
+    var p1 = paper();
+    d.querySelector('.sw[data-colours="white"]').click();
+    var p2 = paper();
+    check('a page starts in plum, and the other colour variations can be picked', (p0 === first || !first) && p1 === '#0b0f1f' && p2 === '#ffffff',
+      p0 + ' at first, night ' + p1 + ', white ' + p2);
+  });
+  await guard('memory', async function () {
+    await fetch('/mark?label=base');
+    var box = d.createElement('div');
+    box.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden';
+    d.body.appendChild(box);
+    for (var i = 0; i < 200; i++) {
+      var e = d.createElement('div');
+      e.style.fontFamily = 'Hunch';
+      e.style.fontVariationSettings = '"KICK" ' + ((i + 1) / 1009).toFixed(5);
+      e.textContent = 'I am so happy you came';
+      box.appendChild(e);
+    }
+    void box.offsetWidth;
+    await sleep(3000);
+    var m = await (await fetch('/mark?label=plus200')).json();
+    box.parentNode.removeChild(box);
+    if (m.base && m.plus200) { support.memory = ((m.plus200.mb - m.base.mb) / 200).toFixed(2) + ' MB an instance (' + m.base.mb + ' MB to ' + m.plus200.mb + ' MB)'; }
+  });
+
+  // ---- like water: a tone lands as a drop and spreads; the curves; a disclosure ----
+  // (src/follow.js and src/follow.css.  With less motion asked for on this machine the page lays no
+  // drop and nothing waits: then that is what is checked, and the result says so.)
+  var less = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  support.linearEasing = C('transition-timing-function', 'linear(0, 1)');
+  support.detailsContent = !!(window.CSS && CSS.supports && CSS.supports('selector(::details-content)'));
+  support.pageTransitions = 'CSSViewTransitionRule' in window;
+  support.lessMotion = less;
+  w = await load('/index.html', 3000); d = w.document;
+  // (a line with a mark that Safari would cut a word at: what the website reads for it is asked of the specimen below)
+  var FROWN = 'my flight got cancelled :(', frown = w.Hunch && w.Hunch.net ? w.Hunch.net.sums(FROWN, true).join(' ') : '';
+  await guard('like water', async function () {
+    var pad = d.getElementById('pad'), root = d.documentElement, aura = d.querySelector('.aura');
+    pad.scrollIntoView({ block: 'center' });
+    // a plain line, then a happy one -> what the page shows at the moment it takes the tone
+    async function lands() {
+      var seen = null, o, i;
+      pad.focus();
+      replaceLine(w, pad, pad.lastElementChild, 'the table is made of wood');
+      await sleep(2600);
+      o = new w.MutationObserver(function () {
+        var t = root.getAttribute('data-tone'), drop, p, link = null, ms = -1;
+        if (!t || seen) { return; }
+        drop = aura.querySelector('.wash.drop.spread'); p = pad.getBoundingClientRect();
+        Array.prototype.forEach.call(d.querySelectorAll('[style*="--wd"]'), function (e) {         // the part that waits longest and has a link in it
+          var a = e.querySelector('a'), v = a ? parseFloat(w.getComputedStyle(a).getPropertyValue('--wd')) : -1;
+          if (v > ms) { ms = v; link = a; }
+        });
+        seen = { tone: t, drop: drop ? drop.getAttribute('data-m') : '', el: drop, x: drop ? Math.round(parseFloat(drop.style.getPropertyValue('--x'))) : -1, y: drop ? Math.round(parseFloat(drop.style.getPropertyValue('--y'))) : -1,
+          pad: [p.left, p.top, p.right, p.bottom].map(Math.round), waits: d.querySelectorAll('[style*="--wd"]').length, wait: ms,
+          delay: link ? Math.round(1000 * Math.max.apply(null, w.getComputedStyle(link).transitionDelay.split(',').map(parseFloat))) : -1,
+          size: drop ? parseFloat(w.getComputedStyle(drop).scale) : 0 };
+      });
+      o.observe(root, { attributes: true, attributeFilter: ['data-tone'] });
+      replaceLine(w, pad, pad.lastElementChild, 'I am so happy to see you');
+      for (i = 0; i < 40 && !seen; i++) { await sleep(50); }
+      o.disconnect();
+      return seen;
+    }
+    var a = await lands(), grown = 0, far = 0;
+    if (a && a.el) { await sleep(400); far = parseFloat(a.el.style.getPropertyValue('--far')) || 0; grown = a.el.classList.contains('drop') ? parseFloat(w.getComputedStyle(a.el).scale) : 0; }
+    await sleep(2000);
+    var after = { drops: aura.querySelectorAll('.drop').length, waits: d.querySelectorAll('[style*="--wd"]').length, styled: aura.querySelectorAll('[style]').length, wash: most(w, '.aura .wash'), glow: most(w, '.aura .glow') };
+    var inPad = a && a.x >= a.pad[0] - 2 && a.x <= a.pad[2] + 2 && a.y >= a.pad[1] && a.y <= a.pad[3];
+    var clean = after.drops === 0 && after.waits === 0 && after.styled === 0 && after.wash > 0 && after.glow > 0;
+    if (less) {
+      check('a new tone lands as a drop where the writing is and spreads; the page waits for its edge, and nothing is left of it after', !!a && !a.drop && a.waits === 0 && clean,
+        'less motion is asked for on this machine: the tone ' + (a ? a.tone : 'none') + ' came at once, no drop, ' + (a ? a.waits : '?') + ' parts waiting; after: ' + JSON.stringify(after));
+    } else {
+      check('a new tone lands as a drop where the writing is and spreads; the page waits for its edge, and nothing is left of it after',
+        !!a && a.drop === a.tone && inPad && a.waits > 0 && Math.abs(a.delay - a.wait) <= 2 && grown > a.size + 0.5 && grown < far && clean,
+        !a ? 'the page took no tone' : 'a drop of ' + (a.drop || 'nothing') + ' at ' + a.x + ', ' + a.y + ' (the pad: ' + a.pad.join(', ') + '); ' + a.waits + ' parts waiting, the longest ' + a.wait + ' ms, which a link in it takes as a delay of ' + a.delay +
+          ' ms; the drop ' + a.size.toFixed(2) + ' times its size at first, ' + grown.toFixed(2) + ' after 0.4 s, of ' + far.toFixed(1) + '; after: ' + JSON.stringify(after));
+      d.getElementById('still-all').click();
+      var b = await lands();
+      d.getElementById('still-all').click();
+      check('stopped, the tone comes at once: no drop is laid and nothing waits', !!b && !!b.tone && !b.drop && b.waits === 0, b ? 'tone ' + b.tone + ', drop ' + (b.drop || 'none') + ', ' + b.waits + ' parts waiting' : 'the page took no tone');
+    }
+    var link = d.querySelector('main a:not(.btn)'), ink = w.getComputedStyle(link).transitionTimingFunction, corner = w.getComputedStyle(d.querySelector('pre')).transitionTimingFunction;
+    var fade = w.getComputedStyle(aura.querySelector('.wash')).transitionTimingFunction, mixed = w.getComputedStyle(root).getPropertyValue('--w-joy').trim();
+    check('colours arrive on the flowing curve, corners and the wash on the springs, and the inks mix in OKLab',
+      /cubic-bezier\(0\.16, 1, 0\.3, 1\)/.test(ink) && (support.linearEasing ? /linear\(/.test(corner) && /linear\(/.test(fade) : /cubic-bezier\(0\.3, 1\.3, 0\.5, 1\)/.test(corner) && /cubic-bezier\(0\.22, 1, 0\.36, 1\)/.test(fade)) && /^color-mix\(in oklab/.test(mixed) && support.colorMix,
+      'a link: ' + ink.slice(0, 40) + '; a corner: ' + corner.slice(0, 28) + '; the wash: ' + fade.slice(0, 28) + '; linear() ' + (support.linearEasing ? 'known' : 'not known: the curves it falls back to') + '; joy is ' + mixed.slice(0, 26));
+    // From one tone straight to another a colour goes by way of the hues between, and not through
+    // grey (src/follow.css): from sad to joy the button, a link and the line across the top are read
+    // at every frame.  A straight line through OKLab keeps a tenth to a fifth of the colour at the
+    // duller end; pulled towards the hue between, four tenths or more.  Then a turn cut short by the
+    // next: no step in a frame much larger than in a whole turn.
+    var follow = w.HunchFollow, tone = function (j) { var t = [0, 0, 0, 0, 0, 0, 0]; t[j] = 0.9; return t; };
+    function lin(c) { return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+    function lab(r, g, b) {
+      var l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+      return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s];
+    }
+    function colour(text) {                 // a computed colour -> OKLab
+      var n = (text.match(/-?\d*\.?\d+(e-?\d+)?%?/g) || []).map(function (x) { return /%$/.test(x) ? parseFloat(x) / 100 : parseFloat(x); });
+      if (/^oklab/.test(text)) { return [n[0], n[1], n[2]]; }
+      if (/^color\(srgb/.test(text)) { return lab(lin(n[0]), lin(n[1]), lin(n[2])); }
+      return lab(lin(n[0] / 255), lin(n[1] / 255), lin(n[2] / 255));
+    }
+    function chroma(x) { return Math.sqrt(x[1] * x[1] + x[2] * x[2]); }
+    function apart(x, y) { return Math.sqrt(Math.pow(x[0] - y[0], 2) + Math.pow(x[1] - y[1], 2) + Math.pow(x[2] - y[2], 2)); }
+    var things = { button: function () { return w.getComputedStyle(d.querySelector('.btn.go')).backgroundColor; },
+                   link: function () { return w.getComputedStyle(d.querySelector('.lede b')).color; },
+                   line: function () { return w.getComputedStyle(d.body, '::after').backgroundColor; } };
+    function shown() { var o = {}, k; for (k in things) { o[k] = colour(things[k]()); } return o; }
+    async function watch(ms, at, then) {
+      var rows = { button: [], link: [], line: [] }, t0 = performance.now(), done = !then, o, k;
+      while (performance.now() - t0 < ms) {
+        await Promise.race([new Promise(w.requestAnimationFrame), sleep(120)]);          // (a hidden window draws no frames: do not wait for one for ever)
+        if (!done && performance.now() - t0 > at) { done = true; then(); }
+        o = shown(); for (k in o) { rows[k].push(o[k]); }
+      }
+      return rows;
+    }
+    function least(row) { return Math.min.apply(null, row.map(chroma)); }
+    function step(row) { var m = 0, i; for (i = 1; i < row.length; i++) { m = Math.max(m, apart(row[i], row[i - 1])); } return m; }
+    follow.set(null); await sleep(1500);
+    follow.set(tone(3)); await sleep(3200);
+    var sad = shown();
+    follow.set(tone(0));
+    var one = await watch(3200), joy = shown();
+    follow.set(tone(3));
+    var two = await watch(3200, 120, function () { follow.set(tone(1)); }), calm = shown(), kept = {}, onWay = 0, k;
+    follow.set(null);
+    for (k in things) { kept[k] = +(least(one[k]) / Math.min(chroma(sad[k]), chroma(joy[k]))).toFixed(2); }
+    one.line.forEach(function (x) { if (apart(x, sad.line) > 0.02 && apart(x, joy.line) > 0.02) { onWay++; } });
+    var can = root.classList.contains('turns'), arrived = apart(one.line[one.line.length - 1], joy.line) < 0.004 && apart(two.line[two.line.length - 1], calm.line) < 0.004, jump = step(two.line) / (step(one.line) || 1);
+    var said = 'from sad to joy, of the colour at the duller end: the button keeps ' + kept.button + ', the words in the accent ' + kept.link + ', the line across the top ' + kept.line + ' (' + onWay + ' frames seen on the way); cut short by another turn, the largest step in a frame is ' + jump.toFixed(2) + ' times that of a whole turn';
+    if (less) {
+      check('from one tone straight to another a colour goes by way of the hues between, and not through grey', arrived, 'less motion is asked for on this machine: the colours change at once; ' + said);
+    } else if (!can) {
+      check('from one tone straight to another a colour goes by way of the hues between, and not through grey', arrived && onWay >= 3, 'this browser cannot glide a value of a page\'s own: the colour takes its straight line, as before; ' + said);
+    } else {
+      check('from one tone straight to another a colour goes by way of the hues between, and not through grey',
+        arrived && onWay >= 3 && kept.button >= 0.4 && kept.link >= 0.4 && kept.line >= 0.4 && jump < 3, said + (onWay < 3 ? ' [the turn was not seen on the way: was the window hidden?]' : ''));
+    }
+    var det = d.querySelector('details'), sum = det.querySelector('summary');
+    det.scrollIntoView({ block: 'center' });
+    await sleep(400);
+    var h0 = det.getBoundingClientRect().height;
+    sum.click();
+    await sleep(150);
+    var mid = support.detailsContent ? parseFloat(w.getComputedStyle(det, '::details-content').opacity) : -1;
+    await sleep(900);
+    var h1 = det.getBoundingClientRect().height, inner = det.lastElementChild.getBoundingClientRect().height, full = support.detailsContent ? parseFloat(w.getComputedStyle(det, '::details-content').opacity) : 1, open = det.open;
+    sum.click();
+    await sleep(600);
+    var h2 = det.getBoundingClientRect().height;
+    check('a disclosure opens to its whole height (fading in where the browser can) and closes to what it was', open && !det.open && h1 > h0 + 20 && inner > 0 && full > 0.99 && Math.abs(h2 - h0) < 1.5,
+      Math.round(h0) + ' px closed, ' + Math.round(h1) + ' px open, ' + Math.round(h2) + ' px closed again; ' + (support.detailsContent ? 'its content at ' + mid.toFixed(2) + ' of full strength 0.15 s after the click, ' + full.toFixed(2) + ' when open' : 'this browser does not know ::details-content: it opens at once'));
+  });
+
+  // ---- Hunch Notes ----
+  w = await load('/notes.html', 3000); d = w.document; H = w.Hunch;
+  await guard('notes', async function () {
+    var ed = d.getElementById('ed'), first = ed.firstElementChild || ed;
+    replaceLine(w, ed, first, 'who are you?');
+    await sleep(800);
+    var r = H.of(ed).reply().trim();
+    check('notes: a line gets its reply', r === 'a font with a hunch.', '"' + r + '"');
+    replaceLine(w, ed, ed.firstElementChild || ed, 'I am so happy to see you');
+    await sleep(1600);
+    var root = d.documentElement, h1 = w.getComputedStyle(d.querySelector('h1')).fontFeatureSettings;
+    check('notes: the whole page takes the tone of the line', root.getAttribute('data-tone') === 'joy' && most(w, '.aura .wash') > 0 && most(w, '.aura .glow') > 0 && /ss1\d|ss20/.test(h1),
+      'tone ' + root.getAttribute('data-tone') + ', wash ' + most(w, '.aura .wash') + ', glow ' + most(w, '.aura .glow') + ', name ' + h1.replace(/"/g, ''));
+  });
+
+  // ---- the specimen ----
+  w = await load('/specimen.html', 3500); d = w.document;
+  await guard('specimen', async function () {
+    var sheet = d.querySelector('.sheet');
+    check('specimen: loads with the font, in its frame', !!sheet && sheet.offsetWidth > 280 && d.fonts.check('16px Hunch'), sheet ? sheet.offsetWidth + ' px wide' : 'no frame');
+    var spad = d.getElementById('pad');
+    spad.scrollIntoView({ block: 'center' });
+    await sleep(2500);
+    var moving = await stepping(w, Array.prototype.slice.call(spad.querySelectorAll('.ln')), 1500);
+    check('specimen: lines in a mood move', moving > 0, moving + ' of ' + spad.querySelectorAll('.ln').length + ' lines stepped in 1.5 s');
+    var ln = spad.querySelector('.ln');
+    replaceLine(w, spad, ln, 'I am so happy to see you');
+    await sleep(1800);
+    var root = d.documentElement, mark = w.getComputedStyle(d.querySelector('.sheet')).getPropertyValue('--mark').trim(), word = w.getComputedStyle(d.querySelector('.wordmark')).fontFeatureSettings;
+    check('specimen: the whole page takes the tone of the line', root.getAttribute('data-tone') === 'joy' && most(w, '.aura .wash') > 0 && most(w, '.aura .glow') > 0 && /ss1\d|ss20/.test(word) && (/ss02/.test(word) || (root.classList.contains('hunch-plain-glyphs') && /cv01/.test(word))),
+      'tone ' + root.getAttribute('data-tone') + ', wash ' + most(w, '.aura .wash') + ', glow ' + most(w, '.aura .glow') + ', accent ' + mark + ', name ' + word.replace(/"/g, ''));
+    // The specimen has a script of its own, with benches of its own.  It writes the sums it measures
+    // onto the line (--n1 and on): for a line with ":(" in it they must be the website's.
+    replaceLine(w, spad, spad.querySelector('.ln'), FROWN);
+    await sleep(900);
+    var fl = spad.querySelector('.ln'), own = [], q;
+    for (q = 1; q <= frown.split(' ').length; q++) { own.push(parseInt(fl.style.getPropertyValue('--n' + q) || '0', 10)); }
+    check('specimen: a line with ":(" in it gets the sums the website reads for it', own.join(' ') === frown && /[1-9]/.test(frown), 'the specimen ' + own.join(' ') + '; the website ' + frown);
+  });
+
+  // ---- the network check ----
+  w = await load('/net-check.html', 500); d = w.document;
+  await guard('network check', async function () {
+    var text = '', m = null;
+    for (var i = 0; i < 120 && !m; i++) { await sleep(500); text = d.body.innerText.replace(/\s+/g, ' '); m = /(\d+) of (\d+) lines give exactly/.exec(text); }
+    var applied = /does not apply version 2/.test(text) ? 'no' : /applies version 2/.test(text) ? 'yes' : '?';
+    var worst = /largest difference from the reference[^0-9]*([0-9.]+)/.exec(text);
+    check('network check: the font and plain arithmetic agree', !!m && m[1] === m[2], (m ? m[0] : 'no result') + '; avar 2 applied: ' + applied + (worst ? '; largest difference ' + worst[1] : ''));
+  });
+
+  // ---- the example ----
+  w = await load('/dist/example.html', 2500); d = w.document;
+  check('the example page loads with the script', !!w.Hunch && d.fonts.check('16px Hunch'), w.Hunch ? 'yes' : 'no Hunch');
+
+  check('no script errors on any page', errors.length === 0, errors.length ? errors.slice(0, 4).join('; ') : 'none');
+  log('support: ' + JSON.stringify(support));
+  var report = { ua: navigator.userAgent, phone: phone, viewport: window.innerWidth + 'x' + window.innerHeight, support: support, results: results };
+  // Last, the change from one page of the site to the next, which only a visit shows.  This window
+  // goes to the home page and on by the site's own links, as a reader would; tools/probe-walk.js,
+  // which the probe's server adds to each page, notes what the browser did and sends the report.
+  if (/[?&]walk=0/.test(location.search)) {
+    statusEl.textContent = 'Done';
+    await fetch('/report', { method: 'POST', body: JSON.stringify(report) });
+  } else {
+    statusEl.textContent = 'Walking from page to page';
+    try {
+      sessionStorage.setItem('hunch-probe', JSON.stringify({ report: report, route: ['guide.html', 'specimen.html', 'index.html'], hops: [], less: less, hidden: hiddenAt }));
+      location.href = '/index.html';
+    } catch (e) {
+      check('from one page of the site to the next', false, 'the walk could not start: ' + e.message);
+      await fetch('/report', { method: 'POST', body: JSON.stringify(report) });
+    }
+  }
+  log('reported');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Python 3.10 or newer.  Tested with Python 3.12 and the versions in brackets.
+fonttools>=4.60         # (4.69.1) builds the font, avar version 2 and all
+brotli>=1.1             # (1.2.1) WOFF2
+skia-pathops>=0.8       # (0.9.2) removes overlaps from the outlines
+uharfbuzz>=0.45         # (0.57.0, HarfBuzz 15.0) shapes text for the tests, the proofs and training
+pillow>=10              # (13.0.0) the demo clip and the link preview picture

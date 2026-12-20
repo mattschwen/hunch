@@ -1,0 +1,15 @@
+{
+  "name": "hunch",
+  "version": "5.71.0",
+  "private": true,
+  "description": "A monospaced variable font with a small language model and a neural network built into its OpenType tables: it finishes words, answers, fixes spelling and takes the tone of the line.",
+  "license": "MIT AND OFL-1.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check:browsers": "node tools/browser_check.mjs",
+    "probe": "node tools/probe.mjs",
+    "lint:script": "node --check dist/hunch.js"
+  }
+}
