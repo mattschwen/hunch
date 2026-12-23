@@ -21,7 +21,7 @@ PYTHON ?= $(VENV)/bin/python
 # play and doctor need only the standard library: they run without the virtual environment too
 RUN    := $(if $(wildcard $(PYTHON)),$(PYTHON),python3)
 
-.PHONY: all play doctor setup fonts regular bold test prove pages check docs serve-check art measure coretext browsers probe clean help
+.PHONY: all play doctor setup fonts regular bold test prove pages check docs serve-check letters art measure coretext browsers probe clean help
 
 all: fonts check pages
 
@@ -65,11 +65,15 @@ docs:
 serve-check:
 	$(PYTHON) tools/check_serve.py
 
+# every letter in every tone and both weights, straight from src/: no counter closed, no crack in a stroke
+letters:
+	$(PYTHON) tools/check_letters.py
+
 # the pictures in README.md: every letter and every reply in them is drawn by dist/Hunch-Regular.ttf
 art:
 	$(PYTHON) tools/readme_art.py
 
-check: test prove docs serve-check
+check: test prove docs serve-check letters
 
 measure:
 	$(PYTHON) tools/guess.py

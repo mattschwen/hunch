@@ -33,9 +33,9 @@
       <point x="412" y="232" type="qcurve"/>
       <point x="412" y="232" type="line"/>
       <point x="412" y="232" type="line"/>
-      <point x="451" y="356" type="line"/>
       <point x="433" y="299" type="line"/>
-      <point x="503" y="299" type="line"/>
+      <point x="433" y="299" type="line"/>
+      <point x="433" y="299" type="line"/>
       <point x="338" y="299" type="line"/>
       <point x="338" y="299"/>
       <point x="338" y="311"/>
@@ -47,17 +47,16 @@
       <point x="338" y="367"/>
       <point x="338" y="379"/>
       <point x="338" y="379" type="qcurve"/>
-      <point x="503" y="379" type="line"/>
       <point x="574" y="379" type="line"/>
-      <point x="556" y="323" type="line"/>
+      <point x="574" y="379" type="line"/>
+      <point x="574" y="379" type="line"/>
       <point x="516" y="199" type="line"/>
       <point x="516" y="199" type="line"/>
       <point x="516" y="199" type="line"/>
-      <point x="503" y="158"/>
-      <point x="465" y="91"/>
-      <point x="414" y="40"/>
-      <point x="351" y="5"/>
-      <point x="274" y="-13"/>
+      <point x="500" y="148"/>
+      <point x="448" y="69"/>
+      <point x="377" y="15"/>
+      <point x="286" y="-13"/>
       <point x="230" y="-13" type="qcurve"/>
       <point x="230" y="-13" type="line"/>
       <point x="230" y="-13" type="line"/>

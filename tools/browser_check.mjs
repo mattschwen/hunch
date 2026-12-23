@@ -748,8 +748,8 @@ try {
   const follows = glad.tone === 'joy' && glad.says === 'joy' && glad.ground > 0 && plain0.ground === 0 && glad.accent !== plain0.accent && glad.round !== plain0.round && /"NNON" 1|"NJOY" 0\.[1-9]/.test(glad.h1) && !/"NNON" 1/.test(plain0.h1) && wry.tone === 'sarcasm' && wry.says === 'sarcasm' && wry.h1 !== glad.h1 &&
     glad.glow > 0 && plain0.glow === 0 && glad.line !== plain0.line;
   check('the whole page takes the tone of the line being written (sarcasm too): paper, glow, accent, corners, and the letters of its large lines',
-    follows && plain0.tone === '' && plain1.tone === '' && plain1.ground === plain0.ground && glad.sizes === plain0.sizes && off.tone === '' && off.says === 'off' && off.ground === plain0.ground && thrown.length === 0,
-    !follows ? 'a happy line left the page as it was: ' + JSON.stringify(glad) : glad.sizes !== plain0.sizes ? 'something changed size: ' + plain0.sizes + ' to ' + glad.sizes
+    follows && plain0.tone === '' && plain1.tone === '' && plain1.ground === plain0.ground && glad.sizes === plain0.sizes && wry.sizes === plain0.sizes && off.tone === '' && off.says === 'off' && off.ground === plain0.ground && thrown.length === 0,
+    !follows ? 'a happy line left the page as it was: ' + JSON.stringify(glad) : glad.sizes !== plain0.sizes || wry.sizes !== plain0.sizes ? 'something changed size: ' + plain0.sizes + ' to ' + glad.sizes + ' and ' + wry.sizes
       : (plain1.tone || off.tone) ? 'the tone stayed: ' + plain1.tone + off.tone : 'a happy line: wash ' + glad.ground + ', glow ' + glad.glow + ', button ' + plain0.accent + ' to ' + glad.accent + ', corners ' + plain0.round + ' to ' + glad.round + ', large lines drawn by the line\'s network; a sarcastic line: ' + wry.tone + '; a plain line: as before; switched off: as before');
   // Hunch Notes and the specimen follow the writing as fully: wash, glow, and their name in the mood of the line
   const othersFollow = {};
@@ -1041,7 +1041,7 @@ try {
     await page(`(() => { try { localStorage.removeItem('hunch-net-panel'); } catch (e) {} return true; })()`);
     const PANEL = `(() => { const p = document.querySelector('.netpanel'), b = p ? p.getBoundingClientRect() : null, on = !!p && p.classList.contains('open') && getComputedStyle(p).visibility !== 'hidden', btn = document.getElementById('net-btn');
       const under = !on ? 0 : [...document.querySelectorAll('.top a, .top button, main h2, main p, #ed, #pad, .field, .status button')].filter(e => { const r = e.getBoundingClientRect(); return r.width && getComputedStyle(e).visibility !== 'hidden' && r.right > b.left + 1; }).length;
-      return { on, said: btn.getAttribute('aria-expanded'), left: on ? Math.round(b.left) : -1, wide: on ? Math.round(b.width) : 0, high: on ? Math.round(b.height) : 0, right: on ? Math.round(innerWidth - b.right) : -1, foot: on ? Math.round(innerHeight - b.bottom) : -1, under, room: document.documentElement.hasAttribute('data-net-dock'), sideways: document.documentElement.scrollWidth - innerWidth }; })()`;
+      return { on, said: btn.getAttribute('aria-expanded'), left: on ? Math.round(b.left) : -1, wide: on ? Math.round(b.width) : 0, high: on ? Math.round(b.height) : 0, right: on ? Math.round(document.documentElement.clientWidth - b.right) : -1, foot: on ? Math.round(innerHeight - b.bottom) : -1, under, room: document.documentElement.hasAttribute('data-net-dock'), sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth }; })()`;
     const first = await page(PANEL);
     if (!first.on) { await page(`document.getElementById('net-btn').click()`); await sleep(900); }
     const open1 = await page(PANEL);
@@ -1058,7 +1058,7 @@ try {
     if (!phone.on) { await page(`document.getElementById('net-btn').click()`); await sleep(900); phone = await page(PANEL); }
     await page(`(() => { try { localStorage.removeItem('hunch-net-panel'); } catch (e) {} return true; })()`);
     const side = o => o.on && o.said === 'true' && o.room && o.right === 0 && o.high === 900 && o.wide > 300 && o.wide < 420 && o.under === 0 && o.sideways <= 0;
-    docked[file] = { ok: side(open1) && !shut1.on && shut1.said === 'false' && !shut1.room && side(again) && !first390 && phone.on && !phone.room && phone.wide === 390 && phone.foot === 0 && phone.high < 844 * 0.62 && phone.sideways <= 0, got: { open1, shut1, again, first390, phone } };
+    docked[file] = { ok: side(open1) && !shut1.on && shut1.said === 'false' && !shut1.room && side(again) && !first390 && phone.on && !phone.room && phone.left === 0 && phone.right === 0 && phone.foot === 0 && phone.high < 844 * 0.62 && phone.sideways <= 0, got: { open1, shut1, again, first390, phone } };
   }
   const adrift = Object.keys(docked).filter(f => !docked[f].ok);
   check('the network stands at the side of a wide page, which makes room for it, and is a sheet on a phone; its button says so, and it comes back as it was left',

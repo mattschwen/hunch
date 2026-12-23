@@ -87,6 +87,8 @@
       '.netfig.wide text{font-size:17px}.netfig.small text{font-size:13px}.netfig text.hint{font-size:13px;fill:var(--nf-dim,#777)}' +
       '.netfig text.dimmed{fill:var(--nf-dim,#777)}.netfig text.counts,.netfig text.top{font-weight:700}' +
       '.netfig .nf-key{margin:0;max-width:none;font-size:13px;line-height:1.4;color:var(--nf-dim,#777)}' +
+      /* room for the longest it says, whatever it says now (unseen, and as wide as nothing): or the page under it moves by a row */
+      '.netfig .nf-key{display:flow-root}.netfig .nf-key::before{content:attr(data-room);visibility:hidden;float:left;width:100%;margin-right:-100%}' +
       /* the wires: a ribbon in full, with a rim of the ground so that it is seen to pass over another; the rest thin */
       '.netfig .wire,.netfig .case{fill:none;stroke-linecap:butt}.netfig .lead{stroke:var(--nf-lead,var(--nf-mark,#3442e8))}.netfig .case{stroke:var(--nf-paper,#fff)}' +
       '.netfig .also{stroke:var(--nf-ink,#111);stroke-opacity:.5}.netfig .against{stroke:var(--nf-ink,#111);stroke-opacity:.75;stroke-dasharray:5 5}.netfig .faint{stroke:var(--nf-ink,#111);stroke-opacity:.26}' +
@@ -256,6 +258,15 @@
         : curve(unitAt(l.k), g.hid, toneAt(l.j) + l.e, FALL ? g.bar - 7 : g.bar - 9);
     }
 
+    // How to read the drawing (a narrow one says no more than it must), and what can be pressed in it.
+    function follow(name, dashed) {
+      return 'Follow the wide lines from the words to ' + name + '.' + (dashed && !(FALL && o.onword && f.g.W < 560) ? ' Dashed ones pull away from it.' : '');
+    }
+
+    function invite() {
+      return FALL && o.onword ? ' Press a word\u2019s mark to lift it out' + (o.ontone ? ', or a tone to push the line there.' : '.') : '';
+    }
+
     function build() {
       var g = geometry(), top, i, k, j, x, y;
       f = { g: g, words: [], units: [], bars: [], names: [], arcs: [], vals: [], tabs: [], graphs: [], fills: [], labels: [], tracks: [] };
@@ -270,6 +281,7 @@
       f.told = tag('span', '', f.key);         // what came of a press
       f.told.setAttribute('role', 'status');
       f.key.style.paddingLeft = g.inset + 'px';
+      put(f.key, 'data-room', follow('sarcasm', true) + invite());
       f.thin = svg('g', {}, top);
       f.lead = svg('g', {}, top);
       for (i = 0; i < MAXW * 2; i++) { f.arcs.push(svg('path', { 'class': 'arc', opacity: 0, d: 'M0 0' }, top)); }
@@ -763,8 +775,8 @@
       if (!FALL) { for (j = 0; j < TT; j++) { if (j === lead) { host.style.setProperty('--nf-lead', HUES[j]); } } }
       z = Object.keys(wires).some(function (q) { return q[0] === 'a' && wires[q].gw; });
       seen.rest = !n ? 'Type a line, and see what each word does.' : (lead < 0 ? 'No tone is strong in this line, so no path stands out.'
-        : 'Follow the wide lines from the words to ' + NAMES[lead] + '.' + (z && !(FALL && o.onword && g.W < 560) ? ' Dashed ones pull away from it.' : '') + (many > n ? ' Drawn: the ' + n + ' words that count most.' : '')) +
-        (FALL && o.onword ? ' Press a word\u2019s mark to lift it out' + (o.ontone ? ', or a tone to push the line there.' : '.') : '');
+        : follow(NAMES[lead], z) + (many > n ? ' Drawn: the ' + n + ' words that count most.' : '')) +
+        invite();
       if (past) { tracing(); go(first); return null; }
       if (note && note.text !== text) { note = null; f.told.textContent = ''; }
       back = -1;

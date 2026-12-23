@@ -27,7 +27,7 @@
 <p align="center">
   <img alt="Font license: OFL-1.1" src="https://img.shields.io/badge/font-OFL--1.1-11162e">
   <img alt="Code license: MIT" src="https://img.shields.io/badge/code-MIT-4263eb">
-  <img alt="Version 5.71" src="https://img.shields.io/badge/version-5.71-e8a100">
+  <img alt="Version 5.72" src="https://img.shields.io/badge/version-5.72-e8a100">
   <img alt="Seven tones" src="https://img.shields.io/badge/tones-7-c2255c">
   <img alt="435 font tests" src="https://img.shields.io/badge/font%20tests-435%20passing-1fa37a">
 </p>
@@ -71,7 +71,7 @@ Set any text in Hunch and it answers in a faint hairline voice, right after the 
 | `this is amazing!` | `glad to hear it.` | (it is a little proud) |
 
 It never phones home. Every guess is a substitution rule, every answer was worked out when the font
-was built, and it all fits in a 1.64 MB web font. **[The guide](https://hunch-ebon.vercel.app/guide.html)**
+was built, and it all fits in a 1.63 MB web font. **[The guide](https://hunch-ebon.vercel.app/guide.html)**
 lets you try every one of these by typing into it; [the tour](docs/tour.md) is the same walk on
 paper, and [what the font knows](docs/knowledge.md) has the full list.
 
@@ -180,7 +180,7 @@ repository, and the [changelog](CHANGELOG.md) has them for every version.
 | Pressing only <kbd>Tab</kbd>, a larger model calls the result a whole sentence | **30.0%** |
 | Everyday sentences whose mood the network reads as it was meant | **89.0%** |
 | The font's network against plain arithmetic, 2,542 sentences | **exact** |
-| Size, as a web font | **1.64 MB** |
+| Size, as a web font | **1.63 MB** |
 | Shaping a line as you type it (HarfBuzz) | **119 µs** |
 
 Checked in HarfBuzz, macOS CoreText, Chrome, Firefox and Safari (Mac and iPhone). [Limits](docs/limits.md)
@@ -204,7 +204,7 @@ what you should see and what to do when something does not work.
 ```bash
 make setup      # Python virtual environment with fontTools and HarfBuzz
 make fonts      # dist/Hunch-Regular.* and dist/Hunch-Bold.* (about two minutes each)
-make check      # 435 font tests, the proofs, the docs links, the local servers
+make check      # 435 font tests, the proofs, the docs links, the local servers, the letters
 make pages      # the demo pages and the website
 make art        # the pictures in this README, drawn by the font you just built
 ```

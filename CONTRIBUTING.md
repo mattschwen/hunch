@@ -25,7 +25,7 @@ check, a Mac.
 make doctor     # what this machine has, and the fix for anything missing
 make setup      # .venv with the Python packages
 make fonts      # build both faces (about two minutes each)
-make check      # 435 font tests, the proofs, the docs links, the local servers
+make check      # 435 font tests, the proofs, the docs links, the local servers, the letters
 ```
 
 [Building and training](docs/building.md) has the details; [Tests, proofs and measures](docs/testing.md)

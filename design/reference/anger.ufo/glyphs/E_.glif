@@ -5,12 +5,12 @@
   <outline>
     <contour>
       <point x="465" y="604" type="qcurve"/>
-      <point x="177" y="604" type="line"/>
       <point x="243" y="604" type="line"/>
-      <point x="247" y="657" type="line"/>
-      <point x="197" y="31" type="line"/>
+      <point x="243" y="604" type="line"/>
+      <point x="243" y="604" type="line"/>
       <point x="202" y="96" type="line"/>
-      <point x="127" y="96" type="line"/>
+      <point x="202" y="96" type="line"/>
+      <point x="202" y="96" type="line"/>
       <point x="415" y="96" type="line"/>
       <point x="415" y="96"/>
       <point x="429" y="78"/>
@@ -22,12 +22,12 @@
       <point x="429" y="-4"/>
       <point x="415" y="-22"/>
       <point x="415" y="-22" type="qcurve"/>
-      <point x="127" y="-22" type="line"/>
       <point x="53" y="-22" type="line"/>
-      <point x="58" y="43" type="line"/>
-      <point x="108" y="669" type="line"/>
+      <point x="53" y="-22" type="line"/>
+      <point x="53" y="-22" type="line"/>
       <point x="112" y="722" type="line"/>
-      <point x="177" y="722" type="line"/>
+      <point x="112" y="722" type="line"/>
+      <point x="112" y="722" type="line"/>
       <point x="465" y="722" type="line"/>
       <point x="465" y="722"/>
       <point x="479" y="704"/>
@@ -40,7 +40,7 @@
       <point x="465" y="604"/>
     </contour>
     <contour>
-      <point x="153" y="421" type="qcurve"/>
+      <point x="153" y="421" type="line"/>
       <point x="448" y="421" type="line"/>
       <point x="448" y="421"/>
       <point x="462" y="403"/>
@@ -53,15 +53,7 @@
       <point x="448" y="303"/>
       <point x="448" y="303" type="qcurve"/>
       <point x="153" y="303" type="line"/>
-      <point x="153" y="303"/>
-      <point x="139" y="321"/>
-      <point x="120" y="344"/>
-      <point x="106" y="362"/>
-      <point x="106" y="362" type="qcurve"/>
-      <point x="106" y="362"/>
-      <point x="120" y="380"/>
-      <point x="139" y="403"/>
-      <point x="153" y="421"/>
+      <point x="153" y="362" type="line"/>
     </contour>
   </outline>
 </glyph>

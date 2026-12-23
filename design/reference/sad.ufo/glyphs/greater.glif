@@ -5,9 +5,9 @@
   <outline>
     <contour>
       <point x="145" y="529" type="qcurve"/>
-      <point x="473" y="314" type="line"/>
       <point x="501" y="295" type="line"/>
-      <point x="472" y="278" type="line"/>
+      <point x="501" y="295" type="line"/>
+      <point x="501" y="295" type="line"/>
       <point x="148" y="85" type="line"/>
       <point x="146" y="84"/>
       <point x="141" y="85"/>
@@ -19,9 +19,9 @@
       <point x="126" y="108"/>
       <point x="128" y="113"/>
       <point x="130" y="115" type="qcurve"/>
-      <point x="450" y="314" type="line"/>
       <point x="422" y="297" type="line"/>
-      <point x="449" y="278" type="line"/>
+      <point x="422" y="297" type="line"/>
+      <point x="422" y="297" type="line"/>
       <point x="125" y="500" type="line"/>
       <point x="123" y="501"/>
       <point x="122" y="506"/>

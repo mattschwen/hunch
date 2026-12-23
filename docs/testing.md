@@ -12,6 +12,7 @@ CI runs the first group on every push.
 | `make prove` (`tools/prove.py`) | the network in the font against plain arithmetic on 2,542 held-out sentences (sums exact, tones within 0.0006); 660 replies whose clusters hold no space; 15,806 line beginnings read in two pieces give the same sums | about a minute |
 | `make docs` (`tools/check_docs.py`) | every relative link and anchor in the Markdown files points at something that exists | seconds |
 | `make serve-check` (`tools/check_serve.py`) | the two local servers (`make play`, `tools/serve.py`) give out no hidden file, `.env.local` with the key first of all, and answer only this machine by its own name: 220 requests against a folder with a made-up key | seconds |
+| `make letters` (`tools/check_letters.py`) | 1,944 drawings straight from `src/`, no font built: the 94 ASCII characters in the plain face and all seven tones, the rest in the plain face, in both weights. Each has the counters it should have, and no crack inside a stroke | seconds |
 | `node --check dist/hunch.js` | the script parses | instant |
 | `make doctor` | this machine has what each part needs (Python, the packages, the fonts and their glyph map, the pages, Node, Chrome); prints the fix for anything missing | seconds |
 

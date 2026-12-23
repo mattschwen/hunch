@@ -4,28 +4,12 @@
   <unicode hex="0049"/>
   <outline>
     <contour>
-      <point x="397" y="602" type="qcurve"/>
-      <point x="356" y="87" type="line"/>
-      <point x="356" y="87"/>
-      <point x="334" y="72"/>
-      <point x="304" y="52"/>
-      <point x="282" y="37"/>
-      <point x="282" y="37" type="qcurve"/>
-      <point x="282" y="37"/>
-      <point x="263" y="55"/>
-      <point x="237" y="80"/>
-      <point x="217" y="98"/>
-      <point x="217" y="98" type="qcurve"/>
-      <point x="258" y="613" type="line"/>
-      <point x="258" y="613"/>
-      <point x="281" y="628"/>
-      <point x="310" y="648"/>
-      <point x="332" y="663"/>
-      <point x="332" y="663" type="qcurve"/>
-      <point x="332" y="663"/>
-      <point x="352" y="645"/>
-      <point x="378" y="620"/>
-      <point x="397" y="602"/>
+      <point x="402" y="657" type="line"/>
+      <point x="352" y="31" type="line"/>
+      <point x="282" y="37" type="line"/>
+      <point x="213" y="43" type="line"/>
+      <point x="263" y="669" type="line"/>
+      <point x="332" y="663" type="line"/>
     </contour>
     <contour>
       <point x="226" y="722" type="qcurve"/>

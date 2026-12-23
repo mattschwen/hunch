@@ -124,8 +124,10 @@ class P:
 
 
 class Stroke:
-    def __init__(self, path, w=None, clip=None, join='miter'):
-        self.path, self.w, self.clip, self.join = path, w, clip, join
+    # most: the thickest a tone's pen may draw this stroke in the Regular, where strokes stand close (@, *);
+    # bar: how much thicker its level parts are in a pen that draws them as hairlines (z, which stands on two)
+    def __init__(self, path, w=None, clip=None, join='miter', most=None, bar=None):
+        self.path, self.w, self.clip, self.join, self.most, self.bar = path, w, clip, join, most, bar
 
 
 class Fill:
@@ -133,8 +135,8 @@ class Fill:
         self.path = path
 
 
-def st(path, w=None, clip=None, join='miter'):
-    return Stroke(path, w, clip, join)
+def st(path, w=None, clip=None, join='miter', most=None, bar=None):
+    return Stroke(path, w, clip, join, most, bar)
 
 
 def blob(cx, cy, rx, ry=None, k=0.72):

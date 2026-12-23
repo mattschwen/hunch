@@ -52,28 +52,12 @@
       <point x="578" y="639"/>
     </contour>
     <contour>
-      <point x="130" y="421" type="qcurve"/>
+      <point x="130" y="421" type="line"/>
       <point x="486" y="421" type="line"/>
-      <point x="486" y="421"/>
-      <point x="501" y="403"/>
-      <point x="519" y="380"/>
-      <point x="534" y="362"/>
-      <point x="534" y="362" type="qcurve"/>
-      <point x="534" y="362"/>
-      <point x="519" y="344"/>
-      <point x="501" y="321"/>
-      <point x="486" y="303"/>
-      <point x="486" y="303" type="qcurve"/>
+      <point x="486" y="362" type="line"/>
+      <point x="486" y="303" type="line"/>
       <point x="130" y="303" type="line"/>
-      <point x="130" y="303"/>
-      <point x="116" y="321"/>
-      <point x="97" y="344"/>
-      <point x="83" y="362"/>
-      <point x="83" y="362" type="qcurve"/>
-      <point x="83" y="362"/>
-      <point x="97" y="380"/>
-      <point x="116" y="403"/>
-      <point x="130" y="421"/>
+      <point x="130" y="362" type="line"/>
     </contour>
   </outline>
 </glyph>

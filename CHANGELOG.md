@@ -9,6 +9,36 @@ Entries before "Ready to open the source" refer to sections of the README that n
 Speed is [docs/performance.md](docs/performance.md), Limits [docs/limits.md](docs/limits.md), the
 network [docs/network.md](docs/network.md), and the rest are listed in [docs/README.md](docs/README.md).
 
+## Hunch 5.72: every letter whole in every tone (22 December)
+
+The infinity sign was two solid blobs and the sarcastic z had bars as thin as a hair. Looking for more of
+the kind, all 1,944 drawings (the 94 ASCII characters in the plain face and seven tones, the rest in the
+plain face, in both weights) were measured and looked at: 112 faults. The network, the word list and the
+replies are those of 5.71.
+
+- **Counters.** ∞ is open. `@` no longer clogs in anger, urgency, sarcasm and joy: its inner bowl moved 14
+  units to the left, and a stroke can now say how thick a heavy tone may draw it, which also opens `*`. The
+  `e` and `Q` of fear, the `A` of Bold urgency and the `4` of Bold sarcasm have their counters back.
+- **Fear no longer tears.** Its tremble moved the end of a ring away from its start, so the dots of `:` `;`
+  `?` `i` `j` and the rings of `0` `6` `8` `9` `Q` `%` stood open. A line now trembles the same way where it
+  comes back to a place it has been, and the end of an open curve moves as a whole instead of making a hook.
+- **Sarcasm's bars are thicker:** 44 units where they were 36, and 59 in `z` `Z` `-` `=` `_` `+`, which are little else.
+- **Calm's thin strokes can be seen:** the arms of `<` `>` `*` `k` `K` were 16 units and are 30. Its
+  letters are a little lighter where they were thickest.
+- **Corners.** Where two straight strokes meet, their edges now end where they cross. That closes about 100
+  hairline cracks inside `M` `N` `W` `A` `4` and others, and takes away the thin spurs at the top right of
+  the urgent `1` `4` `M`. The lump where the leg of `k` `K` `R` begins and the notches in the corners of `B` `D` `P` `R` are gone.
+- **What else moves:** nearly every letter of calm and sarcasm changes a little, by up to about an eighth of its
+  ink, because their pens changed. In the plain face only ∞ and `@` look different.
+- **The page holds still under the network.** The sentence below the drawing takes one row for some lines
+  and two for others, and all that stands under it moved by a row while you wrote. It now keeps room for the
+  longest it can say (`dist/hunch-netfig.js`). Where scroll bars take room, as on Windows, it showed more often.
+- **`make letters`** (`tools/check_letters.py`) measures all 1,944 drawings from the source in a second, and
+  is part of `make check` and CI. It finds the 112 faults in 5.71 and none now.
+
+Known, not changed: the tones move the 94 ASCII characters. Accented letters, curly quotes, dashes and
+symbols stay in the plain face, so the é of a joyful "café" does not join in.
+
 ## The site after 5.71: a network to play with, and a map of its words (22 December)
 
 The drawing of the network answered "why does my line read like this?". Now it can be asked "and if?". The

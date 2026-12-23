@@ -41,7 +41,7 @@ body:
     attributes:
       label: Hunch version
       description: The font's version (the specimen page shows it), or the commit if you built it.
-      placeholder: "5.71"
+      placeholder: "5.72"
   - type: textarea
     id: netcheck
     attributes:

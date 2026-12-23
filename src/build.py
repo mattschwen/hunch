@@ -98,7 +98,7 @@ DIGITS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'
 CH = {c: c for c in LOWER + UPPER}
 CH["'"] = 'quotesingle'
 CH['’'] = 'quoteright'
-VERSION = '5.71'
+VERSION = '5.72'
 
 # characters the hairline voice can draw, and the glyph each is traced from
 GH = {c: c for c in LOWER}

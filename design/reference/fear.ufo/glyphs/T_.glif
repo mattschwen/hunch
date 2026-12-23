@@ -28,7 +28,7 @@
       <point x="65" y="633"/>
     </contour>
     <contour>
-      <point x="266" y="607" type="qcurve"/>
+      <point x="264" y="617" type="line"/>
       <point x="350" y="-6" type="line"/>
       <point x="350" y="-6"/>
       <point x="342" y="-11"/>
@@ -40,16 +40,8 @@
       <point x="303" y="-16"/>
       <point x="294" y="-14"/>
       <point x="294" y="-14" type="qcurve"/>
-      <point x="210" y="599" type="line"/>
-      <point x="210" y="599"/>
-      <point x="218" y="603"/>
-      <point x="229" y="609"/>
-      <point x="237" y="613"/>
-      <point x="237" y="613" type="qcurve"/>
-      <point x="237" y="613"/>
-      <point x="245" y="611"/>
-      <point x="257" y="608"/>
-      <point x="266" y="607"/>
+      <point x="209" y="609" type="line"/>
+      <point x="237" y="613" type="line"/>
     </contour>
   </outline>
 </glyph>

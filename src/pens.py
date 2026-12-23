@@ -48,7 +48,7 @@ FACES = {
     'default': {'pen': {'v': S, 'h': S * 0.78}, 'cap': {'angle': 16}, 'full': 1.06, 'joint': 0.42},
     'joy': {'pen': {'v': 118, 'h': 114}, 'cap': {'round': 1}, 'xh': 44, 'width': 1.06, 'full': 0.8, 'dot': 1.4,
             'bounce': 34},
-    'calm': {'pen': {'nib': 112, 'angle': 30, 'hair': 16, 'taper': 0.25}, 'cap': {'round': 0.3}, 'xh': -14,
+    'calm': {'pen': {'nib': 100, 'angle': 30, 'hair': 30, 'taper': 0.25}, 'cap': {'round': 0.3}, 'xh': -14,
              'width': 1.1, 'full': 0.95},
     'anger': {'pen': {'v': 150, 'h': 118}, 'cap': {'spike': 0.4}, 'width': 0.9, 'full': 1.3, 'slant': 0.08},
     'sad': {'pen': {'v': 48, 'h': 40, 'taper': 0.35}, 'cap': {'round': 0.6}, 'xh': -70, 'width': 0.9, 'droop': 0.06,
@@ -56,7 +56,7 @@ FACES = {
     'fear': {'pen': {'v': 56, 'h': 46, 'taper': 0.3}, 'cap': {'spike': 0.18}, 'xh': -30, 'width': 0.74, 'slant': -0.13,
              'tremble': 24},
     'urgent': {'pen': {'v': 112, 'h': 80}, 'xh': 10, 'width': 0.84, 'full': 1.15, 'slant': 0.32},
-    'sarcasm': {'pen': {'v': 134, 'h': 36, 'p': 1.3}, 'cap': {'round': 1}, 'xh': -24, 'width': 1.04, 'full': 1.05,
+    'sarcasm': {'pen': {'v': 134, 'h': 44, 'p': 1.3}, 'cap': {'round': 1}, 'xh': -24, 'width': 1.04, 'full': 1.05,
                 'dot': 1.3, 'rise': 0.05},
 }
 HEAVIEST = 1.66 * S                  # a stem thicker than this clogs a 600-unit cell
@@ -151,17 +151,28 @@ def reshape(pc, f, name, k):
         y += up
         return (x, y)
 
+    been = []
+
     def shake(p, i):                          # tremble: each point on the line moves, its handle with it, so a curve
         j = f.get('tremble', 0)               # shakes as a whole and keeps its shape
         if not j:
             return (0, 0)
+        for q, by in been:                    # where the line comes back to a place it has been (a ring closes, the
+            if math.dist(p, q) < 0.2 * S:     # bowl of an e passes its bar) both move as one, or the shape is torn
+                return by
         h = hashlib.md5(('%s/%d/%d/%.0f/%.0f' % (name, k, i, p[0], p[1])).encode()).digest()
-        return (j * (h[0] / 127.5 - 1), j * (h[1] / 127.5 - 1))
-    out = []
+        been.append((p, (j * (h[0] / 127.5 - 1), j * (h[1] / 127.5 - 1))))
+        return been[-1][1]
+    out, open_ = [], math.dist(pc[0][0], pc[-1][3]) > 0.2 * S
     for i, (p0, c1, c2, p3, kind) in enumerate(pc):
         full = f.get('full', 1) if kind == 'B' else 1
         c1, c2 = add(p0, mul(sub(c1, p0), full)), add(p3, mul(sub(c2, p3), full))
         s0, s3 = shake(p0, 2 * i), shake(p3, 2 * i + 2)
+        if open_ and kind == 'B' and len(pc) > 1:      # the last bit of an open curve is short: it moves as a whole, with
+            if i == 0:                                 # the rest of its line, or it folds into a hook
+                s0 = s3
+            elif i == len(pc) - 1:
+                s3 = s0
         a, d = add(mp(p0, 2 * i), s0), add(mp(p3, 2 * i + 2), s3)
         if kind == 'L':
             out.append((a, lerp(a, d, 1 / 3), lerp(a, d, 2 / 3), d, 'L'))
@@ -197,14 +208,15 @@ def bez(pc, i, u):
     return lerp(lerp(a, b, u), lerp(b, c, u), u)
 
 
-def meeting(elements, where=False):
+def meeting(elements, where=False, inside=False):
     """For each element, whether its start and its end run into another stroke alongside it: an arch or a bowl
     leaving a stem, the return of a u.  Those ends are drawn thinner (see thinner), so the crotch stays open, as a
     drawn sans does it.  A stroke that meets another square on (the foot of an i, the arms of E, the bar of T)
     keeps its weight.  Decided on the skeleton, so it is the same in every face.
     where=True: instead, for each end that sits on another stroke, (that stroke, its piece, where along it), so a
     face that moves points about (fear trembles) keeps the end on it; an end shared with another stroke's end
-    follows the earlier stroke."""
+    follows the earlier stroke.
+    inside=True: instead, whether each end sits on another stroke, away from that one's own ends."""
     lines = []
     for el in elements:
         pts = []
@@ -221,10 +233,10 @@ def meeting(elements, where=False):
             out.append((None, None) if where else (False, False))
             continue
         pc, closed = pieces(el.path)
-        flags, anchors = [], []
+        flags, anchors, mids = [], [], []
         for E, t in ((pc[0][0], norm(sub(pc[0][1] if pc[0][1] != pc[0][0] else pc[0][3], pc[0][0]))),
                      (pc[-1][3], norm(sub(pc[-1][2] if pc[-1][2] != pc[-1][3] else pc[-1][0], pc[-1][3])))):
-            hit, anchor = False, None
+            hit, anchor, mid = False, None, False
             for j, other in enumerate(lines):
                 if j == i or len(other) < 2 or closed:
                     continue
@@ -239,9 +251,11 @@ def meeting(elements, where=False):
                 a, b = other[max(0, m - 1)], other[min(len(other) - 1, m + 1)]
                 along = norm(sub(b, a))
                 hit = hit or abs(t[0] * along[0] + t[1] * along[1]) > 0.64
+                mid = True
             flags.append(hit)
             anchors.append(anchor)
-        out.append(tuple(anchors) if where else tuple(flags))
+            mids.append(mid)
+        out.append(tuple(anchors) if where else tuple(mids) if inside else tuple(flags))
     return out
 
 
@@ -292,6 +306,73 @@ def offset(pc, pen, side, thin=None):
     return out
 
 
+def sooner(c, u):
+    """A curve without its last part, u (0 to 1) of it."""
+    v = 1 - u
+    a, b, d = lerp(c[0], c[1], v), lerp(c[1], c[2], v), lerp(c[2], c[3], v)
+    e, f = lerp(a, b, v), lerp(b, d, v)
+    return [c[0], a, e, lerp(e, f, v)]
+
+
+def crossing(c, p, q):
+    """Where the second half of a curve crosses the line from p to q, as (how far along the curve, the point)."""
+    d = norm(sub(q, p))
+    side = lambda u: (lambda e: (e[0] - p[0]) * d[1] - (e[1] - p[1]) * d[0])(bez([tuple(c) + (0,)], 0, u))
+    a, b = 0.5, 0.999
+    if side(a) * side(b) >= 0:
+        return None
+    for _ in range(30):
+        m = (a + b) / 2
+        a, b = (m, b) if side(a) * side(m) > 0 else (a, m)
+    e = bez([tuple(c) + (0,)], 0, a)
+    t = (e[0] - p[0]) * d[0] + (e[1] - p[1]) * d[1]
+    return (a, e) if 0 < t < math.dist(p, q) else None
+
+
+def corners(chain, pc, closed, bands=None):
+    """Where two pieces meet at a corner, one of them straight, their edges end at the point where they cross.  Left long, the two ends run
+    past it and back, and rounded to whole units that leaves cracks in the letter as fine as a hair.  bands: the
+    heights (as functions of x) a letter is cut at; a corner past one is cut along it, edge by edge."""
+    n = len(chain)
+    for i in range(n if closed else n - 1):
+        A, B = chain[i], chain[(i + 1) % n]
+        ka, kb = pc[i][4], pc[(i + 1) % n][4]
+        if ka != kb:                           # a curve into a straight piece, or out of one: cut where the two cross, if
+            curve, line = (A, [B[0], B[3]]) if ka == 'B' else (B[::-1], [A[3], A[0]])      # they do (the inner edges)
+            hit = crossing(curve, *line)
+            if hit:
+                u, m = hit
+                if ka == 'B':
+                    A[:], B[0] = sooner(A, 1 - u)[:3] + [m], m
+                    B[1], B[2] = lerp(m, B[3], 1 / 3), lerp(m, B[3], 2 / 3)
+                else:
+                    B[:], A[3] = [m] + sooner(B[::-1], 1 - u)[::-1][1:], m
+                    A[1], A[2] = lerp(A[0], m, 1 / 3), lerp(A[0], m, 2 / 3)
+            continue
+        if ka == 'B':
+            continue
+        da, db = norm(sub(A[3], A[0])), norm(sub(B[3], B[0]))
+        m = isect(A[3], da, B[0], db)
+        if m is None or math.dist(m, A[3]) > 3 * math.dist(A[3], B[0]) + 40:
+            continue
+        if (m[0] - A[0][0]) * da[0] + (m[1] - A[0][1]) * da[1] <= 0 or (B[3][0] - m[0]) * db[0] + (B[3][1] - m[1]) * db[1] <= 0:
+            continue                           # a piece shorter than the corner
+        a = b = m
+        for lv, sign in bands or ():
+            if sign * (m[1] - lv(m[0])) > 0:
+                cut = []
+                for d in (da, db):
+                    q = m
+                    for _ in range(3) if abs(d[1]) > 0.05 else ():
+                        y = lv(q[0])
+                        q = (m[0] + d[0] * (y - m[1]) / d[1], y)
+                    cut.append(q)
+                a, b = cut
+        A[3], B[0] = a, b
+        A[1], A[2] = lerp(A[0], a, 1 / 3), lerp(A[0], a, 2 / 3)
+        B[1], B[2] = lerp(b, B[3], 1 / 3), lerp(b, B[3], 2 / 3)
+
+
 def joins(chain, closed):
     """The offset pieces in a row, and at each joint two points: where the two edges meet (or halfway), and the
     next piece's start.  Every face has them, so every face has the same points."""
@@ -320,13 +401,16 @@ def cap(L, R, E, t, w, style):
 
 def pen_for(f, el, base):
     pen, scale = dict(f['pen']), (el.w or S) / S * base
+    heavy = pen.get('v', pen.get('nib')) > S
     for key in ('v', 'h', 'nib'):
         if key in pen:
-            pen[key] = min(pen[key] * scale, HEAVIEST * (el.w or S) / S)
+            pen[key] = min(pen[key] * scale, HEAVIEST * (el.w or S) / S, *([el.most * base ** 0.25] if el.most and heavy else []))
+    if el.bar and pen.get('h', S) < 0.5 * pen.get('v', 0):
+        pen['h'] *= el.bar
     return pen
 
 
-def stroke(el, f, name, k, base, at=(False, False), shaped=None):
+def stroke(el, f, name, k, base, at=(False, False), shaped=None, on=(False, False), corner=(False, False)):
     pc, closed = pieces(el.path)
     if not pc:
         return []
@@ -334,6 +418,11 @@ def stroke(el, f, name, k, base, at=(False, False), shaped=None):
     pen = pen_for(f, el, base)
     thin = thinner(len(pc), at, f.get('joint', JOINT)) if any(at) else None
     L, R = offset(pc, pen, +1, thin), offset(pc, pen, -1, thin)
+    bands = None
+    if el.clip:
+        bands = [(lambda x, y=el.clip[1]: level(y, x, f, name), -1), (lambda x, y=el.clip[3]: level(y, x, f, name), 1)]
+    corners(L, pc, closed, bands)
+    corners(R, pc, closed, bands)
     if closed:
         a, b = [L[0][0]] + joins(L, True), [R[0][0]] + joins(R, True)
         outer, inner = (a, b) if abs(area(a)) >= abs(area(b)) else (b, a)
@@ -342,7 +431,7 @@ def stroke(el, f, name, k, base, at=(False, False), shaped=None):
     E0, t0 = pc[0][0], norm(sub(pc[0][0], pc[0][1]))
     w1, w0 = math.dist(L[-1][3], R[-1][3]), math.dist(L[0][0], R[0][0])
     st1 = st0 = f.get('cap', {})
-    st0, st1 = ({} if at[0] else st0), ({} if at[1] else st1)     # an end inside a stem is not seen: cut flat
+    st0, st1 = ({} if at[0] or on[0] else st0), ({} if at[1] or on[1] else st1)     # an end inside a stroke is not to be seen: cut flat
     clip = el.clip
     if clip:                                   # a stroke cut by a band (the baseline, the x-height): cut flat there,
         lv = lambda y, x: level(y, x, f, name)  # where this face puts that band (joy's x-height is higher)
@@ -375,6 +464,8 @@ def stroke(el, f, name, k, base, at=(False, False), shaped=None):
     for at_end, st in ((True, st1), (False, st0)):
         w, t = (w1, t1) if at_end else (w0, t0)
         E = E1 if at_end else E0
+        if corner[1 if at_end else 0] and abs(t[1]) < 0.5:
+            continue                           # a bar that starts at the end of a stem (B, D, P, R) starts on it, or there is a notch
         if not any(abs(E[1] - level(b, E[0], f, name)) < 70 for b in (0, XH, CAP, ASC, DESC)):
             continue                           # an end in the open (the arm of an r) keeps its length
         ext = w / 2 * st.get('round', 0) + w * st.get('spike', 0)
@@ -383,12 +474,24 @@ def stroke(el, f, name, k, base, at=(False, False), shaped=None):
         if ext <= 0:
             continue
         back = mul(t, -ext)
+        balls = pen.get('h', S) < 0.5 * pen.get('v', 0)
+        if piece[4] == 'B' and not balls:      # a curve is cut that much sooner: with its end pushed back along itself a
+            u = ext / max(math.dist(piece[0], piece[3]), 1)       # short one folded into a hook
+            for C in (L[-1], R[-1]) if at_end else (L[0], R[0]):
+                C[:] = sooner(C, u) if at_end else sooner(C[::-1], u)[::-1]
+            if at_end:
+                w1 = math.dist(L[-1][3], R[-1][3])
+                E1, t1 = lerp(L[-1][3], R[-1][3], 0.5), norm(add(norm(sub(L[-1][3], L[-1][2])), norm(sub(R[-1][3], R[-1][2]))))
+            else:
+                w0 = math.dist(L[0][0], R[0][0])
+                E0, t0 = lerp(L[0][0], R[0][0], 0.5), norm(add(norm(sub(L[0][0], L[0][1])), norm(sub(R[0][0], R[0][1]))))
+            continue
         if at_end:
             for C in (L[-1], R[-1]):
                 C[3] = add(C[3], back)
                 if piece[4] == 'L':
                     C[1], C[2] = lerp(C[0], C[3], 1 / 3), lerp(C[0], C[3], 2 / 3)
-                else:
+                else:                          # (a pen of thick and thin ends in a ball, as wide as the pen is there)
                     C[2] = add(C[2], back)
             E1 = add(E1, back)
         else:
@@ -429,7 +532,7 @@ def stroke(el, f, name, k, base, at=(False, False), shaped=None):
 
 def fill(el, f, name, k, base=1.0):
     pc, _ = pieces(el.path)
-    pc = reshape(pc, f, name, k)
+    pc = reshape(pc, dict(f, tremble=f.get('tremble', 0) * 0.45), name, k)       # (a dot is small: it shakes less)
     cx = sum(c[0][0] for c in pc) / len(pc)
     cy = sum(c[0][1] for c in pc) / len(pc)
     s = f.get('dot', 1) * base ** 0.6           # dots grow with the weight, a little less than the strokes
@@ -439,11 +542,12 @@ def fill(el, f, name, k, base=1.0):
 
 def draw(name, elements, f, base=1.0):
     """A letter's contours in one face: [([start, seg, ...], is it a hole?), ...]."""
-    out, at = [], meeting(elements)
+    out, at, on = [], meeting(elements), meeting(elements, inside=True)
     raw = {k: pieces(el.path)[0] for k, el in enumerate(elements) if isinstance(el, Stroke)}
     shaped = {k: reshape(pc, f, name, k) for k, pc in raw.items() if pc}
+    held = meeting(elements, where=True)
     if f.get('tremble'):                       # an end that sits on another stroke stays on it, wherever it shook to
-        for k, ends in enumerate(meeting(elements, where=True)):
+        for k, ends in enumerate(held):
             for e, anchor in enumerate(ends or ()):
                 if not anchor or k not in shaped or anchor[0] not in shaped:
                     continue
@@ -462,7 +566,8 @@ def draw(name, elements, f, base=1.0):
                 pc[0 if e == 0 else -1] = (p0, c1, c2, p3, kind)
                 shaped[k] = pc
     for k, el in enumerate(elements):
-        out += (stroke(el, f, name, k, base, at[k], shaped.get(k)) if isinstance(el, Stroke)
+        ends = tuple(bool(h) and not o for h, o in zip(held[k], on[k]))
+        out += (stroke(el, f, name, k, base, at[k], shaped.get(k), on[k], ends) if isinstance(el, Stroke)
                 else fill(el, f, name, k, base))
     return out
 

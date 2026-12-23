@@ -11,7 +11,7 @@ make doctor     # what this machine has, and how to fix what is missing
 make play       # serve everything with a start page (makes the pages if they are missing)
 make setup      # .venv with fontTools, uharfbuzz, skia-pathops, brotli and Pillow
 make fonts      # dist/Hunch-Regular.* and dist/Hunch-Bold.* (about two minutes each)
-make check      # the font tests, the proofs, the docs links and the local servers
+make check      # the font tests, the proofs, the docs links, the local servers and the letters
 make pages      # specimen.html, notes.html, net-check.html and site/
 ```
 

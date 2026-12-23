@@ -1,6 +1,7 @@
 # Limits
 
 - Replies, moods and proofreading are English only. The letters cover Western and Central European languages.
+- The tones move the 94 ASCII characters. Accented letters, curly quotes, dashes and symbols stay in the plain face, so the é of a joyful "café" does not join in.
 - The guessing is a small n-gram model and the rest is lists. It cannot reason about anything new.
 - Replies have no width, so they are cut off where their container ends. `cut()` on the handle tells a page when, and by how many letters.
 - With letter spacing set (by the page, or by a reader for themselves) a reply does take room: the spacing is added to every glyph of it. A page whose lines are not clipped can then scroll sideways; `dist/example.html` clips at the window's edge for that.

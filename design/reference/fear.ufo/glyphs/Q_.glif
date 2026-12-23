@@ -27,19 +27,19 @@
       <point x="462" y="342" type="line"/>
       <point x="462" y="342" type="line"/>
       <point x="471" y="269"/>
-      <point x="463" y="142"/>
-      <point x="427" y="46"/>
-      <point x="363" y="-9"/>
-      <point x="317" y="-9" type="qcurve"/>
-      <point x="322" y="11" type="line"/>
+      <point x="466" y="154"/>
+      <point x="435" y="73"/>
+      <point x="374" y="30"/>
+      <point x="328" y="30" type="qcurve"/>
+      <point x="328" y="30" type="line"/>
     </contour>
     <contour>
       <point x="328" y="66" type="qcurve"/>
-      <point x="322" y="46" type="line"/>
-      <point x="317" y="27" type="line"/>
-      <point x="347" y="27"/>
-      <point x="390" y="69"/>
-      <point x="413" y="148"/>
+      <point x="328" y="66" type="line"/>
+      <point x="328" y="66" type="line"/>
+      <point x="358" y="66"/>
+      <point x="397" y="96"/>
+      <point x="416" y="160"/>
       <point x="416" y="262"/>
       <point x="406" y="334" type="qcurve"/>
       <point x="406" y="334" type="line"/>

@@ -25,7 +25,7 @@ def _xf(els, fn, w=None):
         if el.clip:
             (x0, y0), (x1, y1) = fn((el.clip[0], el.clip[1])), fn((el.clip[2], el.clip[3]))
             clip = (min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1))
-        out.append(Stroke(el.path.map(fn), el.w if w is None else w, clip, el.join))
+        out.append(Stroke(el.path.map(fn), el.w if w is None else w, clip, el.join, el.most, el.bar))
     return out
 
 
@@ -379,5 +379,9 @@ reg('lessequal', 0x2264, [st(P().M(484, 616).L(122, 402).L(484, 188)), st(P().M(
 reg('greaterequal', 0x2265, mirrored(base('lessequal')))
 reg('notequal', 0x2260, base('equal') + [st(P().M(186, 58).L(414, 612), 70)])
 reg('approxequal', 0x2248, move(base('asciitilde'), 0, 105) + move(base('asciitilde'), 0, -105))
-reg('infinity', 0x221E, [st(P().M(300, 335).B(362, 480, 546, 480, 546, 335).B(546, 190, 362, 190, 300, 335)
-                            .B(238, 480, 54, 480, 54, 335).B(54, 190, 238, 190, 300, 335).Z(), 70)])
+# one line from the middle round both loops and back, left open: closed, it has the inside of one loop on the outside of
+# the other, and both come out filled (they were, until 5.72)
+reg('infinity', 0x221E, [st(P().M(300, 335).B(346, 400, 393, 466, 442, 466).B(502, 466, 546, 402, 546, 335)
+                            .B(546, 268, 502, 204, 442, 204).B(393, 204, 346, 270, 300, 335)
+                            .B(254, 400, 207, 466, 158, 466).B(98, 466, 54, 402, 54, 335)
+                            .B(54, 268, 98, 204, 158, 204).B(207, 204, 254, 270, 300, 335), 70)])

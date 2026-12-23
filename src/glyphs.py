@@ -218,7 +218,7 @@ def _():
 
 @g('z', 0x7A)
 def _():
-    return [st(P().M(60, yx).L(497, yx).L(103, yb).L(545, yb), clip=(72, 0, 530, XH))]
+    return [st(P().M(60, yx).L(497, yx).L(103, yb).L(545, yb), clip=(72, 0, 530, XH), bar=1.35)]
 
 
 # ---------------------------------------------------------------- uppercase
@@ -360,7 +360,7 @@ def _():
 
 @g('Z', 0x5A)
 def _():
-    return [st(P().M(60, yc).L(506, yc).L(94, yb).L(545, yb), clip=(66, 0, 536, CAP))]
+    return [st(P().M(60, yc).L(506, yc).L(94, yb).L(545, yb), clip=(66, 0, 536, CAP), bar=1.35)]
 
 
 # ---------------------------------------------------------------- figures
@@ -510,7 +510,7 @@ def _():
 
 @g('hyphen', 0x2D)
 def _():
-    return [st(P().M(135, 275).L(465, 275))]
+    return [st(P().M(135, 275).L(465, 275), bar=1.35)]
 
 
 @g('endash', 0x2013)
@@ -525,17 +525,17 @@ def _():
 
 @g('underscore', 0x5F)
 def _():
-    return [st(P().M(0, -95).L(600, -95))]
+    return [st(P().M(0, -95).L(600, -95), bar=1.35)]
 
 
 @g('plus', 0x2B)
 def _():
-    return [st(P().M(100, 335).L(500, 335)), st(P().M(300, 135).L(300, 535))]
+    return [st(P().M(100, 335).L(500, 335), bar=1.35), st(P().M(300, 135).L(300, 535), bar=1.35)]
 
 
 @g('equal', 0x3D)
 def _():
-    return [st(P().M(100, 235).L(500, 235)), st(P().M(100, 435).L(500, 435))]
+    return [st(P().M(100, 235).L(500, 235), bar=1.35), st(P().M(100, 435).L(500, 435), bar=1.35)]
 
 
 @g('slash', 0x2F)
@@ -604,7 +604,7 @@ def _():
     out = []
     for a in (90, 30, 150):
         dx, dy = 150 * math.cos(math.radians(a)), 150 * math.sin(math.radians(a))
-        out.append(st(P().M(300 - dx, 400 - dy).L(300 + dx, 400 + dy), 72))
+        out.append(st(P().M(300 - dx, 400 - dy).L(300 + dx, 400 + dy), 72, most=84))
     return out
 
 
@@ -642,10 +642,10 @@ def _():
 @g('at', 0x40)
 def _():
     w = 70
-    inner = bowl_o(232, 446, 150, 470)
-    outer = (P().M(446, 470).L(446, 215).C(446, 150, 496, 150).C(548, 150, 548, 250).L(548, 400)
+    inner = bowl_o(218, 432, 150, 470)
+    outer = (P().M(432, 470).L(432, 215).C(432, 150, 490, 150).C(548, 150, 548, 250).L(548, 400)
              .C(548, 705, 300, 705).C(52, 705, 52, 310).C(52, -85, 300, -85).Ct(470, -85, 470, 40, 0.55))
-    return [st(inner, w), st(outer, w, join='round')]
+    return [st(inner, w, most=70), st(outer, w, join='round', most=70)]
 
 
 @g('asciitilde', 0x7E)

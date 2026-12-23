@@ -47,6 +47,9 @@ jobs:
       - name: The local servers keep the key
         run: python tools/check_serve.py
 
+      - name: Every letter is whole in every tone
+        run: python tools/check_letters.py
+
       - name: Build the regular face
         run: python src/build.py
 

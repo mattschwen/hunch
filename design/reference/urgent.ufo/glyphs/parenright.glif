@@ -5,13 +5,12 @@
   <outline>
     <contour>
       <point x="430" y="835" type="qcurve"/>
-      <point x="458" y="784"/>
-      <point x="479" y="650"/>
-      <point x="468" y="496"/>
-      <point x="428" y="333"/>
-      <point x="364" y="170"/>
-      <point x="278" y="17"/>
-      <point x="173" y="-116"/>
+      <point x="463" y="775"/>
+      <point x="480" y="614"/>
+      <point x="456" y="429"/>
+      <point x="395" y="237"/>
+      <point x="302" y="53"/>
+      <point x="183" y="-107"/>
       <point x="113" y="-166" type="qcurve"/>
       <point x="113" y="-166"/>
       <point x="104" y="-155"/>
