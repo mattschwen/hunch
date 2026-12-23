@@ -14,7 +14,7 @@ pen with spiked ends, sadness a dragging hairline, fear a thin shaking pen, urge
 sarcasm a pointed pen with ball ends. Each is a typeface of its own at full strength, but made by rule,
 not drawn. That is the part we would like a designer to draw.
 
-Try it: https://hunch-ebon.vercel.app (type on the press at the top of the page; each tone is printed as an ink of its own behind your line).
+Try it: https://hunch-ebon.vercel.app (type at the top of the page: the field takes the tone of your line, and further down the same line is drawn in each of the seven).
 
 ## What we are asking for
 

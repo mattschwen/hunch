@@ -11,12 +11,13 @@
   .thread li { align-self: flex-end; max-width: 85%; padding: 0.45rem 0.8rem; border-radius: 14px 14px 4px 14px;
                background: color-mix(in oklab, var(--hunch-mood, var(--wash)) 10%, var(--wash));
                border: 1px solid color-mix(in oklab, var(--hunch-mood, var(--line)) 45%, var(--line));
-               font-family: "Hunch", ui-monospace, monospace; font-size: 1.05rem; }
+               font-family: "Hunch", ui-monospace, monospace; font-size: clamp(1.05rem, 1.5vw, 1.35rem); }
   .thread li small { display: block; font: 0.75rem/1.4 var(--face); font-feature-settings: "calt" 0, "liga" 0, "kern" 0; font-variation-settings: normal; color: var(--dim); }
   .thread li small::before { content: ""; display: inline-block; width: 0.55em; height: 0.55em; border-radius: 50%; margin-right: 0.35em;
                              background: var(--hunch-mood, var(--line)); }
   .composer { display: flex; gap: 0.5rem; }
-  .composer .box { flex: 1; min-width: 0; white-space: pre; overflow: hidden; }
+  .composer button { flex: none; align-self: stretch; }
+  .composer .box { flex: 1; font-size: clamp(1.1rem, 1.9vw, 1.7rem); min-width: 0; white-space: pre; overflow: hidden; }
   .said { min-height: 1.6em; font-size: 0.9rem; color: var(--dim); margin: 0.4rem 0 0; }
   .said b { color: var(--ink); font-weight: 600; }
 </style>

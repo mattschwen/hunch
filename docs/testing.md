@@ -11,6 +11,7 @@ CI runs the first group on every push.
 | `make test` (`tools/shape.py --test`) | 435 tests through HarfBuzz: replies, answers, fixes, moods, line breaks inside apps, backwriting and sentence ends sampled against the model, reading back, cv01 for Safari | about a minute |
 | `make prove` (`tools/prove.py`) | the network in the font against plain arithmetic on 2,542 held-out sentences (sums exact, tones within 0.0006); 660 replies whose clusters hold no space; 15,806 line beginnings read in two pieces give the same sums | about a minute |
 | `make docs` (`tools/check_docs.py`) | every relative link and anchor in the Markdown files points at something that exists | seconds |
+| `make serve-check` (`tools/check_serve.py`) | the two local servers (`make play`, `tools/serve.py`) give out no hidden file, `.env.local` with the key first of all, and answer only this machine by its own name: 220 requests against a folder with a made-up key | seconds |
 | `node --check dist/hunch.js` | the script parses | instant |
 | `make doctor` | this machine has what each part needs (Python, the packages, the fonts and their glyph map, the pages, Node, Chrome); prints the fix for anything missing | seconds |
 
@@ -28,8 +29,8 @@ CI runs the first group on every push.
 
 | Command | What it holds |
 | --- | --- |
-| `make browsers` | 78 checks in a headless Chrome: the pages load without script errors, answer, correct, read moods, keep the network exact, move in steps, keep their colour from one tone to the next, drop no frame while typing, take a reply with Tab |
-| `make probe BROWSER=safari` | 28 checks from inside the pages in Safari, the last a walk from page to page by the site's own links; also `firefox`, `chrome`, and `ios` for the iPhone Simulator |
+| `make browsers` | 99 checks in a headless Chrome: the pages load without script errors, answer, correct, read moods, keep the network exact, move in steps, keep their colour from one tone to the next, drop no frame while typing, take a reply with Tab |
+| `make probe BROWSER=safari` | 32 checks from inside the pages in Safari, the last a walk from page to page by the site's own links; also `firefox`, `chrome`, and `ios` for the iPhone Simulator |
 | `net-check.html` | open it in any browser: it says whether that browser applies `avar` version 2 and whether its numbers match |
 
 A browser window that is hidden during a probe pauses its animations, and the motion checks fail;

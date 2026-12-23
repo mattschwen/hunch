@@ -12,7 +12,7 @@
 (function (root) {
   var doc = root.document, html = doc.documentElement;
   var MOODS = ['joy', 'calm', 'anger', 'sad', 'fear', 'urgent', 'sarcasm'], last = '', heard = [], lettersAt = 0;
-  var held = '', heldStep = 0, shown = '', waved = [], waveAt = 0, turned = {};
+  var held = '', heldStep = 0, shown = '', waved = [], waveAt = 0, turned = { was: '', n: 0 };
   var calm = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : null;
   // The curve a drop spreads on: --settle in src/follow.css, the same points.  Read backwards it
   // tells when the drop's edge is at a given distance.  SPREAD is how long the drop takes, in ms.
@@ -75,6 +75,10 @@
     w.style.setProperty('--far', (far / (0.6 * half)).toFixed(2));       // its even middle (to 0.6 of the disc) over the furthest corner
     w.style.setProperty('--spread-t', SPREAD + 'ms');
     w.classList.add('spread');
+    // while it spreads the glow waits: it comes up when the drop has covered the window (src/follow.css)
+    a.classList.add('laying');
+    clearTimeout(a.laid);
+    a.laid = setTimeout(function () { a.classList.remove('laying'); }, SPREAD + 120);
     w.dried = setTimeout(function () { w.classList.remove('drop', 'spread'); w.removeAttribute('style'); }, SPREAD + 120);
     return [0.3 * 0.8 * half, 0.8 * far / 0.6];                            // (its edge taken at 0.8 of the disc, where it is half as strong)
   }
@@ -107,20 +111,25 @@
   // A turn from one tone straight to another: the tone left is named (--tone-was, as that tone's
   // colour) and the turns are counted (--tone-turns).  src/follow.css takes a colour from the one to
   // the other by way of the colour half way round the hue circle between them, as the count glides
-  // from one number to the next.  To a tone from none, or to none, is no turn.  `what` is 'tone' for
-  // the tone named here; a page with a tone of its own beside it (the mood of the line, on the guide
-  // and in Hunch Notes) keeps its own count under its own word.
-  function turn(what, now) {
-    var t = turned[what] || (turned[what] = { was: '', n: 0 });
-    if (now && t.was && now !== t.was) {
-      html.style.setProperty('--' + what + '-was', 'var(--w-' + t.was + ')');
-      html.style.setProperty('--' + what + '-turns', ++t.n);
+  // from one number to the next.  To a tone from none, or to none, is no turn.
+  function turn(now) {
+    if (now && turned.was && now !== turned.was) {
+      html.style.setProperty('--tone-was', 'var(--w-' + turned.was + ')');
+      html.style.setProperty('--tone-turns', ++turned.n);
     }
-    t.was = now || '';
+    turned.was = now || '';
+  }
+  // The tone a line reads as, of its seven numbers: the strongest, from 0.3 up, or '' for none.  For
+  // the lines that are not being written; the one that is has the tone `set` returns, which the page
+  // holds on to a little longer.
+  function lead(tones) {
+    var top = 0, j;
+    for (j = 1; tones && j < MOODS.length; j++) { if ((tones[j] || 0) > tones[top]) { top = j; } }
+    return tones && tones[top] >= 0.3 ? MOODS[top] : '';
   }
   // tones: the network's seven numbers for the line (joy, calm, anger, sadness, fear, urgency,
   // sarcasm; a page may leave out the last ones), or null for none.  -> the tone the page now takes
-  // ('' for none).  Each of the seven can lead; urgency also sets the pace of the glow.
+  // ('' for none), which is the one word for the line's tone anywhere on that page.  Each of the seven can lead; urgency also sets the pace of the glow.
   function set(tones) {
     var top = 0, j, mood = '', s = 0, pace = 14, key, want, was, step, at, edge;
     if (tones) {
@@ -151,7 +160,7 @@
         if (edge) { wave(at, edge); }
       }
       shown = mood;
-      turn('tone', mood);
+      turn(mood);
       if (mood) { html.setAttribute('data-tone', mood); } else { html.removeAttribute('data-tone'); }
       if (mood && s >= 0.75) { html.setAttribute('data-tone-strong', ''); } else { html.removeAttribute('data-tone-strong'); }
       html.style.setProperty('--s', s);
@@ -177,7 +186,7 @@
     if (j >= 0) { t[j] = Math.max(0, Math.min(1, strength)); }
     return t;
   }
-  root.HunchFollow = { set: set, of: of, moods: MOODS, turn: turn, onChange: function (f) { heard.push(f); },
+  root.HunchFollow = { set: set, of: of, lead: lead, moods: MOODS, onChange: function (f) { heard.push(f); },
                        still: function (on) { html.classList.toggle('stilled', !!on); if (on) { passed(); } } };
   // where the browser can glide a number or a colour of a page's own, a colour turns by way of the
   // hues between (the rules under :root.turns in src/follow.css and in the pages)

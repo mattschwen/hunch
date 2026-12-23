@@ -1,0 +1,550 @@
+<title>Hunch, every word it weighs</title>
+<style>
+/* The map of the words (tools/wordmap.py): each word the network weighs stands on a disc, towards the tones it
+   carries and the further out the stronger, and the line in the field under it is drawn as a walk over the disc.
+   The map is as wide as the window; its title and how to read it stand in the corners the disc leaves free. */
+@font-face { font-family: "Hunch"; font-weight: 400; src: url(data:font/woff2;base64,%%FONT%%) format("woff2"); font-display: block; }
+%%COLOURS%%
+%%FOLLOWCSS%%
+%%SHELLCSS%%
+/* the inks as lettering: mixed a little towards the page's own ink, to stay readable at 13px */
+:root { --n-joy: color-mix(in oklab, var(--m-joy), var(--ink) %%NAMEPC%%); --n-calm: color-mix(in oklab, var(--m-calm), var(--ink) %%NAMEPC%%); --n-anger: color-mix(in oklab, var(--m-anger), var(--ink) %%NAMEPC%%); --n-sad: color-mix(in oklab, var(--m-sad), var(--ink) %%NAMEPC%%); --n-fear: color-mix(in oklab, var(--m-fear), var(--ink) %%NAMEPC%%); --n-urgent: color-mix(in oklab, var(--m-urgent), var(--ink) %%NAMEPC%%); --n-sarcasm: color-mix(in oklab, var(--m-sarcasm), var(--ink) %%NAMEPC%%); }
+h1, h2 { --follow-base: "calt" 0, "liga" 0, "kern" 0; }
+.map { --ground: color-mix(in oklab, var(--paper), var(--tone) calc(var(--s) * %%WASHPC%%)); position: relative; height: clamp(25rem, calc(100svh - 19.25rem), 60rem); overflow: hidden; }
+.map canvas, .map svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.map svg { overflow: visible; font-feature-settings: "calt" 0, "liga" 0, "kern" 0; pointer-events: none; }
+.map svg text { font-family: "Hunch", ui-monospace, monospace; }
+#stars { cursor: crosshair; touch-action: pan-y; }
+.map .says { position: absolute; z-index: 2; pointer-events: none; }
+.map .says.what { left: var(--edge-l); top: clamp(0.25rem, 1vw, 1rem); max-width: none; }
+.map .says.how { right: var(--edge-r); top: clamp(0.5rem, 1.2vw, 1.25rem); max-width: 17.5rem; font-size: var(--s-1); line-height: 1.5; color: var(--dim); }
+h1 { font-size: clamp(2.1rem, min(3.6vw, 6.5vh), 3.7rem); line-height: 1; letter-spacing: -0.03em; }
+/* the seven tones round the edge, each drawn by the font at that tone's full strength */
+.pole { position: absolute; z-index: 2; transform: translate(-50%, -50%); font: inherit; font-size: clamp(1.15rem, 2.2vw, 2.1rem); line-height: 1.2; padding: 0.2em 0.4em; min-height: 2rem; border: 0; border-radius: 2px;
+  background: none; color: var(--n); text-shadow: 0 0 3px var(--ground), 0 0 3px var(--ground), 0 0 5px var(--ground); cursor: pointer; font-feature-settings: "calt" 0, "liga" 0, "kern" 0; font-variation-settings: var(--v); transition: opacity 0.3s var(--flow); }
+.pole:hover { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.22em; }
+.pole[aria-pressed="true"] { background: var(--c); color: var(--mark-ink); text-shadow: none; }
+.map[data-only] .pole[aria-pressed="false"] { opacity: 0.45; }
+/* names on the map: a rim of paper keeps them clear of the dots */
+.names text, .near text, .steps text { paint-order: stroke; stroke: var(--ground); stroke-linejoin: round; }
+.names text { font-size: 13px; stroke-width: 4px; transition: opacity 0.25s linear; }
+.names text.under { opacity: 0; }
+.near text { font-size: 14px; stroke-width: 5px; fill: var(--ink); }
+.near text.one { font-size: 22px; stroke-width: 7px; }
+.near text.read { font-size: 13px; fill: var(--dim); }
+.near .veil { fill: url(#veil); }
+.near .mine { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.steps path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.steps .rim { stroke: var(--ground); stroke-width: 11; }
+.steps .leg { stroke-width: 5; stroke: var(--c, var(--ink)); transition: stroke 0.5s var(--flow); }
+.steps circle { fill: var(--ground); stroke: var(--ink); stroke-width: 2; }
+.steps circle.now { fill: var(--c, var(--ink)); stroke: var(--ground); stroke-width: 4; }
+.steps text { font-size: 17px; stroke-width: 6px; fill: var(--ink); }
+.home { fill: none; stroke: var(--dim); stroke-width: 1; stroke-dasharray: 2 4; }
+/* the line */
+.walk { padding: 0.75rem var(--edge-r) 0.9rem calc(var(--edge-l) + var(--hang)); display: flex; flex-direction: column; gap: 0.6rem; }
+.line { position: relative; container-type: inline-size; }
+.try { font-size: min(4.75rem, calc(100cqi / (var(--cap, 34) * 0.604))); line-height: 1.35; min-height: calc(1.35 * min(4.75rem, 100cqi / 14.5)); align-content: end; white-space: pre; overflow: hidden; outline: none; caret-color: var(--fg); cursor: text; }
+.try:focus-visible { outline: 1px solid color-mix(in oklab, var(--fg) 62%, transparent); outline-offset: 0; border-radius: 0; }
+.tag { position: absolute; left: calc(-1 * var(--hang)); bottom: 0.7em; line-height: 1.35; font-variant-numeric: tabular-nums; opacity: 0; transition: opacity 0.35s var(--flow); }
+.tag b { font-weight: 400; } .tag span { font-size: var(--s-1); margin-left: 0.2rem; }
+.tag[data-on] { opacity: 1; }
+@media (max-width: 1099px) { .tag { display: none; } }
+.under { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 2rem; font-size: var(--s-1); min-height: 2.5rem; }
+.under p { flex: 1 1 20rem; min-width: 0; max-width: none; }
+.under .do { display: flex; gap: 0.5rem; }
+/* what the map shows, in words */
+.corners { padding-top: 1.75rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1.5rem clamp(1.5rem, 3vw, 3rem); margin: 0; }
+.corners dt { color: var(--n); font-size: var(--s1); font-feature-settings: "calt" 0, "liga" 0, "kern" 0; font-variation-settings: var(--v); }
+.corners dd { margin: 0.25rem 0 0; color: var(--dim); line-height: 1.6; }
+/* where the disc leaves no corners free, the title stands over it, and how to read it beside the title, or on a phone below */
+@media (max-width: 1279px) {
+  .map { height: auto; display: grid; grid-template-columns: auto minmax(0, 32rem); justify-content: space-between; align-items: end; gap: 0 2rem; overflow: visible; }
+  .map .says { position: static; max-width: none; pointer-events: auto; }
+  .map .says.what { padding-left: var(--edge-l); } .map .says.how { padding-right: var(--edge-r); max-width: none; }
+  h1 { white-space: nowrap; }
+  .map .disc { position: relative; grid-column: 1 / -1; grid-row: 2; height: clamp(22rem, calc(100svh - 24rem), 46rem); }
+}
+@media (max-width: 760px) {
+  .map { display: flex; flex-direction: column; align-items: stretch; }
+  .map .says { padding: 0 var(--edge-r) 0.5rem var(--edge-l); }
+  .map .says.how { order: 3; padding-top: 0.75rem; }
+  .map .disc { height: min(30rem, 62svh); }
+  .steps text { font-size: 14px; }
+}
+@media (min-width: 1280px) { .map .disc { position: absolute; inset: 0; } h1 { max-width: 10.5ch; } }
+@media (prefers-reduced-motion: reduce) { .pole, .names text, .steps .leg, .tag { transition: none; } }
+@media (forced-colors: active) { .pole, .corners dt { forced-color-adjust: none; } }
+@media print { .under .do, .walk .chips { display: none; } }
+</style>
+<script>
+%%COLOURSJS%%
+</script>
+
+%%HEAD%%
+
+<main>
+  <section class="map" id="map" aria-labelledby="h-words">
+    <div class="says what"><h1 class="follow-letters" id="h-words">Every word pulls.</h1></div>
+    <div class="disc" id="disc">
+      <canvas id="stars" aria-hidden="true"></canvas>
+      <svg id="over" aria-hidden="true"><defs><radialGradient id="veil"><stop offset="0" style="stop-color: var(--paper)" stop-opacity="0.94"/><stop offset="0.62" style="stop-color: var(--paper)" stop-opacity="0.86"/><stop offset="1" style="stop-color: var(--paper)" stop-opacity="0"/></radialGradient></defs>
+        <circle class="home" r="9"/><g class="names"></g><g class="steps"></g><g class="near"></g></svg>
+      <div id="poles" role="group" aria-label="The seven tones: show the words of one"></div>
+    </div>
+    <p class="says how">%%WORDCOUNT%% words, each where the network in the font puts it: towards its tone, and the further out the stronger. A line is a walk from the middle. <span id="hint">Press a word to add it.</span></p>
+  </section>
+
+  <div class="field walk" id="walk" role="group" aria-label="The line that walks over the map">
+    <div class="line" id="line"><span class="tag" aria-hidden="true"><b></b> <span></span></span><div class="try" id="way" contenteditable="true" role="textbox" aria-label="Write a line, and see where it walks" aria-describedby="told" spellcheck="false" autocapitalize="off" autocorrect="off" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false">I love waiting in line for hours</div></div>
+    <div class="under"><p id="told" role="status"></p><div class="do"><button type="button" class="quiet" id="hold" aria-pressed="false">Pause</button><button type="button" class="btn" id="clear">Start again</button></div></div>
+    <div class="chips" id="chips" role="group" aria-label="Lines to try"><button type="button">I love waiting in line for hours</button><button type="button">I was scared, but it was only the cat</button><button type="button">I hate you, I miss you, I love you</button><button type="button">thank you so much for ruining my birthday</button></div>
+  </div>
+
+  <section class="part" id="corners" aria-labelledby="h-corners">
+    <div class="head"><h2 class="follow-letters" id="h-corners">The furthest out</h2>
+    <p>The words that pull hardest as the first word of a line, tone by tone. The network learned them from labelled sentences, and it shows: it takes a line that opens with “marvelous” for sarcasm. Its slips are here too. Nobody told it that “book” is urgent. Swear words are weighed as well, and left off the map.</p></div>
+    <dl class="corners">%%WORDCORNERS%%</dl>
+    <details><summary>How a word gets its place</summary><p>Each word adds twelve small numbers to the line, and the network turns the twelve sums into seven tones. Read on its own, as the first word of a line, a word has seven tones too. The tones stand round the edge, those that often go together side by side, and pull the word each its own way; words on one spot are moved a little apart. The line is placed by the same rule after each of its words, off the font itself, so the path you see is what the font reads.</p></details>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Hunch, a typeface with a hunch. The font is under the SIL Open Font License; the code under MIT. Nothing you type leaves this page.</p>
+  <nav aria-label="Where to next"><a href="index.html#try">Lift a word out of a line</a><a href="guide.html#feel">Learn it by typing</a><a href="specimen.html#net">Inside the network</a><a href="#map">Back to the map</a></nav>
+</footer>
+
+<script>
+%%HUNCHJS%%
+</script>
+<script>
+%%FOLLOWJS%%
+</script>
+<script>
+%%SHELLJS%%
+</script>
+<script>
+(function () {
+  function byId(id) { return document.getElementById(id); }
+  var WORDS = "%%WORDMAP%%".split(' '), SPOTS = '%%WORDSPOTS%%', AROUND = %%WORDAROUND%%, BEND = %%WORDBEND%%;
+  var CODE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', SVG = 'http://www.w3.org/2000/svg';
+  var KEYS = ['joy', 'calm', 'anger', 'sad', 'fear', 'urgent', 'sarcasm'], SAID = ['joy', 'calm', 'anger', 'sadness', 'fear', 'urgency', 'sarcasm'], AXES = ['NJOY', 'NCLM', 'NANG', 'NSAD', 'NFEA', 'NURG', 'NSAR'];
+  var html = document.documentElement, map = byId('map'), disc = byId('disc'), stars = byId('stars'), over = byId('over'), pad = byId('way'), told = byId('told'), field = byId('walk'), hold = byId('hold');
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  var N = WORDS.length, X = new Float32Array(N), Y = new Float32Array(N), TONE = new Uint8Array(N), HOW = new Float32Array(N), INDEX = {};
+  (function () {                               // six letters to a word: across, down, its tone, how strong
+    var at = {}, i, k;
+    for (i = 0; i < 64; i++) { at[CODE.charAt(i)] = i; }
+    function n(i) { return at[SPOTS.charAt(i)]; }
+    for (i = 0, k = 0; i < N; i++, k += 6) {
+      X[i] = (n(k) * 64 + n(k + 1)) / 4095 * 2 - 1;
+      Y[i] = (n(k + 2) * 64 + n(k + 3)) / 4095 * 2 - 1;
+      TONE[i] = n(k + 4); HOW[i] = n(k + 5) / 63;
+      INDEX['$' + WORDS[i]] = i;
+    }
+  })();
+  function svg(name, cls, parent) { var e = document.createElementNS(SVG, name); if (cls) { e.setAttribute('class', cls); } parent.appendChild(e); return e; }
+  function set(e, a) { for (var k in a) { e.setAttribute(k, a[k]); } }
+  function textOf(el) { return el.textContent.replace(/\u00a0/g, ' '); }
+
+  // ---- the disc on the window: as wide as it is, with room at the edge for the names of the tones ----
+  var W = 0, H = 0, RX = 0, RY = 0, CX = 0, CY = 0;
+  function size() {
+    W = disc.clientWidth; H = disc.clientHeight;
+    var side = W < 700 ? 30 : Math.min(170, W * 0.11), end = W < 700 ? 26 : 34;
+    CX = W / 2; CY = H / 2; RX = W / 2 - side; RY = H / 2 - end;
+    set(over, { viewBox: '0 0 ' + W + ' ' + H });
+    set(over.querySelector('.home'), { cx: CX, cy: CY });
+  }
+  function sx(x) { return CX + x * RX; }
+  function sy(y) { return CY + y * RY; }
+  function placeOf(t) {                        // where seven tones stand on the disc: the same rule as tools/wordmap.py
+    var x = 0, y = 0, far, out;
+    AROUND.forEach(function (a) { x += t[a[0]] * Math.cos(a[1] * Math.PI / 180); y += t[a[0]] * Math.sin(a[1] * Math.PI / 180); });
+    far = Math.sqrt(x * x + y * y);
+    out = far ? Math.min(1, Math.pow(far / BEND[1], BEND[0])) / far : 0;
+    return [x * out, y * out];
+  }
+
+  // ---- the tones round the edge ----
+  var poles = [], poleBoxes = [], only = -1;
+  AROUND.forEach(function (a) {
+    var j = a[0], b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pole';
+    b.textContent = SAID[j];
+    b.setAttribute('aria-pressed', 'false');
+    b.style.setProperty('--c', 'var(--m-' + KEYS[j] + ')');
+    b.style.setProperty('--n', 'var(--n-' + KEYS[j] + ')');
+    b.style.setProperty('--v', '"' + AXES[j] + '" 0.9');
+    b.addEventListener('click', function () { choose(only === j ? -1 : j); });
+    byId('poles').appendChild(b);
+    poles.push([b, a[1] * Math.PI / 180, j]);
+  });
+  function choose(j) {
+    only = j;
+    poles.forEach(function (p) { p[0].setAttribute('aria-pressed', p[2] === j ? 'true' : 'false'); });
+    if (j < 0) { map.removeAttribute('data-only'); } else { map.setAttribute('data-only', ''); }
+    paint();
+    names();
+    if (j >= 0) { told.textContent = TONE.filter(function (t) { return t === j; }).length.toLocaleString('en') + ' words pull towards ' + SAID[j] + ' more than anywhere else.'; } else { say(); }
+  }
+  function around() {
+    poles.forEach(function (p) {
+      var b = p[0], w = b.offsetWidth / 2, h = b.offsetHeight / 2, x = CX + (RX + (W < 700 ? 0 : 26)) * Math.cos(p[1]), y = CY + (RY + 12) * Math.sin(p[1]);
+      if (W >= 700) { x += Math.cos(p[1]) * w * 0.9; } else if (Math.abs(Math.cos(p[1])) > 0.5) { y -= 26; }      // (on a phone, over the place a line ends at, not on it)
+      b.style.left = Math.max(w + 4, Math.min(W - w - 4, x)).toFixed(1) + 'px';
+      b.style.top = Math.max(h, Math.min(H - h, y)).toFixed(1) + 'px';
+    });
+    poleBoxes = poles.map(function (p) { return boxOf(p[0], 1); });
+  }
+
+  // ---- the words, a dot each ----
+  function paint() {
+    var dpr = Math.min(2, window.devicePixelRatio || 1), c = stars.getContext('2d'), css = getComputedStyle(html), inks = KEYS.map(function (k) { return css.getPropertyValue('--m-' + k).trim(); }), i, j, r, quiet;
+    inks.push(css.getPropertyValue('--dim').trim());
+    stars.width = Math.round(W * dpr); stars.height = Math.round(H * dpr);
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (j = 7; j >= 0; j--) {                 // (ink by ink, the plain ones first)
+      c.fillStyle = inks[j === 7 ? 7 : j];
+      for (i = 0; i < N; i++) {
+        if (TONE[i] !== j) { continue; }
+        quiet = only >= 0 && j !== only;
+        r = 0.9 + 4.2 * Math.max(0, HOW[i] - 0.05);
+        c.globalAlpha = quiet ? 0.12 : j === 7 ? 0.42 : Math.min(1, 0.5 + 1.4 * HOW[i]);
+        c.beginPath();
+        c.arc(sx(X[i]), sy(Y[i]), r, 0, 6.2832);
+        c.fill();
+      }
+    }
+  }
+
+  // ---- the names of the strongest, wherever there is room for one ----
+  var called = [], nameLayer = over.querySelector('.names');
+  function clash(box, list) { return list.some(function (b) { return box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]; }); }
+  function boxOf(el, pad_) { var r = el.getBoundingClientRect(), d = disc.getBoundingClientRect(); return [r.left - d.left - pad_, r.top - d.top - pad_, r.right - d.left + pad_, r.bottom - d.top + pad_]; }
+  function names() {
+    var taken = poleBoxes.slice(), i, w, x, y, box, n = 0, most = W < 700 ? 26 : 90, t;
+    if (getComputedStyle(disc).position === 'absolute') { Array.prototype.forEach.call(map.querySelectorAll('.says'), function (s) { taken.push(boxOf(s, 10)); }); }
+    nameLayer.textContent = '';
+    called = [];
+    for (i = 0; i < N && n < most; i++) {
+      if (TONE[i] === 7 || WORDS[i].length < 3 || HOW[i] < (only < 0 ? 0.2 : 0.14) || (only >= 0 && TONE[i] !== only)) { continue; }
+      w = WORDS[i].length * 7.8; x = sx(X[i]); y = sy(Y[i]);
+      box = [x - w / 2 - 7, y - 20, x + w / 2 + 7, y + 4];
+      if (box[0] < 2 || box[2] > W - 2 || box[1] < 2 || clash(box, taken)) { continue; }
+      taken.push(box);
+      t = svg('text', '', nameLayer);
+      t.textContent = WORDS[i];
+      set(t, { x: x.toFixed(1), y: (y - 6).toFixed(1), 'text-anchor': 'middle' });
+      t.style.fill = 'var(--n-' + KEYS[TONE[i]] + ')';
+      called.push([t, box, false]);
+      n++;
+    }
+    clear();
+  }
+  function clear() {                           // a name that would stand under the walk, or under what is pointed at, is left out meanwhile
+    var under = legs.boxes.concat(seen ? [[seen[0] - 96, seen[1] - 96, seen[0] + 96, seen[1] + 96]] : []);
+    called.forEach(function (c) { var is = clash(c[1], under); if (is !== c[2]) { c[2] = is; c[0].setAttribute('class', is ? 'under' : ''); } });
+  }
+
+  // ---- the walk: where the line stands after each of its words ----
+  var steps = over.querySelector('.steps'), legs = { boxes: [], nodes: [] }, cur = [], goal = [], raf = 0, last = 0, tones = null;
+  var known = {}, many = 0;                    // (the beginnings of a line stay as they are while it is written on: each is read once)
+  function read(text) {
+    var net = window.Hunch.net, s;
+    if (!known['$' + text]) {
+      if (++many > 2000) { known = {}; many = 0; }
+      s = net.sums(text);
+      known['$' + text] = (net.fromFont(s) || net.tones(s)).slice(0, 7);
+    }
+    return known['$' + text];
+  }
+  function strongest(t) { var j, b = 0; for (j = 1; j < 7; j++) { if (t[j] > t[b]) { b = j; } } return t[b] >= 0.1 ? b : -1; }
+  function walk(text) {
+    var words = text.split(/\s+/).filter(Boolean), at = [[0, 0, -1, '']], i, t, p;
+    for (i = 0; i < words.length; i++) {
+      t = read(words.slice(0, i + 1).join(' '));
+      p = placeOf(t);
+      at.push([p[0], p[1], strongest(t), words[i]]);
+    }
+    tones = t || null;
+    goal = at;
+    if (cur.length > at.length) { cur.length = at.length; }
+    while (cur.length < at.length) { cur.push(cur.length ? cur[cur.length - 1].slice(0, 2) : [0, 0]); }     // (a new step sets out from the last)
+    if (still || html.classList.contains('stilled')) { cur = goal.map(function (g) { return g.slice(0, 2); }); draw(); return; }
+    if (!raf) { last = 0; raf = requestAnimationFrame(tick); }
+  }
+  function tick(now) {
+    var dt = last ? Math.min(64, Math.max(0, now - last)) : 16, ease = 1 - Math.exp(-dt / 130), busy = false;
+    last = now;
+    cur.forEach(function (c, i) {
+      var dx = goal[i][0] - c[0], dy = goal[i][1] - c[1];
+      if (Math.abs(dx) + Math.abs(dy) > 0.001) { c[0] += dx * ease; c[1] += dy * ease; busy = true; } else { c[0] = goal[i][0]; c[1] = goal[i][1]; }
+    });
+    draw();
+    raf = busy ? requestAnimationFrame(tick) : 0;
+  }
+  function leg(a, b, c, d) {                   // from b to c, on a curve that comes from a and goes on to d
+    var far = Math.sqrt((c[0] - b[0]) * (c[0] - b[0]) + (c[1] - b[1]) * (c[1] - b[1])) * 0.36;
+    function part(p, q) {                      // (never further than a third of this leg: after a long one, a short one would swing out)
+      var x = (q[0] - p[0]) / 6, y = (q[1] - p[1]) / 6, l = Math.sqrt(x * x + y * y), k = l > far ? far / l : 1;
+      return [x * k, y * k];
+    }
+    var out = part(a, c), into = part(b, d);
+    return [b, [b[0] + out[0], b[1] + out[1]], [c[0] - into[0], c[1] - into[1]], c];
+  }
+  function said_(p) { return 'M' + p[0].map(Math.round) + 'C' + p.slice(1).map(function (v) { return v[0].toFixed(1) + ' ' + v[1].toFixed(1); }).join(' '); }
+  function along(p, boxes) {                   // small boxes along a leg, so that names can keep clear of it
+    var k, t, u, x, y;
+    for (k = 0; k <= 14; k++) {
+      t = k / 14; u = 1 - t;
+      x = u * u * u * p[0][0] + 3 * u * u * t * p[1][0] + 3 * u * t * t * p[2][0] + t * t * t * p[3][0];
+      y = u * u * u * p[0][1] + 3 * u * u * t * p[1][1] + 3 * u * t * t * p[2][1] + t * t * t * p[3][1];
+      boxes.push([x - 9, y - 9, x + 9, y + 9]);
+    }
+  }
+  function kids(n, name, cls) {                // n shapes of a kind in the walk, made or taken away as the line grows and shrinks
+    var list = legs[cls] || (legs[cls] = []), layer = legs['g' + cls] || (legs['g' + cls] = svg('g', '', steps));
+    while (list.length < n) { list.push(svg(name, cls, layer)); }
+    while (list.length > n) { list.pop().remove(); }
+    return list;
+  }
+  function draw() {
+    var at = cur.map(function (c) { return [sx(c[0]), sy(c[1])]; }), n = at.length, i, k, rims = kids(n - 1, 'path', 'rim'), lines = kids(n - 1, 'path', 'leg'), dots = kids(n, 'circle', 'dot'), said = [], group = '', from, boxes = [], small = W < 700, one = small ? 8.4 : 10.2, d, w, best, tries, texts;
+    for (i = 1; i < n; i++) {
+      d = leg(at[Math.max(0, i - 2)], at[i - 1], at[i], at[Math.min(n - 1, i + 1)]);
+      along(d, boxes);
+      d = said_(d);
+      set(rims[i - 1], { d: d });
+      set(lines[i - 1], { d: d });
+      lines[i - 1].style.setProperty('--c', goal[i][2] < 0 ? 'var(--ink)' : 'var(--m-' + KEYS[goal[i][2]] + ')');
+      // words that hardly move the line are said together, where it stands
+      group = group ? group + ' ' + goal[i][3] : goal[i][3];
+      from = from || at[i - 1];
+      if (i === n - 1 || Math.abs(at[i + 1][0] - at[i][0]) + Math.abs(at[i + 1][1] - at[i][1]) > (small ? 16 : 26)) { said.push([group, at[i], i === n - 1]); group = ''; }
+    }
+    for (i = 0; i < n; i++) {
+      set(dots[i], { cx: at[i][0].toFixed(1), cy: at[i][1].toFixed(1), r: i === n - 1 && n > 1 ? 10 : 3.5, 'class': i === n - 1 && n > 1 ? 'dot now' : 'dot' });
+      dots[i].style.setProperty('--c', goal[i][2] < 0 ? 'var(--ink)' : 'var(--m-' + KEYS[goal[i][2]] + ')');
+    }
+    texts = kids(said.length, 'text', 'word');
+    var laid = poleBoxes.slice(), bends = at.map(function (p) { return [p[0] - 8, p[1] - 8, p[0] + 8, p[1] + 8]; });
+    said.forEach(function (s, q) {             // each beside its step, on the side with the most room
+      w = s[0].length * one; best = null;
+      tries = [[14, 6, 0], [-14 - w, 6, 0], [-w / 2, -16, 0], [-w / 2, 28, 0], [10, -14, 1], [10, 26, 1], [-10 - w, -14, 1], [-10 - w, 26, 1]];
+      tries.forEach(function (t) {
+        var x = s[1][0] + t[0], y = s[1][1] + t[1], box = [x - 3, y - 14, x + w + 3, y + 5], bad = t[2];
+        laid.forEach(function (b) { if (clash(box, [b])) { bad += 12; } });
+        bends.forEach(function (b) { if (clash(box, [b])) { bad += 4; } });
+        if (box[0] < 2 || box[2] > W - 2 || box[1] < 2 || box[3] > H - 2) { bad += 30; }
+        if (!best || bad < best[0]) { best = [bad, x, y, box]; }
+      });
+      laid.push(best[3]);
+      boxes.push(best[3]);
+      set(texts[q], { x: best[1].toFixed(1), y: best[2].toFixed(1) });
+      if (texts[q].textContent !== s[0]) { texts[q].textContent = s[0]; }
+    });
+    legs.boxes = boxes;
+    clear();
+  }
+
+  // ---- pointing at the map: the words that stand there, by name; pressing puts the nearest into the line ----
+  var near = over.querySelector('.near'), seen = null, close = -1, asked = 0;
+  function look(x, y) {
+    var R = W < 700 ? 74 : 96, found = [], i, dx, dy, d, taken = [], n = 0, box, w, t, left;
+    near.textContent = '';
+    seen = null; close = -1;
+    if (x === null) { clear(); return; }
+    for (i = 0; i < N; i++) {
+      if (only >= 0 && TONE[i] !== only) { continue; }
+      dx = sx(X[i]) - x; dy = sy(Y[i]) - y; d = dx * dx + dy * dy;
+      if (d < R * R) { found.push([d, i]); }
+    }
+    if (!found.length) { clear(); return; }
+    found.sort(function (a, b) { return a[0] - b[0]; });
+    seen = [x, y];
+    close = found[0][1];
+    set(svg('circle', 'veil', near), { cx: x, cy: y, r: R + 26 });
+    // the nearest word large, over the pointer, with what it reads as; the others where they stand, as many as there is room for
+    w = WORDS[close].length * 13.2;
+    left = Math.max(6, Math.min(W - w - 6, x - w / 2));
+    taken.push([left - 8, y - 48, left + Math.max(w, 110) + 8, y + 4]);
+    set(svg('circle', 'mine', near), { cx: sx(X[close]).toFixed(1), cy: sy(Y[close]).toFixed(1), r: 7 });
+    for (i = 1; i < found.length && n < 16; i++) {
+      t = found[i][1]; w = WORDS[t].length * 8.4;
+      box = [sx(X[t]) - w / 2 - 5, sy(Y[t]) - 7, sx(X[t]) + w / 2 + 5, sy(Y[t]) + 11];
+      if (box[0] < 2 || box[2] > W - 2 || clash(box, taken)) { continue; }
+      taken.push(box);
+      set(svg('text', '', near), { x: sx(X[t]).toFixed(1), y: (sy(Y[t]) + 7).toFixed(1), 'text-anchor': 'middle' });
+      near.lastChild.textContent = WORDS[t];
+      if (TONE[t] < 7) { near.lastChild.style.fill = 'var(--n-' + KEYS[TONE[t]] + ')'; }
+      n++;
+    }
+    set(svg('text', 'one', near), { x: left.toFixed(1), y: (y - 26).toFixed(1) });
+    near.lastChild.textContent = WORDS[close];
+    set(svg('text', 'read', near), { x: left.toFixed(1), y: (y - 9).toFixed(1) });
+    near.lastChild.textContent = TONE[close] < 7 ? SAID[TONE[close]] + ' ' + Math.round(100 * HOW[close]) : 'no tone';
+    clear();
+  }
+  function spot(e) { var r = stars.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  stars.addEventListener('pointermove', function (e) {
+    var p = spot(e);
+    if (e.pointerType === 'touch') { return; }
+    cancelAnimationFrame(asked);
+    asked = requestAnimationFrame(function () { look(p[0], p[1]); });
+  });
+  stars.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') { cancelAnimationFrame(asked); look(null); } });
+  stars.addEventListener('click', function (e) {      // (under a finger: the first tap shows what stands there, the second takes the nearest)
+    var p = spot(e), was = close, there = seen;
+    if (coarse && !(there && Math.abs(there[0] - p[0]) < 40 && Math.abs(there[1] - p[1]) < 60)) { look(p[0], p[1]); return; }
+    if (!coarse) { look(p[0], p[1]); was = close; }
+    if (was < 0) { return; }
+    add(WORDS[was]);
+    if (coarse) { look(null); }
+  });
+  if (coarse) { byId('hint').textContent = 'Tap to see the words there, and again to add the nearest.'; }
+  function add(word) {
+    var t = take() ? '' : textOf(pad).replace(/\s+$/, '');
+    write(t ? t + ' ' + word : word, false);
+  }
+
+  // ---- the line ----
+  var handle = null, tag = document.querySelector('.tag'), following = true, toneBtn = byId('tone'), toneName = byId('tone-name'), lastTones = null;
+  var fit = window.HunchShell.fitter(field, pad, [24, 34, 46, 60], '0 100%'), fresh = true;
+  function size_(anew) { fit(textOf(pad).length + window.Hunch.read(textOf(pad), true).length, anew || !textOf(pad).trim()); }
+  function follow(t) {
+    var tone = window.HunchFollow.set(following ? t : null), name = !following ? 'off' : tone ? SAID[KEYS.indexOf(tone)] : 'plain';
+    lastTones = t;
+    if (toneName.textContent !== name) { toneName.textContent = name; }
+    window.HunchShell.flood(field, following ? tone : window.HunchFollow.lead(t));
+    if (tone) {
+      tag.firstChild.textContent = SAID[KEYS.indexOf(tone)];
+      tag.lastChild.textContent = String(Math.round(100 * t[KEYS.indexOf(tone)]));
+      tag.setAttribute('data-on', '');
+    } else { tag.removeAttribute('data-on'); }
+  }
+  function changed() {
+    size_(fresh);
+    fresh = false;
+    walk(textOf(pad));
+    follow(tones);
+    clearTimeout(changed.later);
+    changed.later = setTimeout(say, 600);
+  }
+  // The walk in words: the tone after the word that turned it, and the one it ends in.
+  function say() {
+    var turns = [], i, j, s;
+    if (only >= 0) { return; }
+    for (i = 1; i < goal.length; i++) {
+      j = goal[i][2];
+      if (j >= 0 && (!turns.length || turns[turns.length - 1][0] !== j)) { turns.push([j, goal[i][3].replace(/[.,;:!?]+$/, '')]); }
+    }
+    if (goal.length < 2) { s = 'Write a line, or press words on the map.'; }
+    else if (!turns.length) { s = 'The line stays near the middle: no tone is strong in it.'; }
+    else {
+      s = turns.slice(-3).map(function (t, i) { return '\u201c' + t[1] + '\u201d ' + (i ? 'turns it to ' : 'takes it to ') + SAID[t[0]]; }).join(', then ') + '.';
+      s = s.charAt(0).toUpperCase() + s.slice(1) + ' It ends at ' + (goal[goal.length - 1][2] < 0 ? 'nothing strong' : SAID[goal[goal.length - 1][2]] + ', ' + Math.round(100 * tones[goal[goal.length - 1][2]])) + '.';
+    }
+    if (told.textContent !== s) { told.textContent = s; }
+  }
+  function caretToEnd() {
+    var r = document.createRange(), sel = window.getSelection();
+    r.selectNodeContents(pad);
+    r.collapse(false);
+    sel.removeAllRanges();
+    sel.addRange(r);
+  }
+  function write(text, anew) {
+    if (anew) { fresh = true; }
+    pad.textContent = text;
+    if (document.activeElement === pad) { caretToEnd(); }
+    pad.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  // ---- until someone writes, a few lines walk by themselves ----
+  var SHOW = Array.prototype.map.call(byId('chips').children, function (b) { return b.textContent; }), demo = true, paused = still, timer = 0, at = 0, away = false;
+  function play() {
+    var line = SHOW[at % SHOW.length], i = 0;
+    clearTimeout(timer);
+    told.setAttribute('aria-live', 'off');     // (what the page writes by itself is not read out)
+    write('', true);
+    fit(line.length + 2, true, true);
+    (function key() {
+      if (paused || !demo) { return; }
+      i++;
+      write(line.slice(0, i), false);
+      if (i < line.length) { timer = setTimeout(key, line.charAt(i) === ' ' ? 210 : 62); return; }       // (a breath after each word: that is when the line moves)
+      timer = setTimeout(function () { at++; play(); }, 5200);
+    })();
+  }
+  function pause(on) {
+    paused = on;
+    clearTimeout(timer);
+    hold.textContent = on ? 'Play' : 'Pause';
+    hold.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (on) { if (demo) { write(SHOW[at % SHOW.length], true); } } else { play(); }
+  }
+  function take() {                            // the line is the reader's from here on -> whether it was the page's until now
+    if (!demo) { return false; }
+    demo = false;
+    told.removeAttribute('aria-live');
+    paused = true;
+    clearTimeout(timer);
+    hold.textContent = 'Play';
+    hold.setAttribute('aria-pressed', 'true');
+    return true;
+  }
+  hold.addEventListener('click', function () { away = false; if (!demo) { demo = true; at++; pause(false); return; } pause(!paused); });
+  byId('clear').addEventListener('click', function () { take(); write('', true); pad.focus({ preventScroll: true }); });
+  byId('chips').addEventListener('click', function (e) { if (e.target.tagName === 'BUTTON') { take(); write(e.target.textContent, true); } });
+  pad.addEventListener('focus', function () {
+    var line = SHOW[at % SHOW.length], r;
+    if (!take()) { return; }
+    write(line, true);
+    r = document.createRange();
+    r.selectNodeContents(pad);
+    setTimeout(function () { var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); }, 0);
+  });
+  pad.addEventListener('input', changed);
+  pad.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); } });
+  pad.addEventListener('paste', function (e) { e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text').replace(/\s+/g, ' ')); });
+  function sight(on) { if (!demo) { return; } if (!on) { if (!paused) { away = true; pause(true); } } else if (away) { away = false; pause(false); } }
+  document.addEventListener('visibilitychange', function () { sight(!document.hidden); });
+  if ('IntersectionObserver' in window) { new IntersectionObserver(function (es) { sight(es[es.length - 1].isIntersecting); }).observe(disc); }
+
+  // ---- the switches under "Look", and the colours ----
+  var stillAll = byId('still-all'), stilled = false;
+  if (still) { stillAll.hidden = true; }
+  stillAll.addEventListener('click', function () {
+    stilled = !stilled;
+    stillAll.setAttribute('aria-pressed', stilled ? 'false' : 'true');
+    window.HunchFollow.still(stilled);
+    if (handle) { handle.set('motion', !stilled); }
+    away = false;
+    if (demo && stilled !== paused) { pause(stilled); }
+  });
+  toneBtn.addEventListener('click', function () { following = !following; toneBtn.setAttribute('aria-pressed', following ? 'true' : 'false'); follow(lastTones); });
+  if (window.matchMedia) { try { ['(prefers-color-scheme: dark)', 'print'].forEach(function (q) { window.matchMedia(q).addEventListener('change', paint); }); } catch (err) { /* an older browser: the dots keep their colours until the next resize */ } }
+  new MutationObserver(paint).observe(html, { attributes: true, attributeFilter: ['data-colours', 'data-theme'] });
+
+  // for the checks (tools/browser_check.mjs), and for whoever looks: the words as the map has them
+  window.HunchWords = {
+    length: N,
+    at: function (i) { return { word: WORDS[i], tone: SAID[TONE[i]] || '', how: HOW[i], x: sx(X[i]), y: sy(Y[i]) }; },
+    find: function (word) { var i = INDEX['$' + word]; return i === undefined ? null : this.at(i); }
+  };
+
+  function lay() { size(); around(); paint(); names(); draw(); }
+  handle = window.Hunch.attach(pad, { eager: true });
+  window.Hunch.ready.then(function () {
+    var m = /[#&]say=([^&]*)/.exec(window.location.hash), asked_ = '';
+    try { asked_ = m ? decodeURIComponent(m[1]).slice(0, 200) : ''; } catch (err) { asked_ = ''; }
+    cur = [[0, 0]]; goal = [[0, 0, -1, '']];
+    lay();
+    if (asked_) { take(); write(asked_, true); } else if (paused) { pause(true); } else { play(); }
+    var late = 0;
+    if (window.ResizeObserver) { new ResizeObserver(function () { clearTimeout(late); late = setTimeout(function () { if (disc.clientWidth !== W || disc.clientHeight !== H) { lay(); } }, 60); }).observe(disc); }
+  });
+})();
+</script>

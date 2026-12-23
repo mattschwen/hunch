@@ -204,7 +204,7 @@ what you should see and what to do when something does not work.
 ```bash
 make setup      # Python virtual environment with fontTools and HarfBuzz
 make fonts      # dist/Hunch-Regular.* and dist/Hunch-Bold.* (about two minutes each)
-make check      # 435 font tests, the proofs, the docs links
+make check      # 435 font tests, the proofs, the docs links, the local servers
 make pages      # the demo pages and the website
 make art        # the pictures in this README, drawn by the font you just built
 ```

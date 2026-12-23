@@ -1,189 +1,119 @@
 <title>Hunch Notes</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-/* Layout: one screen. A thin bar of actions, the page you write on, and a status line where the
-   font's reply and its reading of the mood are repeated as ordinary text. The typeface is the
-   only ornament; the whole sheet takes a little of the colour of the line you are on. */
+/* Layout: one window.  The note, as large as it reads well; down its left edge the note as a bar of
+   colour, a segment to a line, in the tone that line was read in; at its right the network, reading the
+   line you are on; and at its foot what the font says, with the button that takes it.  The page takes a
+   little of the colour of the line you are on (src/follow.css), and no more: this is a page to write on. */
 @font-face { font-family: "Hunch"; font-weight: 400; src: url(data:font/woff2;base64,%%FONT%%) format("woff2"); font-display: block; }
 @font-face { font-family: "Hunch"; font-weight: 700; src: url(data:font/woff2;base64,%%FONTBOLD%%) format("woff2"); font-display: swap; }
-@property --tone { syntax: "<color>"; inherits: true; initial-value: #3442e8; }
-@property --wash-amount { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
 /* The colours: one table for every page (tools/colours.py).  Plum, unless the reader
-   picked another variation on the website; white on a printed sheet. */
+   picked another variation; white on a printed sheet. */
 %%COLOURS%%
-@property --tone-text { syntax: "<color>"; inherits: true; initial-value: #3442e8; }
-:root {
-  --hunch: "Hunch", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --s-1: 0.8125rem; --s0: 1rem;
-  --tone: var(--mark); --wash-amount: 0%; --tone-text: var(--mark);
-}
-/* the tone as text, on paper washed with that same tone: a little towards the ink, to stay readable */
-:root[data-mood] { --tone-text: color-mix(in oklab, var(--tone), var(--ink) %%DEEPENPC%%); }
-/* The page follows the writing as the website does: wash, glow, accent, corners, the line across
-   the top, and the name in the mood of the line you are on (src/follow.css, src/follow.js). */
 %%FOLLOWCSS%%
+%%SHELLCSS%%
+:root { --hang: 0rem; }
+@media (min-width: 1100px) { :root { --hang: 6.5rem; } }
 h1 { --follow-base: "calt" 1, "liga" 1, "kern" 0; }
-/* the font's own reading of the current line, handed over by hunch.js as an attribute */
-:root[data-mood="joy"] { --tone: var(--w-joy); }
-:root[data-mood="calm"] { --tone: var(--w-calm); }
-:root[data-mood="anger"] { --tone: var(--w-anger); }
-:root[data-mood="sad"] { --tone: var(--w-sad); }
-:root[data-mood="fear"] { --tone: var(--w-fear); }
-/* (the paper itself is washed by the layers of src/follow.css now, as on the website, and is not
-   painted again while the tone changes) */
-
-*, *::before, *::after { box-sizing: border-box; }
 html, body { height: 100%; }
-body {
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--hunch);
-  font-size: var(--s0);
-  line-height: 1.6;
-  font-feature-settings: "calt" 0, "liga" 0, "kern" 0;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: geometricPrecision;   /* outlines as they are, not fitted to the pixel grid: the letters move by tenths of a pixel */
-  transition: --tone var(--ink-t) var(--flow), --tone-text var(--ink-t) var(--flow);
-}
-/* From one mood to another the tone goes by way of the hues between, and not through grey
-   (src/follow.css).  On this page the tone glides on the body, for everything at once; so the body
-   follows the colour to pass by and the count of turns as well, and hands its children the tone,
-   and the tone as text, each pulled towards that colour.  The turns are the mood's: here the mood
-   of the line names the tone (HunchFollow.turn('mood'), where the mood is set below). */
-:root { --turns: var(--mood-turns, 0); --was: var(--mood-was, var(--tone)); }
-:where(:root.turns) body {
-  --by: var(--tone-by); --turn: var(--turns);
-  --tone-live: var(--tone); --tone-text-live: var(--tone-text); --by-live: var(--by); --pull: %%PULL%%;
-  transition: --tone var(--ink-t) var(--flow), --tone-text var(--ink-t) var(--flow), --by calc(var(--ink-t) * 0.55) var(--flow), --turn var(--ink-t) var(--flow);
-}
-:where(:root.turns) body > * {
-  --tone: color-mix(in oklab, var(--tone-live), var(--by-live) var(--pull));
-  --tone-text: color-mix(in oklab, var(--tone-text-live), color-mix(in oklab, var(--by-live), var(--ink) %%DEEPENPC%%) var(--pull));
-}
-@media (prefers-reduced-motion: reduce) { body { transition: none; } }
-.app {
-  height: 100%;
-  max-width: 70rem;
-  margin: 0 auto;
-  padding-block: clamp(1rem, 2.4vw, 1.75rem) 1rem;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-}
-.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.6rem; }
-/* the name, as in the head of every page of the site (it leads home), and after it which page this is */
-h1 { margin: 0 auto 0 0; font-size: 1.5rem; line-height: 1.2; font-weight: 400; letter-spacing: -0.01em; }
-h1 a { color: var(--ink); text-decoration: none; }
-h1 span { color: var(--tone-text); }
-a:focus-visible { outline: 2px solid var(--tone); outline-offset: 3px; }
-button {
-  font: inherit; font-size: var(--s-1); color: var(--ink);
-  background: var(--wash); border: 1px solid var(--line); border-radius: var(--round); transition: border-radius var(--shape-t) var(--drop) var(--wd);
-  padding: 0.4rem 0.75rem; cursor: pointer;
-}
-button:hover { border-color: var(--ink); }
-button:focus-visible { outline: 2px solid var(--tone); outline-offset: 2px; }
-button.go { background: var(--tone); color: var(--mark-ink); border-color: var(--tone); }
-button[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 -2px 0 var(--ink); }
-kbd { font: inherit; border: 1px solid currentColor; border-radius: 2px; padding: 0 0.4em; margin-left: 0.5em; }
+.app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+.top { flex: none; border-bottom: 1px solid var(--line); }
+.top > .name { margin-right: 0; }
+.top > h1 { font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.01em; margin: 0 auto 0 -0.9rem; }
 
-/* The page you write on is a bed, as the press of the website is: a hairline round it and a registration cross
-   standing just outside each corner.  (The crosses are the bed's; the page inside it scrolls.) */
-.bed { position: relative; flex: 1 1 auto; min-height: 0; display: flex; border: 1px solid var(--line); margin-inline: 11px; }
-.reg { position: absolute; width: 22px; height: 22px; pointer-events: none; }
-.reg::before, .reg::after { content: ""; position: absolute; background: var(--ink); }
-.reg::before { left: 10px; top: 0; width: 1.5px; height: 22px; }
-.reg::after { top: 10px; left: 0; height: 1.5px; width: 22px; }
-.reg i { position: absolute; inset: 5px; border: 1.5px solid var(--ink); border-radius: 50%; }
-.reg.tl { left: -11px; top: -11px; } .reg.tr { right: -11px; top: -11px; }
-.reg.bl { left: -11px; bottom: -11px; } .reg.br { right: -11px; bottom: -11px; }
-.page {
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding-inline: clamp(0.75rem, 2.4vw, 2rem);
-  /* When the note scrolls to keep the caret in sight, the caret's line stops this far above the
-     foot: on a narrow window the button for the network floats there, and the end of the line
-     being written was under it. */
-  scroll-padding-bottom: 4rem;
-}
+/* ---- the note, and its bar of colour ---- */
+.desk { flex: 1 1 auto; min-height: 0; display: flex; }
+/* the whole note at a glance: a segment for every line, and a press on it goes to that line.  (It is for the eye and
+   the hand; with the keyboard the arrows go from line to line in the note itself.) */
+.map { flex: none; width: 1.75rem; display: flex; flex-direction: column; gap: 1px; cursor: pointer; background: var(--wash); touch-action: manipulation; }
+.map i { flex: 1 1 0; min-height: 0; background: var(--c, transparent); transition: background-color 0.7s var(--flow); }
+.map i[data-here] { box-shadow: inset -4px 0 0 var(--ink); }
+.page { flex: 1 1 auto; min-width: 0; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 var(--edge-r) 0 clamp(0.75rem, 2.4vw, 2.5rem); scroll-padding-block: 1.5rem 2.5rem; }
 .ed {
-  min-height: 100%;
-  font-size: clamp(1.05rem, 2.1vw, 1.45rem);
-  line-height: 1.85;
+  min-height: 100%; font-size: clamp(1.15rem, 1.5vw, 1.75rem); line-height: 1.75; max-width: 84ch;
   /* the right margin is kept free: that is where the font writes back */
-  padding: 0.8em 14ch 3em 0;
-  outline: none;
-  caret-color: var(--tone);
-  white-space: pre-wrap;
-  overflow-wrap: break-word;
+  padding: clamp(1rem, 2.4vw, 2.25rem) 12ch 3em 0; outline: none; caret-color: var(--accent); white-space: pre-wrap; overflow-wrap: break-word;
 }
 .ed.bold { font-weight: 700; }
-.ed > div { min-height: 1.85em; position: relative; padding-left: 2.4ch; }
-/* the tone map: hunch.js marks every line with the mood the font read in it, and a dot in the line's margin takes
-   that mood's colour, as the margin of the press does on the website */
-.ed > div::before { content: ""; position: absolute; left: 0.5ch; top: 0.925em; width: 0.5rem; height: 0.5rem; margin-top: -0.25rem; border-radius: 50%;
+/* the tone map: every line is marked with the tone the font read in it (dots, in the script).  A dot in the line's
+   margin takes that tone's colour, and on a wide window the word for it stands there too. */
+.ed > div { min-height: 1.75em; position: relative; padding-left: calc(var(--hang) + 2ch); }
+.ed > div::before { content: ""; position: absolute; left: var(--hang); top: 0.875em; width: 0.6rem; height: 0.6rem; margin-top: -0.3rem; border-radius: 50%;
   background: var(--c, transparent); transition: background-color 0.7s var(--flow); }
-@media (forced-colors: active) { .ed > div::before { forced-color-adjust: none; } }
-.ed > div[data-hunch-mood="joy"] { --c: var(--m-joy); }
-.ed > div[data-hunch-mood="calm"] { --c: var(--m-calm); }
-.ed > div[data-hunch-mood="anger"] { --c: var(--m-anger); }
-.ed > div[data-hunch-mood="sad"] { --c: var(--m-sad); }
-.ed > div[data-hunch-mood="fear"] { --c: var(--m-fear); }
-@media (prefers-reduced-motion: reduce) { .ed > div::before { transition: none; } }
-.ed[data-empty]::before { content: "Write here. The font answers in hairline."; color: var(--dim); position: absolute;
-  pointer-events: none; padding-left: 2.4ch; }
-@media (max-width: 720px) { .ed { padding-right: 5ch; } }
+@media (min-width: 1100px) {
+  .ed > div::after { position: absolute; left: 0; top: 0; font-size: var(--s-1); font-weight: 400; line-height: calc(1.75 * clamp(1.15rem, 1.5vw, 1.75rem)); color: var(--dim); letter-spacing: 0;
+    font-variation-settings: normal; font-feature-settings: "calt" 0, "liga" 0, "kern" 0; }
+  .ed > div[data-tone="joy"]::after { content: "joy"; } .ed > div[data-tone="calm"]::after { content: "calm"; }
+  .ed > div[data-tone="anger"]::after { content: "anger"; } .ed > div[data-tone="sad"]::after { content: "sadness"; }
+  .ed > div[data-tone="fear"]::after { content: "fear"; } .ed > div[data-tone="urgent"]::after { content: "urgency"; }
+  .ed > div[data-tone="sarcasm"]::after { content: "sarcasm"; }
+}
+/* (the page itself has a data-tone as well, so a line with none says so) */
+.ed > div, .map i { --c: transparent; }
+:is(.ed > div, .map i)[data-tone="joy"] { --c: var(--m-joy); }
+:is(.ed > div, .map i)[data-tone="calm"] { --c: var(--m-calm); }
+:is(.ed > div, .map i)[data-tone="anger"] { --c: var(--m-anger); }
+:is(.ed > div, .map i)[data-tone="sad"] { --c: var(--m-sad); }
+:is(.ed > div, .map i)[data-tone="fear"] { --c: var(--m-fear); }
+:is(.ed > div, .map i)[data-tone="urgent"] { --c: var(--m-urgent); }
+:is(.ed > div, .map i)[data-tone="sarcasm"] { --c: var(--m-sarcasm); }
+@media (forced-colors: active) { .ed > div::before, .map i { forced-color-adjust: none; } }
+@media (prefers-reduced-motion: reduce) { .ed > div::before, .map i { transition: none; } }
+.ed[data-empty]::before { content: "Write here. The font answers in hairline."; color: var(--dim); position: absolute; pointer-events: none; padding-left: calc(var(--hang) + 2ch); }
+@media (max-width: 720px) { .ed { padding-right: 3ch; } }
 
-.status { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.4rem 1.5rem; font-size: var(--s-1); color: var(--dim); min-height: 2.6rem; }
-.status .said { flex: 1 1 16rem; min-width: 0; color: var(--ink); }
-.status .said b { font-weight: 400; color: var(--dim); }
-.status .said b.hint { margin-left: 2ch; white-space: nowrap; }
-.reads { display: flex; align-items: flex-end; gap: 0.6rem; }
-.reads strong { font-weight: 400; color: var(--tone-text); }
-.eq { display: flex; align-items: flex-end; gap: 3px; height: 1.5rem; }
-.eq i { width: 6px; height: calc(3px + var(--v, 0) * 1.3rem); background: var(--c); transition: height 0.5s var(--flow); }
+/* ---- the foot: what the font says, and what can be done with the note ---- */
+.status { flex: none; position: relative; border-top: 1px solid var(--line); padding: 0.75rem var(--edge-r) max(0.6rem, env(safe-area-inset-bottom, 0px)) calc(1.75rem + clamp(0.75rem, 2.4vw, 2.5rem)); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.35rem 1.5rem; align-items: center; }
+#take, #tools-btn { justify-self: end; }
+.said { min-width: 0; font-size: var(--s1); line-height: 1.4; }
+.said b { font-weight: 400; font-size: var(--s-1); color: var(--dim); }
+.said b.hint { margin-left: 2ch; white-space: nowrap; }
+.said .note { font-size: var(--s-1); color: var(--dim); }
+.facts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 1.25rem; max-height: 1.6rem; overflow: hidden; font-size: var(--s-1); color: var(--dim); font-variant-numeric: tabular-nums; }
+.facts strong { font-weight: 400; }
+.eq { display: inline-flex; align-items: flex-end; gap: 3px; height: 1.25rem; margin-right: 0.8rem; vertical-align: -0.2rem; }
+.eq i { width: 6px; height: calc(3px + var(--v, 0) * 1.05rem); background: var(--c); transition: height 0.5s var(--flow); }
 /* (where a reader's own colours are forced on the page a filled shape takes the page's colour and is gone: so in one of the system's) */
 @media (forced-colors: active) { .eq i { background: CanvasText; } }
 @media (prefers-reduced-motion: reduce) { .eq i { transition: none; } }
-.count { font-variant-numeric: tabular-nums; }
-.note { color: var(--dim); }
-.netfig, .netpanel, .netpanel-btn { --nf-ink: var(--ink); --nf-dim: var(--dim); --nf-line: var(--line); --nf-paper: var(--paper); --nf-mark: var(--mark); }
-.netpanel, .netpanel-btn { font-family: var(--hunch); --nf-bottom: 6.75rem; }
+.tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 0.15rem; margin-right: -0.7rem; }
+.tools button.quiet { padding: 0.5rem 0.7rem; }
+/* a tool that stays on: its name in ink, underlined as the page you are on is in the head */
+.tools button[aria-pressed="true"], .tools button[aria-expanded="true"] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 0.45em; }
+#tools-btn { display: none; }
+@media (max-width: 1240px) { .count { display: none; } }
+@media (max-width: 860px) {
+  #tools-btn { display: inline-flex; }
+  .status { padding-left: var(--edge-l); }
+  .facts { flex-wrap: nowrap; white-space: nowrap; }
+  .eq { gap: 2px; margin-right: 0.5rem; } .eq i { width: 4px; }
+  /* the tools wait behind one button and come up over the foot */
+  .tools { position: absolute; z-index: 5; right: 0; left: 0; bottom: 100%; margin: 0; justify-content: flex-start; gap: 0; padding: 0.4rem var(--edge-r) 0.6rem var(--edge-l); background: var(--wash); border-top: 1px solid var(--line);
+    visibility: hidden; clip-path: inset(100% 0 0 0); transition: clip-path 0.35s var(--flow), visibility 0s 0.35s; }
+  .tools[data-open] { visibility: visible; clip-path: inset(0); transition: clip-path 0.5s var(--flow), visibility 0s; }
+  .tools button.quiet { flex: 1 1 33%; min-height: 2.75rem; text-align: left; color: var(--ink); }
+}
+@media (max-width: 480px) { .top { gap: 0.4rem 0.5rem; } .top > h1 { margin-left: 0; } .top .tool, .top .menu { padding-inline: 0.6rem; } }
+@media (pointer: coarse) { #take kbd { display: none; } }
+@media (prefers-reduced-motion: reduce) { .tools { transition: none; } }
 /* On paper: the note, all of it, and nothing to press.  On the screen the note scrolls inside the
    page; printed as that, a long note stopped at the foot of the window. */
 @media print {
   html, body, .app { height: auto; }
-  .app { display: block; }
-  .bar button, .status, .reg { display: none; }
-  .bed { display: block; border: 0; margin: 0; }
+  .app, .desk { display: block; }
+  .status, .map { display: none; }
+  .top { border: 0; }
   .page { overflow: visible; padding: 0; }
 }
-/* (last in the sheet, so that it is the rule that holds) */
 </style>
 <script>
 %%COLOURSJS%%
 </script>
 
 <div class="app">
-  <header class="bar">
-    <h1 class="follow-letters"><a href="index.html" aria-label="Hunch, home">hunch</a> <span>notes</span></h1>
-    <button type="button" class="go" id="take">Take the reply<kbd>Tab</kbd></button>
-    <button type="button" id="fix" title="Ctrl or Cmd with Enter">Fix spelling</button>
-    <button type="button" id="bold" aria-pressed="false">Bold</button>
-    <button type="button" id="hold-still" aria-pressed="false">Still</button>
-    <button type="button" id="aloud" aria-pressed="false" hidden>Aloud</button>
-    <button type="button" id="copy">Copy</button>
-    <button type="button" id="clear">Clear</button>
-  </header>
-
-  <div class="bed">
-    <span class="reg tl" aria-hidden="true"><i></i></span><span class="reg tr" aria-hidden="true"><i></i></span>
-    <span class="reg bl" aria-hidden="true"><i></i></span><span class="reg br" aria-hidden="true"><i></i></span>
+  %%HEAD%%
+  <div class="desk">
+    <div class="map" id="map" aria-hidden="true"></div>
     <main class="page">
       <div class="ed" id="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Your note" aria-describedby="said" spellcheck="false" autocapitalize="off" autocorrect="off" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false"></div>
     </main>
@@ -191,14 +121,24 @@ kbd { font: inherit; border: 1px solid currentColor; border-radius: 2px; padding
 
   <footer class="status">
     <div class="said" id="said" role="status" aria-live="polite"><span class="note" id="note">An example note. Clear it to start your own. Nothing you write leaves this page.</span></div>
-    <div class="reads">
-      <span>this line reads as <strong id="mood">even</strong><span id="also"></span></span>
-      <span class="eq" id="eq" aria-hidden="true">
-        <i style="--c: var(--m-joy)" title="joy"></i><i style="--c: var(--m-calm)" title="calm"></i><i style="--c: var(--m-anger)" title="anger"></i><i style="--c: var(--m-sad)" title="sadness"></i><i style="--c: var(--m-fear)" title="fear"></i>
-      </span>
+    <button type="button" class="btn go" id="take">Take the reply<kbd>Tab</kbd></button>
+    <div class="facts">
+      <span><span class="eq" id="eq" aria-hidden="true">
+        <i style="--c: var(--m-joy)" title="joy"></i><i style="--c: var(--m-calm)" title="calm"></i><i style="--c: var(--m-anger)" title="anger"></i><i style="--c: var(--m-sad)" title="sadness"></i><i style="--c: var(--m-fear)" title="fear"></i><i style="--c: var(--m-urgent)" title="urgency"></i><i style="--c: var(--m-sarcasm)" title="sarcasm"></i>
+      </span>reads as <strong id="mood">even</strong><span id="also"></span></span>
+      <span class="count" id="whole">no mood yet</span>
+      <span class="count" id="count">0 words</span>
     </div>
-    <div class="count" id="whole">no mood yet</div>
-    <div class="count" id="count">0 words</div>
+    <button type="button" class="plain" id="tools-btn" aria-expanded="false" aria-controls="tools">Tools</button>
+    <div class="tools" id="tools">
+      <button type="button" class="quiet" id="net-btn">Network</button>
+      <button type="button" class="quiet" id="fix" title="Ctrl or Cmd with Enter">Fix spelling</button>
+      <button type="button" class="quiet" id="bold" aria-pressed="false">Bold</button>
+      <button type="button" class="quiet" id="hold-still" aria-pressed="false">Still</button>
+      <button type="button" class="quiet" id="aloud" aria-pressed="false" hidden>Aloud</button>
+      <button type="button" class="quiet" id="copy">Copy</button>
+      <button type="button" class="quiet" id="clear">Clear</button>
+    </div>
   </footer>
 </div>
 
@@ -207,6 +147,9 @@ kbd { font: inherit; border: 1px solid currentColor; border-radius: 2px; padding
 </script>
 <script>
 %%FOLLOWJS%%
+</script>
+<script>
+%%SHELLJS%%
 </script>
 <script>
 %%NETFIG%%
@@ -264,27 +207,69 @@ kbd { font: inherit; border: 1px solid currentColor; border-radius: 2px; padding
   try { document.execCommand('defaultParagraphSeparator', false, 'div'); } catch (err) { /* older browsers */ }
 
   // ---- the font, through hunch.js: it reports the mood of the line you are on ----
-  var NAMES = ['joy', 'calm', 'anger', 'sad', 'fear'], LABEL = { sad: 'sadness' }, feltNow = '';
+  var NAMES = window.HunchFollow.moods, LABEL = { sad: 'sadness', urgent: 'urgency' }, feltNow = '';
+  // the dots: the line being written has the tone of the page, every other the strongest it was read in
+  function dots(tone) {
+    var here = document.activeElement === ed ? caretLine() : null;
+    lines().forEach(function (d) {
+      var t = d === here ? tone : (d.hunchTones ? window.HunchFollow.lead(d.hunchTones) : d.getAttribute('data-hunch-mood') || '');
+      if (t === (d.getAttribute('data-tone') || '')) { return; }
+      if (t) { d.setAttribute('data-tone', t); } else { d.removeAttribute('data-tone'); }
+    });
+    draw();
+  }
+  // the note as a bar of colour: a segment to a line, in its tone, the line you are on marked
+  var map = byId('map');
+  function draw() {
+    var all = lines(), here = document.activeElement === ed ? caretLine() : null;
+    while (map.children.length > all.length) { map.removeChild(map.lastChild); }
+    while (map.children.length < all.length) { map.appendChild(document.createElement('i')); }
+    all.forEach(function (d, i) {
+      var s = map.children[i], t = d.getAttribute('data-tone') || '';
+      if ((s.getAttribute('data-tone') || '') !== t) { if (t) { s.setAttribute('data-tone', t); } else { s.removeAttribute('data-tone'); } }
+      if (s.hasAttribute('data-here') !== (d === here)) { s.toggleAttribute('data-here', d === here); }
+    });
+  }
+  map.addEventListener('pointerdown', function (e) { e.preventDefault(); });
+  map.addEventListener('click', function (e) {              // to the line whose segment was pressed
+    var r = map.getBoundingClientRect(), all = lines(), d = all[Math.max(0, Math.min(all.length - 1, Math.floor((e.clientY - r.top) / r.height * all.length)))];
+    ed.focus({ preventScroll: true });
+    caretToEnd(d);
+    d.scrollIntoView({ block: 'center', behavior: moves() ? 'smooth' : 'auto' });
+  });
+  function moves() { return !document.documentElement.classList.contains('stilled') && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  // the page takes the tone of the line being written, unless it is told not to (the switch under "Look")
+  var toneBtn = byId('tone'), toneName = byId('tone-name'), following = true, lastTones = null;
+  function follow(tones) {
+    var tone = window.HunchFollow.set(following ? tones : null), name = !following ? 'off' : tone ? LABEL[tone] || tone : 'plain';
+    lastTones = tones;
+    if (toneName.textContent !== name) { toneName.textContent = name; }
+    return following ? tone : window.HunchFollow.lead(tones);
+  }
+  toneBtn.addEventListener('click', function () {
+    following = !following;
+    toneBtn.setAttribute('aria-pressed', following ? 'true' : 'false');
+    follow(lastTones);
+  });
   var hunch = window.Hunch.attach(ed, {
     eager: true,
     onMood: function (m) {
-      var bars = eq.children, i, on = m.mood && m.strength >= 0.15;
+      var bars = eq.children, i, on = m.mood && m.strength >= 0.15, tone;
       for (i = 0; i < bars.length; i++) {
         // with the network on, the font's tones; without it, the share of letters each mood word carries
         bars[i].style.setProperty('--v', m.tones ? m.tones[NAMES[i]].toFixed(3)
-          : (m.feel.letters ? Math.min(1, m.feel[NAMES[i]] / m.feel.letters / 2.2).toFixed(3) : 0));
+          : (m.feel.letters ? Math.min(1, (m.feel[NAMES[i]] || 0) / m.feel.letters / 2.2).toFixed(3) : 0));
       }
       feltNow = on ? m.mood : '';
-      moodOut.textContent = on ? (LABEL[m.mood] || m.mood) : 'even';
+      // the whole page follows: with the network, its tones; without it, the mood the word lists found (from the
+      // strength up that the page takes).  The tone it takes is the one the foot names and the line's dot has.
+      tone = follow(m.tones ? NAMES.map(function (name) { return m.tones[name]; })
+        : (on ? window.HunchFollow.of(m.mood, Math.max(0.3, m.strength)) : null));
+      moodOut.textContent = tone ? (LABEL[tone] || tone) : 'even';
+      dots(tone);
       // and the two readings no letter is drawn by, when the font makes them of this line
       var too = m.reads ? ['worry', 'contrast'].filter(function (name) { return m.reads[name] >= 0.5; }) : [];
       byId('also').textContent = too.length ? ', with ' + too.join(' and ') : '';
-      if (on) { document.documentElement.setAttribute('data-mood', m.mood); }
-      else { document.documentElement.removeAttribute('data-mood'); }
-      window.HunchFollow.turn('mood', on ? m.mood : '');
-      // and the whole page follows: with the network, its tones; without it, the mood the word lists found
-      window.HunchFollow.set(m.tones ? [m.tones.joy, m.tones.calm, m.tones.anger, m.tones.sad, m.tones.fear, m.tones.urgent, m.tones.sarcasm]
-        : (on ? window.HunchFollow.of(m.mood, Math.min(1, m.strength)) : null));
       sumUp();
     }
   });
@@ -333,22 +318,23 @@ kbd { font: inherit; border: 1px solid currentColor; border-radius: 2px; padding
       sayAloud(r);
     }, 350);
   }
-  // the whole note in a few words: how many lines carry each mood, by the font's own reading
+  // the whole note in a few words: how many lines carry each tone, by the font's own reading (urgency is said as hurry)
   var whole = byId('whole'), wholeTimer = 0;
   function sumUp() {
     window.clearTimeout(wholeTimer);
     wholeTimer = window.setTimeout(function () {
       var n = {}, parts = [], rush = 0;
       lines().forEach(function (d) {
-        var m = d.getAttribute('data-hunch-mood');
-        if (m) { n[m] = (n[m] || 0) + 1; }
-        if (d.hunchRush || (d.hunchTones && d.hunchTones[5] >= 0.5)) { rush++; }
+        var m = d.getAttribute('data-tone');
+        if (m && m !== 'urgent') { n[m] = (n[m] || 0) + 1; }
+        if (m === 'urgent' || d.hunchRush || (d.hunchTones && d.hunchTones[5] >= 0.5)) { rush++; }
       });
       NAMES.forEach(function (m) { if (n[m]) { parts.push((LABEL[m] || m) + ' ' + n[m]); } });
       if (rush) { parts.push('hurry ' + rush); }
       whole.textContent = parts.length ? 'lines: ' + parts.join(', ') : 'no mood in any line';
     }, 300);
   }
+  window.HunchShell.panel(byId('tools-btn'), byId('tools'));
   function countWords() {
     var n = textOf().trim().split(/\s+/).filter(Boolean).length;
     count.textContent = n + (n === 1 ? ' word' : ' words');
@@ -361,15 +347,24 @@ kbd { font: inherit; border: 1px solid currentColor; border-radius: 2px; padding
     }, 400);
   }
 
-  // ---- the network, drawn in a small card in the corner: it follows the line the caret is on ----
+  // ---- the network, along the right edge of the window: it follows the line the caret is on ----
   var panel = null;
   function caretLine() {
     var sel = window.getSelection(), n = sel.rangeCount ? sel.focusNode : null;
     while (n && n.parentNode !== ed) { n = n.parentNode; }
     return n || ed.lastChild;
   }
+  // Before the caret has been in the note, the panel shows the line that reads strongest: there the drawing has something to show.
+  function tellingLine() {
+    var net = window.Hunch.net, best = null, most = 0.3;
+    Array.prototype.forEach.call(ed.children, function (d) {
+      var sums = net.sums(d.textContent.replace(/\u00a0/g, ' ')), top = Math.max.apply(null, net.fromFont(sums) || net.tones(sums));
+      if (top > most) { most = top; best = d; }
+    });
+    return best;
+  }
   function watch() {
-    var d = panel ? caretLine() : null;
+    var sel = window.getSelection(), d = !panel ? null : (sel.rangeCount && ed.contains(sel.focusNode) ? null : tellingLine()) || caretLine();
     if (d) { panel.show(d.textContent.replace(/\u00a0/g, ' ')); }
   }
   window.Hunch.ready.then(function () {
@@ -380,12 +375,14 @@ kbd { font: inherit; border: 1px solid currentColor; border-radius: 2px; padding
       tones: function (sums) { return net.fromFont(sums) || net.tones(sums); },
       reads: function (sums) { return net.reads(sums); },
       where: function () { return net.applied() ? 'font' : 'script'; }
-    });
+    }, { dock: true, button: byId('net-btn') });
+    // Beside the note from the start, on a window with the room for it: nothing moves aside later, while someone writes.
+    panel.offer();
     watch();
   });
 
-  ed.addEventListener('input', function () { tidy(); hear(); countWords(); save(); watch(); if (panel) { panel.offer(); } });
-  document.addEventListener('selectionchange', function () { if (document.activeElement === ed) { hear(); watch(); } });
+  ed.addEventListener('input', function () { tidy(); hear(); countWords(); save(); watch(); });
+  document.addEventListener('selectionchange', function () { if (document.activeElement === ed) { hear(); watch(); draw(); } });
   ed.addEventListener('paste', function (e) {            // plain text only; each pasted line becomes a line
     e.preventDefault();
     var parts = (e.clipboardData || window.clipboardData).getData('text').replace(/\r/g, '').split(/\n+/);
@@ -481,5 +478,6 @@ kbd { font: inherit; border: 1px solid currentColor; border-radius: 2px; padding
 
   tidy();
   countWords();
+  draw();
 })();
 </script>

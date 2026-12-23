@@ -39,117 +39,72 @@ PAGE = '''<title>Hunch network check</title>
 <style>
 @font-face { font-family: "Hunch"; font-weight: 400; src: url(data:font/woff2;base64,%(font)s) format("woff2"); font-display: block; }
 %(colours)s
-/* The sheet, the head and the foot are the website's (src/site.html): one wide sheet, the name at the left of the head
-   and small dim links at the right, each part after a rule with a registration cross and its heading in a margin
-   column.  The page's own words are set in Hunch with its replies off; the lines it checks keep their feeling. */
-:root { --good: var(--m-calm); --bad: var(--m-anger); --s-1: 0.8125rem; --s0: 1rem; --s1: 1.25rem; --gap: clamp(2.5rem, 6vw, 4.5rem);
-  --hunch: "Hunch", ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--hunch); font-size: var(--s0); line-height: 1.65;
-  font-feature-settings: "calt" 0, "liga" 0, "kern" 0; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
-a { color: var(--mark); text-underline-offset: 0.2em; }
-a:focus-visible, summary:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
-.wrap { max-width: 70rem; margin: 0 auto;
-  padding: clamp(1.25rem, 3vw, 2.5rem) max(16px, env(safe-area-inset-right, 0px)) 4rem max(16px, env(safe-area-inset-left, 0px)); }
-.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 2rem; }
-.top .name, footer .name { font-size: 1.5rem; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; }
-.top nav, footer nav { display: flex; flex-wrap: wrap; gap: 0.1rem 1.5rem; font-size: var(--s-1); }
-.top nav a, footer nav a { color: var(--dim); text-decoration: none; display: inline-flex; align-items: center; min-height: 28px; }
-.top nav a:hover, .top nav a[aria-current], footer nav a:hover { color: var(--ink); }
-/* From one page of the site to the next the old page thins away as the new one comes up, and the
-   name in the head stays where it is (as src/follow.css has it for the pages that follow the writing). */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.45s; animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
-  ::view-transition-group(hunch-name) { animation-duration: 0.6s; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
-  .top > .name { view-transition-name: hunch-name; }
-}
-.cover { display: flex; flex-direction: column; gap: clamp(1.1rem, 2.4vw, 1.9rem); margin-top: clamp(1.25rem, 2.6vw, 2.25rem); }
-h1 { margin: 0; font-size: clamp(2.1rem, 6.4vw, 4.6rem); line-height: 1.04; font-weight: 400; letter-spacing: -0.02em; max-width: 20ch; overflow-wrap: anywhere; text-wrap: balance; }
-p { margin: 0; max-width: 62ch; }
-.big { font-size: clamp(1.2rem, 2.3vw, 1.65rem); line-height: 1.35; max-width: 46ch; }
-.dim { color: var(--dim); }
-.small { font-size: var(--s-1); }
+%(followcss)s
+%(shellcss)s
+/* The head, the field and the foot are those of every page (src/shell.css).  The answer to the question in the heading
+   stands on a field of its own, green when every sum is right.  The page's own words are set in Hunch with its replies
+   off; the lines it checks keep their feeling. */
+:root { --good: var(--m-calm); --bad: var(--m-anger); }
+.cover { padding: clamp(0.5rem, 1.2vw, 1.25rem) var(--edge-r) clamp(1.75rem, 3vw, 3rem) var(--edge-l); }
+h1 { font-size: clamp(2.35rem, min(6.4vw, 11vh), 7rem); line-height: 0.98; letter-spacing: -0.03em; max-width: 13ch; overflow-wrap: anywhere; }
+.says { display: flex; flex-direction: column; gap: 0.8rem; }
+.big { font-size: var(--s1); line-height: 1.45; }
 .good { color: var(--good); } .bad { color: var(--bad); }
-section, footer { position: relative; margin-top: var(--gap); padding-top: clamp(1.5rem, 3vw, 2.5rem); border-top: 1px solid var(--line); }
-section::before, footer::before { content: ""; position: absolute; left: 0; top: -6px; width: 11px; height: 11px;
-  background: linear-gradient(var(--ink), var(--ink)) center / 1.5px 100%% no-repeat, linear-gradient(var(--ink), var(--ink)) center / 100%% 1.5px no-repeat; }
-h2 { font-size: clamp(1.2rem, 1.9vw, 1.5rem); line-height: 1.25; font-weight: 400; letter-spacing: -0.01em; margin: 0 0 0.9rem; text-wrap: balance; }
-.body { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
-@media (min-width: 981px) {
-  section, footer { display: grid; grid-template-columns: 15rem minmax(0, 1fr); column-gap: clamp(2rem, 4vw, 3.5rem); align-items: start; }
-  section > h2 { margin: 0; position: sticky; top: 1.25rem; }
-  footer .name { grid-row: 1 / span 2; }
-  footer p, footer nav { grid-column: 2; }
-}
-/* the verdict: one ruled row a finding, with the word for it in the margin of the row */
-#out { margin: 0; padding: 0; list-style: none; max-width: 46rem; }
-#out li { display: grid; grid-template-columns: 4.5ch minmax(0, 1fr); column-gap: 1.25rem; padding: 0.6rem 0; border-top: 1px solid var(--line); color: var(--ink); }
-#out li:first-child { border-top: 0; padding-top: 0; }
-#out li::before { content: "note"; font-size: var(--s-1); color: var(--dim); line-height: 2.03; }
-#out li.good::before { content: "pass"; color: var(--good); }
-#out li.bad::before { content: "fail"; color: var(--bad); }
-#out li.bad { color: var(--bad); }
+/* the verdict, and under it one ruled row a finding, with the word for it in the margin of the row */
+.verdict { padding: clamp(1.5rem, 3vw, 2.75rem) var(--edge-r) clamp(1.25rem, 2vw, 2rem) calc(var(--edge-l) + var(--hang)); min-height: 24rem; }
+.verdict h2 { font-size: clamp(3rem, 11vw, 11rem); line-height: 1; letter-spacing: -0.03em; margin-left: calc(-1 * var(--hang)); }
+#out { margin: clamp(1rem, 2.4vw, 2.25rem) 0 0; padding: 0; list-style: none; }
+#out li { display: grid; grid-template-columns: 4.5ch minmax(0, 1fr); column-gap: 1.25rem; padding: 0.65rem 0; border-top: 1px solid color-mix(in oklab, var(--fg) 38%%, transparent); }
+#out li::before { content: "note"; }
+#out li.good::before { content: "pass"; } #out li.good { color: inherit; }
+#out li.bad::before { content: "fail"; } #out li.bad { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+@media (min-width: 1100px) { #out li { grid-template-columns: minmax(0, 1fr); } #out li { position: relative; } #out li::before { position: absolute; top: 0.65rem; left: calc(-1 * var(--hang)); } }
 /* the lines: each as the font draws it, feeling and all, then what the font read in it by name, and how far that is
    from the arithmetic */
-#lines { margin: 0; padding: 0; list-style: none; max-width: 46rem; }
-#lines li { padding: 0.7rem 0 0.75rem; border-top: 1px solid var(--line); }
-#lines li:first-child { border-top: 0; padding-top: 0; }
-.line { display: block; font-size: var(--s1); line-height: 1.5; font-feature-settings: "calt" 0; overflow-wrap: anywhere; }
+#lines { padding: 0; list-style: none; margin-bottom: 0; }
+#lines li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.1rem 2rem; align-items: baseline; padding: 0.75rem 0; border-top: 1px solid var(--line); }
+@media (min-width: 980px) { #lines li { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+.line { display: block; font-size: clamp(1.1rem, 1.6vw, 1.6rem); line-height: 1.5; font-feature-settings: "calt" 0; overflow-wrap: anywhere; }
 td.line { display: table-cell; font-size: inherit; }
 .read { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5rem; font-size: var(--s-1); color: var(--dim); font-variant-numeric: tabular-nums; }
-.read span:first-child::before { content: ""; display: inline-block; width: 0.5em; height: 0.5em; border-radius: 50%%; margin-right: 0.6em; background: var(--c, transparent); box-shadow: inset 0 0 0 1px var(--c, var(--line)); }
-/* what is one press away, as on the website */
-details.apart { border-top: 1px dashed var(--line); padding-top: 0.2rem; }
-details.apart > summary { cursor: pointer; width: max-content; max-width: 100%%; padding: 0.55rem 0; font-size: var(--s-1); color: var(--dim); }
-details.apart > summary:hover, details.apart[open] > summary { color: var(--ink); }
-.scroll { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%%; font-size: var(--s-1); font-variant-numeric: tabular-nums; }
-th, td { text-align: left; padding: 0.4rem 1.25rem 0.4rem 0; border-top: 1px solid var(--line); font-weight: 400; vertical-align: top; }
+.read span:first-child::before { content: ""; display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 50%%; margin-right: 0.6em; background: var(--c, transparent); box-shadow: inset 0 0 0 1px var(--c, var(--line)); }
+th, td { text-align: left; padding: 0.45rem 1.25rem 0.45rem 0; border-top: 1px solid var(--line); vertical-align: top; }
 td:nth-child(2) { white-space: pre; }
 thead th { color: var(--dim); border-top: 0; }
-footer { font-size: var(--s-1); color: var(--dim); }
-footer p { margin: 0 0 0.4rem; max-width: 56ch; }
-@media print { .top nav, footer nav { display: none; } }
 </style>
 <script>
 %(coloursjs)s
 </script>
-<div class="wrap">
-<header class="top">
-  <a class="name" href="index.html" aria-label="Hunch, home">hunch</a>
-  <nav aria-label="The other pages"><a href="index.html">Home</a><a href="guide.html">Guide</a><a href="examples/">Examples</a><a href="notes.html">Notes</a><a href="specimen.html">Specimen</a><a href="net-check.html" aria-current="page">Network check</a></nav>
-</header>
+%(head)s
 <main>
-<div class="cover">
+<div class="cover head">
   <h1>Does the font add up?</h1>
-  <p class="big">This page runs %(n)d sentences through the tone network inside the Hunch font, here in this browser, and compares each with plain arithmetic done when the font was built.</p>
-  <p class="dim small">Nothing is sent anywhere. The font file is on this page, and so are the answers it is held to.</p>
+  <div class="says">
+    <p class="big">This page runs %(n)d sentences through the tone network inside the Hunch font, here in this browser, and compares each with plain arithmetic done when the font was built.</p>
+    <p class="dim small">Nothing is sent anywhere. The font file is on this page, and so are the answers it is held to.</p>
+  </div>
 </div>
-<section aria-labelledby="h-out">
-  <h2 id="h-out">The verdict</h2>
-  <div class="body">
-    <ul id="out"><li>Loading the font.</li></ul>
-  </div>
+<section class="field verdict" id="field" aria-labelledby="h-out">
+  <h2 id="h-out" role="status">Checking</h2>
+  <ul id="out"><li>Loading the font.</li></ul>
 </section>
-<section aria-labelledby="h-lines">
-  <h2 id="h-lines">The first lines</h2>
-  <div class="body">
-    <p class="dim small">Each line is drawn by the font in the feeling it read. Under it: every tone and reading the font put at 0.25 or more, and how far the font is from the arithmetic at most.</p>
-    <ul id="lines"></ul>
-    <details class="apart">
-      <summary>Every number for these lines</summary>
-      <div class="scroll"><table><thead><tr><th>Line</th><th>joy, calm, anger, sadness, fear, urgency, sarcasm; worry, contrast</th><th>Largest difference</th></tr></thead><tbody id="rows"></tbody></table></div>
-    </details>
-  </div>
+<section class="part" aria-labelledby="h-lines">
+  <div class="head"><h2 id="h-lines">The first lines</h2>
+  <p>Each line is drawn by the font in the feeling it read. Beside it: every tone and reading the font put at 0.25 or more, and how far the font is from the arithmetic at most.</p></div>
+  <ul id="lines"></ul>
+  <details class="apart">
+    <summary>Every number for these lines</summary>
+    <div class="scroll"><table><thead><tr><th>Line</th><th>joy, calm, anger, sadness, fear, urgency, sarcasm; worry, contrast</th><th>Largest difference</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </details>
 </section>
 </main>
-<footer>
-  <a class="name" href="index.html" aria-label="Hunch, home">hunch</a>
+<footer class="foot">
   <p>The same comparison is made when the font is built, through HarfBuzz and through CoreText. This page repeats it in whatever browser opens it.</p>
-  <nav aria-label="The other pages, again"><a href="index.html">Home</a><a href="guide.html">Guide</a><a href="examples/">Examples</a><a href="notes.html">Notes</a><a href="specimen.html">Specimen</a></nav>
+  <nav aria-label="Where to next"><a href="guide.html#feel">Watch the network read a line</a><a href="specimen.html#net">How it works</a><a href="examples/05-network.html">Draw it on your own page</a><a href="#top">Back to the top</a></nav>
 </footer>
-</div>
+<script>
+%(shelljs)s
+</script>
 <script>
 %(script)s
 </script>
@@ -159,7 +114,9 @@ footer p { margin: 0 0 0.4rem; max-width: 56ch; }
   var NAMES = ['joy', 'calm', 'anger', 'sadness', 'fear', 'urgency', 'sarcasm', 'worry', 'contrast'];
   var INKS = ['joy', 'calm', 'anger', 'sad', 'fear', 'urgent', 'sarcasm'];      // the colour of each tone (tools/colours.py)
   var out = document.getElementById('out'), rows = document.getElementById('rows'), lines = document.getElementById('lines');
+  var field = document.getElementById('field'), verdict = document.getElementById('h-out'), wrong = 0;
   function say(text, good) {
+    if (good === false) { wrong++; }
     var li = document.createElement('li');
     li.textContent = text;
     if (good !== undefined) { li.className = good ? 'good' : 'bad'; }
@@ -171,9 +128,13 @@ footer p { margin: 0 0 0.4rem; max-width: 56ch; }
     var got = here.map(function (v, k) { return [v, k]; }).filter(function (p) { return p[0] >= 0.245; }).sort(function (a, b) { return b[0] - a[0]; });
     return got.length ? got.map(function (p) { return NAMES[p[1]] + ' ' + p[0].toFixed(2); }).join(', ') : 'nothing over 0.25';
   }
+  function answer() {               // the question in the heading, answered
+    verdict.textContent = wrong ? 'It does not.' : 'It does.';
+    HunchShell.flood(field, wrong ? 'anger' : 'calm', HunchShell.end(verdict));
+  }
   function run() {
     var applied = Hunch.net.applied(), sumsOff = 0, worstFont = 0, worstScript = 0;
-    out.textContent = ''; lines.textContent = ''; rows.textContent = '';
+    out.textContent = ''; lines.textContent = ''; rows.textContent = ''; wrong = 0;
     REF.forEach(function (r, i) {
       var sums = Hunch.net.sums(r[0]), byScript = Hunch.net.outs(sums), byFont = applied ? Hunch.net.outsFromFont(sums) : null;
       var here = byFont || byScript, g = gap(here, r[2]), tr, td, li, read, top = 0;
@@ -201,6 +162,7 @@ footer p { margin: 0 0 0.4rem; max-width: 56ch; }
     say('Layer one, the sums measured off the widths: ' + (REF.length - sumsOff) + ' of ' + REF.length + ' lines give exactly the reference sums.', sumsOff === 0);
     if (applied) { say('Layer two in the font: largest difference from the reference, over all lines and tones, ' + worstFont.toFixed(4) + '.', worstFont <= 0.002); }
     say('Layer two by script: largest difference from the reference ' + worstScript.toFixed(4) + '.', worstScript <= 0.002);
+    answer();
     // Every line was measured in fonts of its own, and none of them is needed again.  Chromium on a
     // Mac does not count what a font instance holds (2.7 MB each) against its collector, so the
     // page tells it there is memory to be had: a large buffer, never written to, dropped at once.
@@ -208,7 +170,10 @@ footer p { margin: 0 0 0.4rem; max-width: 56ch; }
       setTimeout(function () { try { return new ArrayBuffer(96 * 1048576).byteLength; } catch (e) { return 0; } }, 300);
     }
   }
-  document.fonts.load('400 16px "Hunch"').then(function () { return document.fonts.ready; }).then(run, function () { say('The font did not load.', false); });
+  // (WebKit on a Mac may call the font loaded and still lay out without its word order: 3 of 28 times the page then said that
+  // the font does not add up.  From the next frame on it is right.  A page nobody looks at draws no frame: it waits a moment.)
+  function drawn() { return new Promise(function (go) { requestAnimationFrame(function () { requestAnimationFrame(go); }); setTimeout(go, 600); }); }
+  document.fonts.load('400 16px "Hunch"').then(function () { return document.fonts.ready; }).then(drawn).then(run, function () { out.textContent = ''; say('The font did not load.', false); answer(); });
 })();
 </script>
 '''
@@ -253,13 +218,14 @@ def split_proof(held, count=500):
     """dist/hunch.js reads a line it read at the key before in two short pieces: the beginning up to
     the space before the last word (kept), plus the last SPLIT words with the last word, less those
     SPLIT words alone.  On every beginning of `count` held-out sentences, that must give the sums the
-    whole line gives.  -> how many beginnings differ."""
+    whole line gives.  The specimen has a script of its own that does the same, and must reach as far
+    back.  -> how many beginnings differ."""
     import functools
     import re
-    script = open(os.path.join(ROOT, 'dist', 'hunch.js'), encoding='utf-8').read()
-    split = int(re.search(r'var SPLIT = (\d+);', script).group(1))
-    if split < max(net.SCOPE, net.SCOPE_BUT):              # a word's correction can depend on a word this far back
-        raise SystemExit('dist/hunch.js reads %d words back, but word order reaches %d (src/net.py)' % (split, max(net.SCOPE, net.SCOPE_BUT)))
+    for name in ('src/specimen.html', 'dist/hunch.js'):
+        split = int(re.search(r'var SPLIT = (\d+);', open(os.path.join(ROOT, name), encoding='utf-8').read()).group(1))
+        if split < max(net.SCOPE, net.SCOPE_BUT):          # a word's correction can depend on a word this far back
+            raise SystemExit('%s reads %d words back, but word order reaches %d (src/net.py)' % (name, split, max(net.SCOPE, net.SCOPE_BUT)))
     sums = functools.lru_cache(maxsize=None)(lambda text: tuple(shape.net_sums(text)))
     tried = differ = 0
     for text in held[:count]:
@@ -319,8 +285,10 @@ def main():
     script = open(os.path.join(ROOT, 'dist', 'hunch.js'), encoding='utf-8').read().replace('</script', '<\\/script')
     ref = json.dumps(sample, separators=(',', ':')).replace('</', '<\\/')
     import colours
+    import shell
     body = PAGE % {'font': font, 'script': script, 'ref': ref, 'n': len(sample),
-                   'colours': colours.css(), 'coloursjs': colours.js()}
+                   'colours': colours.css(), 'coloursjs': colours.js(), 'followcss': shell.follow_css(),
+                   'shellcss': shell.css(), 'shelljs': shell.js(), 'head': shell.head('check', flips=())}
     with open(os.path.join(ROOT, 'build', 'net-check-body.html'), 'w', encoding='utf-8') as fh:
         fh.write(body)
     with open(os.path.join(ROOT, 'net-check.html'), 'w', encoding='utf-8') as fh:

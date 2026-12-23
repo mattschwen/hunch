@@ -17,8 +17,11 @@ Only the latest release is supported.
   font makes an engine crash or misbehave, report it here and, if you can, to the engine's makers
   (HarfBuzz, FreeType, CoreText, DirectWrite).
 - **The local bridge, `tools/serve.py`.** It forwards a demo page's questions to outside models with
-  the key from `.env.local`. It answers pages from this machine only. A way to reach it from
-  elsewhere, or to make it reveal the key, is a security bug.
+  the key from `.env.local`, and serves the files of the project folder, as `tools/play.py`
+  (`make play`) does. Both answer this machine only, asked by its own name (`127.0.0.1` or
+  `localhost`), and give out no file or folder whose name starts with a dot, `.env.local` among them;
+  `tools/check_serve.py` holds them to it. A way to reach them from elsewhere, or to make them reveal
+  the key, is a security bug.
 - **Secrets in the repository or the published pages.** If you find a key or a personal detail in
   any file, tell us privately.
 

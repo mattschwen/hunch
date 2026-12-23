@@ -94,7 +94,7 @@ Then take what you need from the examples (start them with `make play`, or read 
 ```bash
 make setup      # once
 make fonts      # dist/Hunch-Regular.* and dist/Hunch-Bold.* (about two minutes each)
-make check      # 435 font tests, the proofs, the docs links
+make check      # 435 font tests, the proofs, the docs links, the local servers
 make play       # see your change
 ```
 
@@ -109,7 +109,7 @@ proofs. Things to change, and where:
 | the word guesses | `data/words_*.txt`, `data/phrases*.txt`, or count the runs again (`.venv/bin/python tools/guess.py corpus 8`) | `make fonts check`, `make measure` |
 | how a tone looks | draw it: [`design/BRIEF.md`](../design/BRIEF.md) | `make fonts` |
 
-After a change to the pages (`src/*.html`, `src/netfig.js`), run `make pages`: `make play` only makes
+After a change to the pages (`src/*.html`, `src/shell.css`, `src/shell.js`, `src/netfig.js`), run `make pages`: `make play` only makes
 pages that are missing.
 
 [Building and training](building.md) covers the browser checks, CoreText, and teaching the network

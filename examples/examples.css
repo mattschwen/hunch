@@ -11,21 +11,20 @@
 /* @end colours */
 
 :root { --accent: var(--mark); --round: 2px; --face: "Hunch Page", ui-monospace, Menlo, monospace;
-  --edge: 16px; --part: clamp(3rem, 6vw, 4.5rem); --lead: clamp(1.4rem, 3vw, 2.25rem); }
+  --edge: clamp(1rem, 4vw, 4.5rem); --part: clamp(3rem, 6vw, 5.5rem); }
 * { box-sizing: border-box; }
 body {
   margin: 0; background: var(--paper); color: var(--ink);
-  font: 1rem/1.65 var(--face);
+  font: 1rem/1.6 var(--face);
   font-feature-settings: "calt" 0, "liga" 0, "kern" 0;
   -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision;
 }
-/* The sheet is the website's: one wide sheet, the name at the left of the head and small dim links at the right, each
-   part after a rule with a registration cross.  From 981 px up a part's heading stands in a margin column and what it
-   heads in the column beside it; a page needs no markup for that beyond its own h2. */
-main { position: relative; max-width: 70rem; margin: 0 auto; padding: clamp(1.25rem, 3vw, 2.5rem) var(--edge) 4rem; }
-main > * { max-width: 46rem; }
-header.ex { max-width: none; margin-bottom: 2rem; }
-header.ex .crumbs { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 2rem; font-size: 0.8125rem; color: var(--dim); margin-bottom: clamp(1.25rem, 2.6vw, 2.25rem); }
+/* The sheet runs to the edges of the window.  From 980 px up a part's heading stands at its left and what it heads in
+   the wider column beside it; a page needs no markup for that beyond its own h2. */
+main { position: relative; padding: clamp(1rem, 2vw, 1.75rem) var(--edge) 4rem; }
+main > * { max-width: 62rem; }
+header.ex { max-width: none; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+header.ex .crumbs { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 2rem; font-size: 0.8125rem; color: var(--dim); margin-bottom: clamp(1rem, 2.2vw, 2rem); }
 header.ex .crumbs a { color: var(--dim); text-decoration: none; display: inline-flex; align-items: center; min-height: 28px; }
 header.ex .crumbs a:hover { color: var(--ink); }
 header.ex .crumbs a.name { font-size: 1.5rem; letter-spacing: -0.01em; color: var(--ink); }
@@ -35,54 +34,52 @@ header.ex .crumbs a.name { font-size: 1.5rem; letter-spacing: -0.01em; color: va
   @view-transition { navigation: auto; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.45s; animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
   ::view-transition-group(hunch-name) { animation-duration: 0.6s; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
-  header.ex .crumbs a.name { view-transition-name: hunch-name; }
+  header.ex .crumbs a.name, .top > .name { view-transition-name: hunch-name; }
 }
-h1 { font-size: clamp(1.9rem, 5vw, 3.4rem); font-weight: 400; line-height: 1.06; letter-spacing: -0.02em; margin: 0 0 1rem; max-width: 20ch; text-wrap: balance; }
-header.ex p { font-size: clamp(1.05rem, 1.7vw, 1.25rem); line-height: 1.5; max-width: 52ch; margin: 0; }
-h2 { font-size: clamp(1.2rem, 1.9vw, 1.5rem); font-weight: 400; line-height: 1.25; letter-spacing: -0.01em; margin: var(--part) 0 0.9rem; text-wrap: balance; }
-/* the rule above a part, across the whole sheet, with the cross at its left end (it is placed from the sheet, not from
-   the heading: the heading only says where down the page it goes) */
-h2::before, footer.ex::before {
-  content: ""; position: absolute; left: var(--edge); right: var(--edge); height: 11px; margin-top: calc(-1 * var(--lead) - 5.5px);
-  background: linear-gradient(var(--ink), var(--ink)) 4.75px 0 / 1.5px 11px no-repeat, linear-gradient(var(--ink), var(--ink)) 0 4.75px / 11px 1.5px no-repeat,
-              linear-gradient(var(--line), var(--line)) 0 5px / 100% 1px no-repeat;
-}
-p { margin: 0 0 0.75rem; }
+h1 { font-size: clamp(2.35rem, min(6.4vw, 11vh), 7rem); font-weight: 400; line-height: 0.98; letter-spacing: -0.03em; margin: 0 0 1.25rem; max-width: 13ch; text-wrap: balance; }
+header.ex p { font-size: clamp(1.05rem, 1.35vw, 1.25rem); line-height: 1.5; max-width: 62ch; margin: 0; }
+h2 { font-size: clamp(1.35rem, 2.2vw, 2rem); font-weight: 400; line-height: 1.2; letter-spacing: -0.01em; margin: var(--part) 0 0.9rem; text-wrap: balance; }
+p { margin: 0 0 0.75rem; max-width: 66ch; }
 a { color: var(--accent); text-underline-offset: 0.2em; }
-a:focus-visible, button:focus-visible, .box:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 ::selection { background: color-mix(in oklab, var(--accent) 28%, transparent); }
-.try-list { margin: 0 0 1rem; padding-left: 1.2rem; color: var(--dim); }
-.try-list code, code { font: 0.9em/1.4 var(--face); font-feature-settings: "calt" 0, "liga" 0, "kern" 0; background: var(--wash); padding: 0 0.25em; border-radius: var(--round); color: var(--ink); }
-kbd { font: 0.85em var(--face); font-feature-settings: "calt" 0, "liga" 0, "kern" 0; border: 1px solid var(--line); border-radius: var(--round); padding: 0 0.35em; background: var(--wash); }
-/* a line the font works in: features on */
+.try-list { margin: 0 0 1.25rem; padding-left: 1.2rem; color: var(--dim); }
+.try-list li + li { margin-top: 0.2rem; }
+.try-list code, code { font: 0.9em/1.4 var(--face); font-feature-settings: "calt" 0, "liga" 0, "kern" 0; background: var(--wash); padding: 0 0.25em; border-radius: 3px; color: var(--ink); }
+kbd { font: 0.85em var(--face); font-feature-settings: "calt" 0, "liga" 0, "kern" 0; border: 1px solid currentColor; border-radius: 3px; padding: 0 0.35em; }
+/* a line the font works in, features on: large, on a sheet one step off the paper, with a rule at its foot that takes
+   the accent while you write in it */
 .box {
-  font-family: "Hunch", ui-monospace, monospace; font-size: 1.35rem; line-height: 1.9;
+  font-family: "Hunch", ui-monospace, monospace; font-size: clamp(1.25rem, 2.6vw, 2.4rem); line-height: 1.7;
   font-feature-settings: normal;
-  width: 100%; padding: 0.4em 0.65em; color: var(--ink); background: var(--wash);
-  border: 1px solid var(--line); border-radius: var(--round); outline: none;
+  display: block; width: 100%; padding: 0.5em 0.6em; color: var(--ink); background: var(--wash);
+  border: 0; border-bottom: 2px solid var(--line); border-radius: 0; outline: none;
 }
 .box:focus { border-color: var(--accent); }
 .note { font-size: 0.8125rem; color: var(--dim); }
 button {
-  font: inherit; font-size: 0.8125rem; line-height: 1.2; padding: 0.6rem 1rem; border-radius: var(--round); cursor: pointer;
+  font: inherit; font-size: 0.8125rem; line-height: 1.2; min-height: 2.5rem; padding: 0.55rem 1.1rem; border-radius: var(--round); cursor: pointer;
   border: 1px solid transparent; background: var(--accent); color: var(--mark-ink);
 }
-button.quiet { background: var(--wash); color: var(--ink); border-color: var(--line); }
+button.quiet { background: none; color: var(--ink); border-color: var(--line); }
 button.quiet:hover { border-color: var(--ink); }
 pre.out {
-  font: 0.8125rem/1.6 var(--face); font-feature-settings: "calt" 0, "liga" 0, "kern" 0; background: var(--wash);
-  border: 1px solid var(--line); border-radius: var(--round); padding: 0.75rem 1rem; white-space: pre-wrap; overflow-wrap: anywhere;
+  font: 0.8125rem/1.65 var(--face); font-feature-settings: "calt" 0, "liga" 0, "kern" 0; background: var(--wash); margin: 0 0 1rem;
+  border: 0; border-radius: var(--round); padding: 1rem 1.15rem; white-space: pre-wrap; overflow-wrap: anywhere;
 }
 /* The font shorthand above turns the features back on, so the page's own small type is quieted
    again here; and a label inside a line the font reads keeps the default shapes, not the line's mood. */
 code, kbd, pre.out, small { font-feature-settings: "calt" 0, "liga" 0, "kern" 0; font-variation-settings: normal; }
-footer.ex { max-width: none; margin-top: var(--part); font-size: 0.8125rem; color: var(--dim); }
-@media (min-width: 981px) {
-  main { display: grid; grid-template-columns: 15rem minmax(0, 1fr); column-gap: clamp(2rem, 4vw, 3.5rem); align-items: start; }
+footer.ex { max-width: none; margin-top: var(--part); padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: 0.8125rem; color: var(--dim); }
+@media (min-width: 980px) {
+  header.ex { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: clamp(2rem, 5vw, 5rem); align-items: end; }
+  header.ex .crumbs { grid-column: 1 / -1; }
+  header.ex h1 { margin: 0; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); column-gap: clamp(2rem, 4vw, 4rem); align-items: start; }
   main > * { grid-column: 2; }
   main > header.ex { grid-column: 1 / -1; }
   /* a heading and what follows it start level: both keep the same room above them, whatever the page gives the latter */
   main > h2 { grid-column: 1; grid-row: span 30; margin-bottom: 0; }
   main > h2 + * { margin-top: var(--part) !important; }
-  main > footer.ex { grid-column: 2; }
+  main > footer.ex { grid-column: 1 / -1; }
 }

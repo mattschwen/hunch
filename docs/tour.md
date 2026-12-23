@@ -157,7 +157,8 @@ End a sentence on a feeling, and the font says something back.
 | :-- | :-- |
 | [The guide](https://hunch-ebon.vercel.app/guide.html) | This tour, live: a line to type into for every chapter, a meter of the seven tones, and what a script can read back. |
 | [The website](https://hunch-ebon.vercel.app) | A pad to write in. The whole page takes the colour and mood of what you write. |
-| Hunch Notes (`notes.html`, also on the site) | A small writing app: a note in Hunch, a tone mark on every line, "Fix spelling", read aloud, the network in a corner card. |
+| [The map of the words](https://hunch-ebon.vercel.app/words.html) | Every word the network weighs, by its tone, and your line as a walk across them. |
+| Hunch Notes (`notes.html`, also on the site) | A small writing app: a note in Hunch, a tone mark on every line, "Fix spelling", read aloud, the network beside the page. |
 | The specimen (`specimen.html`, also on the site) | Every feature, every weight, and the network drawn as it reads. |
 | `net-check.html` | Says whether your browser runs the font's network itself, and whether its numbers match. |
 | Your computer | Install `dist/Hunch-Regular.ttf`: replies and word-list moods work in TextEdit, Pages, Keynote and Notes. |

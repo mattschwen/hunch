@@ -260,10 +260,40 @@ var model = { up: w.up, down: w.down, vp: w.vp, vn: w.vn, sums: net.sums,
 var figure = HunchNetFigure(host, model);      // figure.show(text) -> { tones, sums, links }
 var lines = HunchNetFigure.timeline(host2);    // lines.push(tones): each tone as a line graph, key by key
 var card = HunchNetFigure.panel(model);        // or a small card in the corner: card.show(text)
+var side = HunchNetFigure.panel(model, { dock: true, button: myButton });   // or a panel along the right edge
 ```
 
-The figure shows the words of the line, the twelve hidden units they light, and the seven tones, the
-strongest in bold. The timeline draws each tone as a line over the last 40 readings, named at its end.
+The figure shows what made the line read as it does: the path from the words, through the twelve hidden
+sums, to the strongest tone, each ribbon as wide as its share ([how to read it](network.md#watching-it)).
+Its type is 13 px or more at any width, and `rows` sets the height of a row in pixels. The timeline draws
+each tone as a line over the last 40 readings, and names the ones the line has.
+
+With `{ fall: true, height: 360 }` the figure is as wide as its host and hangs down from the line: words
+at the top, then the sums, then the tones and readings, each with a graph of its last keys. Give
+it `at(i)`, which returns the middle of word `i` and half its width in pixels from the left of the host,
+and the ribbons start under the words of your own page; leave it out and the figure names the words itself.
+`margin` sets the figure in from the left; with 120 px or more it says there what each row is.
+
+To let people play with the figure, give it one or more of these; without them its words and tones only
+answer to pointing:
+
+| Option | Called when | What the site does then |
+| --- | --- | --- |
+| `onword(w, word)` | word `w` of the line is pressed | lifts it out: writes as many spaces in its place, which the font reads as if the word were not there |
+| `ontone(j)` | tone `j` is pressed (`fall` only) | pushes the line there, with `HunchNetFigure.towards` |
+| `onhold(on)` | someone begins or ceases to point at the figure (`fall` only) | holds a line that writes itself |
+
+`HunchNetFigure.towards(model, text, j, { max: 60 }, function (r) { ... })` looks for the changes that bring
+a line nearest to tone `j`. It works in short slices, so the page stays free, and calls back with
+`r.steps` (each `{ text, was, now }`, three at most, none if nothing helps), `r.tried` and `r.tones`.
+`figure.tell(says, undo, text)` puts a sentence under the figure, with "Put it back" beside it if you pass a
+function to do that. `figure.push(sums, text)` adds a reading to the graphs; with the text given, readers can
+go back to it.
+
+A docked panel (`dock: true`) stands along the right edge of a window 1100 px wide or more. While it is
+open there, `<html>` has the attribute `data-net-dock`, for your page to keep 23rem free, and the window
+gets a `resize` event.
+
 Colours come from `--nf-ink`, `--nf-dim`, `--nf-line`, `--nf-paper`, `--nf-mark` on the host, and the
 tones' from `--m-joy` and so on. [Example 5](../examples/05-network.html) is a complete page.
 

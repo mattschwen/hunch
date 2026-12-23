@@ -268,7 +268,7 @@ looks for the frame.
 
 The specimen sizes its lines in `ch`, which asks every new font for a measure at once: that is
 why it paid the most for the auto-hinter, and gained the most when it went. The drawing of the
-network (`src/netfig.js`) used to add to the typing: it wrote every attribute of its 150 lines,
+network (`src/netfig.js`) used to add to the typing: it wrote every attribute of its lines,
 dots and bars on every frame, changed or not, and the browser restyled each. It now writes only
 what has changed.
 

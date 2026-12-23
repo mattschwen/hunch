@@ -11,7 +11,7 @@ make doctor     # what this machine has, and how to fix what is missing
 make play       # serve everything with a start page (makes the pages if they are missing)
 make setup      # .venv with fontTools, uharfbuzz, skia-pathops, brotli and Pillow
 make fonts      # dist/Hunch-Regular.* and dist/Hunch-Bold.* (about two minutes each)
-make check      # the font tests, the proofs and the docs check
+make check      # the font tests, the proofs, the docs links and the local servers
 make pages      # specimen.html, notes.html, net-check.html and site/
 ```
 
@@ -48,8 +48,8 @@ network's sums and tones on 60 sentences, and the glyphs of 660 texts with repli
 ## In browsers
 
 ```bash
-make browsers                 # headless Chrome: 78 checks, about five minutes
-make probe BROWSER=safari     # or firefox, chrome, ios (the iPhone Simulator): 28 checks each
+make browsers                 # headless Chrome: 99 checks, about ten minutes
+make probe BROWSER=safari     # or firefox, chrome, ios (the iPhone Simulator): 30 checks each
 ```
 
 `tools/browser_check.mjs` needs Node 22 and Google Chrome (or `CHROME=/path/to/a/chromium`). It

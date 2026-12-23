@@ -49,6 +49,7 @@ DEEPEN = 0.35      # the accent as text, on a page in a tone: mixed this far tow
 PULL = 0.7         # from one tone to another the accent goes by way of the hues between: half way there it is
                    # pulled this far towards the colour half way round the hue circle (src/follow.css)
 HUE_DEEPEN = 0.15  # a mood's hue in the ink of a line, on light paper: mixed this far towards the ink
+NAME_DEEPEN = 0.2  # a tone's hue as lettering on the page's paper, whatever tone the paper is tinted with: mixed this far
 INK_MIX = 0.7      # how far dist/hunch.js mixes a mood's hue into the ink, at full strength (netInk)
 
 

@@ -7,7 +7,7 @@
 #   make test       the font test suite (HarfBuzz)
 #   make prove      the font against plain arithmetic (writes net-check.html)
 #   make pages      the demo page, Hunch Notes, the network check and site/
-#   make check      everything that needs no browser and no key: test, prove, docs
+#   make check      everything that needs no browser and no key: test, prove, docs, serve-check
 #   make art        the README's pictures, drawn by the font (docs/art/)
 #   make measure    how good the word guesses are, on held-out sentences
 #   make coretext   the proofs again in macOS CoreText (macOS only)
@@ -21,7 +21,7 @@ PYTHON ?= $(VENV)/bin/python
 # play and doctor need only the standard library: they run without the virtual environment too
 RUN    := $(if $(wildcard $(PYTHON)),$(PYTHON),python3)
 
-.PHONY: all play doctor setup fonts regular bold test prove pages check docs art measure coretext browsers probe clean help
+.PHONY: all play doctor setup fonts regular bold test prove pages check docs serve-check art measure coretext browsers probe clean help
 
 all: fonts check pages
 
@@ -61,11 +61,15 @@ pages: prove
 docs:
 	$(PYTHON) tools/check_docs.py
 
+# the local servers (make play, tools/serve.py) keep .env.local and every other hidden file to themselves
+serve-check:
+	$(PYTHON) tools/check_serve.py
+
 # the pictures in README.md: every letter and every reply in them is drawn by dist/Hunch-Regular.ttf
 art:
 	$(PYTHON) tools/readme_art.py
 
-check: test prove docs
+check: test prove docs serve-check
 
 measure:
 	$(PYTHON) tools/guess.py
@@ -87,7 +91,7 @@ probe: pages
 
 # removes what the tools make from the sources; leaves build/ (benches and proofs) alone
 clean:
-	rm -f specimen.html notes.html net-check.html guide.html
-	rm -f site/index.html site/specimen.html site/notes.html site/net-check.html site/guide.html site/hunch.js site/preview.png
+	rm -f specimen.html notes.html net-check.html guide.html words.html
+	rm -f site/index.html site/specimen.html site/notes.html site/net-check.html site/guide.html site/words.html site/hunch.js site/preview.png
 	rm -f site/Hunch-*.ttf site/Hunch-*.woff2
 	find . -name __pycache__ -type d -prune -exec rm -rf {} +

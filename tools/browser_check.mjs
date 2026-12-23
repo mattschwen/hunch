@@ -72,7 +72,8 @@ try {
     await send('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code: name, windowsVirtualKeyCode: code });
   };
   // put the caret at the end of an element (a line of an editable text)
-  const caret = sel => page(`(() => { const l = document.querySelector(${JSON.stringify(sel)}); const ed = l.closest('[contenteditable]') || l; ed.focus();
+  // (looked for again once the text has the focus: the website's pad takes the line that types itself then)
+  const caret = sel => page(`(() => { let l = document.querySelector(${JSON.stringify(sel)}); const ed = l.closest('[contenteditable]') || l; ed.focus(); l = document.querySelector(${JSON.stringify(sel)});
     const r = document.createRange(); r.selectNodeContents(l); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; })()`);
   // How the frames went for some milliseconds: the longest, and how many took over 50 ms.  (The
   // first quarter second is left out: the browser is still taking the request for this in.)
@@ -82,6 +83,7 @@ try {
   const STEPS = `(l => ['--hunch-uc', '--hunch-us', '--hunch-uj'].some(k => l.style.getPropertyValue(k)))`;
   await send('Page.enable');
   await send('Runtime.enable');
+  await send('Emulation.setFocusEmulationEnabled', { enabled: true });        // (as a window in front has it: else no element is ever told it has the focus)
 
   // ---- the website ---------------------------------------------------------------------------
   await open('index.html', 3000);
@@ -107,12 +109,18 @@ try {
       box.appendChild(d); const t = performance.now(); void d.offsetWidth; times.push(performance.now() - t); } box.remove(); times.sort((a, b) => a - b); return times[20]; })()`);
   check('a new instance of the font is cheap to make', cost < 1.5, cost.toFixed(2) + ' ms (2.7 ms without the hinting program; slower on a slower machine)');
   await page(`document.getElementById('try').scrollIntoView()`);
+  // (the pad opens with one line; it is given four, in four moods)
+  await caret('#pad > :last-child');
+  for (const line of ['I am so happy to see you', 'send it asap, the deadline is today', 'I hate this', 'I am terrified of the results']) { await key('Enter', 13, '\r'); await type(line, 10); }
   await sleep(3500);
-  const pad = await page(`(() => { const ls = [...document.getElementById('pad').children]; const step = ${STEPS}; const mv = ls.filter(step);
+  // (the fonts of a new line are kept a few at a time, between frames: looked at until they are there, for ten seconds at most)
+  const padNow = () => page(`(() => { const ls = [...document.getElementById('pad').children]; const step = ${STEPS}; const mv = ls.filter(step);
     const key = e => { const c = getComputedStyle(e); return [c.fontVariationSettings, c.textRendering, c.fontSize].join('|'); };
     const keeps = new Set([...document.querySelectorAll('.hunch-keep')].map(key));
     return { lines: ls.length, stepping: mv.length, kept: mv.filter(l => keeps.has(key(l))).length, lanes: [...new Set(mv.map(l => l.hunchOff))].sort().join(','),
       css: ls.reduce((p, l) => p + l.getAnimations().filter(a => /^hunch-/.test(a.animationName || '')).length, 0) }; })()`);
+  let pad = await padNow();
+  for (let i = 0; i < 20 && !(pad.stepping > 0 && pad.kept === pad.stepping); i++) { await sleep(500); pad = await padNow(); }
   check('lines of the pad move', pad.stepping > 0, pad.stepping + ' of ' + pad.lines + ' lines, in lanes ' + pad.lanes);
   check('every moving line is in a kept font', pad.stepping > 0 && pad.kept === pad.stepping, pad.kept + ' of ' + pad.stepping);
   check('the clocks are the script\'s, not CSS animations', pad.css === 0, pad.css + ' animations');
@@ -139,9 +147,15 @@ try {
   await sleep(700);
   const note = await page(`[...document.getElementById('ed').children].map(l => l.textContent.trim()).filter(t => /who are you/.test(t))`);
   check('Tab takes the reply in the notes page', note.includes('who are you? a font with a hunch.'), JSON.stringify(note[note.length - 1] || ''));
-  // the page's own gliding colours are shut out of the box of kept fonts (keepShut): else every kept copy is restyled on every frame of a glide
-  const shut = await page(`(() => { const k = document.querySelector('.hunch-keep'); if (!k) { return { kept: 0 }; } const st = k.parentNode.style; return { kept: document.querySelectorAll('.hunch-keep').length, tone: st.getPropertyValue('--tone'), wash: st.getPropertyValue('--wash-amount'), own: st.getPropertyValue('--hunch-uc') }; })()`);
-  check('the notes page\'s tone colour stops at the kept fonts', shut.kept > 0 && shut.tone === 'initial' && shut.wash === 'initial' && !shut.own, shut.kept + ' kept, --tone "' + shut.tone + '", --wash-amount "' + shut.wash + '"');
+  // the page's own gliding colours never reach the box of kept fonts, or every kept copy is restyled on every frame of a glide: what
+  // the page and its body glide is not handed down, and a registered value that is handed down is set back on the box (keepShut)
+  const shut = await page(`(() => { const k = document.querySelector('.hunch-keep'), down = []; if (!k) { return { kept: 0 }; } const st = k.parentNode.style;
+    for (const sh of document.styleSheets) { for (const r of sh.cssRules) { if (String(r.inherits) === 'true' && !/^--hunch-/.test(r.name)) { down.push(r.name); } } }
+    const handed = ['all', 'color', 'font-size', 'font-weight', 'letter-spacing', 'line-height', 'word-spacing', 'visibility'].concat(down);
+    const glides = [document.documentElement, document.body].flatMap(e => { const c = getComputedStyle(e), t = c.transitionDuration.split(', '); return c.transitionProperty.split(', ').filter((q, n) => parseFloat(t[n % t.length]) > 0); });
+    return { kept: document.querySelectorAll('.hunch-keep').length, glides, handed: glides.filter(q => handed.includes(q)), open: down.filter(q => st.getPropertyValue(q) !== 'initial'), own: st.getPropertyValue('--hunch-uc') }; })()`);
+  check('no colour the notes page glides is handed down to the kept fonts', shut.kept > 0 && shut.handed.length === 0 && shut.open.length === 0 && !shut.own,
+    shut.kept + ' kept; the page glides ' + ((shut.glides || []).join(', ') || 'nothing') + (shut.kept && (shut.handed.length || shut.open.length) ? '; handed down: ' + shut.handed.concat(shut.open).join(', ') : ', none of it handed down'));
   check('the notes page has no script error', thrown.length === 0, thrown[0]);
 
   // ---- the guide: every chapter's line answers, and Tab takes a reply ---------------------------
@@ -158,8 +172,8 @@ try {
   const asked = await page(`document.querySelector('#ask .try').textContent`);
   check('Tab takes the reply in the guide', asked === "are you a font? yes. the one you're reading.", JSON.stringify(asked));
   check('the guide has no script error', thrown.length === 0, thrown[0]);
-  const gnet = await page(`(() => { const l = document.querySelectorAll('#timeline polyline').length; return { l, reads: document.getElementById('reads-as').textContent }; })()`);
-  check('the guide draws the network and a line for each tone', gnet.l === 7 && /out of 100|even/.test(gnet.reads), gnet.l + ' lines, reads as "' + gnet.reads + '"');
+  const gnet = await page(`(() => { const l = document.querySelectorAll('#netview .graph').length; return { l, reads: document.getElementById('reads-as').textContent }; })()`);
+  check('the guide draws the network, and a graph for each of seven tones and two readings', gnet.l === 9 && /out of 100|even/.test(gnet.reads), gnet.l + ' graphs, reads as "' + gnet.reads + '"');
 
   // ---- the examples, as the website carries them (site/examples/) -----------------------------------
   const exErrors = [];
@@ -191,8 +205,10 @@ try {
   await open('specimen.html', 4000);
   check('the specimen page loads without a script error', thrown.length === 0, thrown[0]);
   // (a stray "}" in its style sheet once dropped the rule that gives the page its width and its edges, and no check saw it)
-  const frame = await page(`(() => { const cs = getComputedStyle(document.querySelector('.sheet')); return { max: cs.maxWidth, edge: parseFloat(cs.paddingLeft), display: cs.display }; })()`);
-  check('the specimen page has its frame', frame.max !== 'none' && frame.edge >= 16 && frame.display === 'flex', 'max width ' + frame.max + ', edge ' + frame.edge + ' px, ' + frame.display);
+  const frame = await page(`(() => { const w = document.documentElement.clientWidth, box = q => { const b = document.querySelector(q).getBoundingClientRect(); return [Math.round(b.left), Math.round(w - b.right)]; };
+    return { heads: [...document.querySelectorAll('.sheet .part h2')].map(h => Math.round(h.getBoundingClientRect().left)), copy: Math.min(...[...document.querySelectorAll('.sheet .part p')].map(p => { const b = p.getBoundingClientRect(); return b.width ? Math.min(b.left, w - b.right) : 99; })), field: box('.desk'), strip: getComputedStyle(document.getElementById('toc')).position }; })()`);
+  check('the specimen page has its frame: every heading on one edge, no text at the edge of the window, its fields from side to side, its chapters at the top',
+    frame.heads.length === 11 && new Set(frame.heads).size === 1 && frame.heads[0] >= 16 && frame.copy >= 16 && frame.field.join() === '0,0' && frame.strip === 'sticky', JSON.stringify(frame));
   await page(`document.getElementById('pad').scrollIntoView({ block: 'center' })`);
   await sleep(2500);
   const told = () => page(`(() => { const l = [...document.querySelectorAll('#pad .ln')].find(x => /what time is it/.test(x.textContent)); return l ? l.className : 'no such line'; })()`);
@@ -210,9 +226,36 @@ try {
     requestAnimationFrame(function f(t) { seen[['--uc', '--us', '--uj'].map(k => l.style.getPropertyValue(k)).join(' ')] = 1;
       if (t - t0 < 500) { requestAnimationFrame(f); } else { res({ css: pad.getAnimations().filter(a => a.animationName).length + l.getAnimations().filter(a => a.animationName).length, sets: Object.keys(seen).length }); } }); })`);
   check('the specimen steps its lines from the script', stepped.css === 0 && stepped.sets >= 2 && stepped.sets <= 20, stepped.sets + ' sets of numbers in half a second, ' + stepped.css + ' CSS animations');
+  // Every line and sample is set through the font's axes, and the line with the time in it is told the
+  // day.  (One value that does not parse, and a browser drops the whole list and says nothing: the
+  // letters then stand in no tone, and still, while the script goes on stepping them.)
+  const axesSet = await page(`(() => { const all = [...document.querySelectorAll('.pad:not(.keep) .ln, .on')], of = e => getComputedStyle(e).fontVariationSettings;
+    const told = document.querySelector('.pad:not(.keep) .ln.told');
+    return { all: all.length, bare: all.filter(e => of(e) === 'normal').length, day: told ? +(/"WDAY" ([\\d.]+)/.exec(of(told)) || [0, -1])[1] : -1, today: (new Date().getDay() + 6) % 7,
+      toned: [...document.querySelectorAll('.pad:not(.keep) .ln')].filter(e => /"NH\\d\\d" -?\\d*[1-9]/.test(of(e))).length }; })()`);
+  check('every line of the specimen is set through the font\'s axes, and the one with the time is told the day', axesSet.all > 10 && axesSet.bare === 0 && axesSet.toned > 0 && axesSet.day === axesSet.today,
+    axesSet.bare + ' of ' + axesSet.all + ' lines and samples have none; ' + axesSet.toned + ' lines of the pad carry the network\'s sums; day ' + axesSet.day + ', today ' + axesSet.today);
   const accent = await page(`(() => { const k = document.querySelector('.pad.keep'), sheet = document.getElementById('sheet'); const was = sheet.style.getPropertyValue('--mark'); sheet.style.transition = 'none'; sheet.style.setProperty('--mark', '#c2222c'); const out = { box: k ? getComputedStyle(k).getPropertyValue('--mark').trim() : 'no box', pad: getComputedStyle(document.getElementById('pad')).getPropertyValue('--mark').trim() }; if (was) { sheet.style.setProperty('--mark', was); } else { sheet.style.removeProperty('--mark'); } out.back = getComputedStyle(sheet).getPropertyValue('--mark').trim(); sheet.style.transition = ''; return out; })()`);
   // (red reads back in OKLab from what is on the sheet: it has the accent through a mixture, src/follow.css)
   check('the specimen\'s accent colour stops at its kept copies', /52, 66, 232|#3442e8/.test(accent.box) && /194, 34, 44|#c2222c|oklab\(0\.527\d* 0\.176\d* 0\.080\d*\)/.test(accent.pad), 'set to red on the sheet: in the box ' + accent.box + ', in the pad ' + accent.pad);
+
+  // "Inside the network": the numbers under the figure name all seven tones; and a line typed key by key
+  // is read in two short pieces, which must give the sums the whole line gives, after a "but" as well
+  await page(`(() => { [...document.querySelectorAll('#net-ex button')].find(b => /another meeting/.test(b.textContent)).click(); return true; })()`);
+  await sleep(300);
+  const netSays = await page(`document.getElementById('net-out').textContent`);
+  const netNamed = ['joy', 'calm', 'anger', 'sadness', 'fear', 'urgency', 'sarcasm'].filter(t => !new RegExp('\\b' + t + ' \\d\\.\\d\\d').test(netSays));
+  check('the specimen names each of the seven tones it reads', netNamed.length === 0 && !/undefined|NaN/.test(netSays), netNamed.length ? 'not named: ' + netNamed.join(', ') + ' in "' + netSays.slice(-160) + '"' : (/joy .* sarcasm \d\.\d\d/.exec(netSays) || [''])[0]);
+  const butLine = 'I like the view but the staff were rude';
+  await page(`(() => { document.getElementById('net-in').textContent = ''; return true; })()`);
+  await caret('#net-in');
+  await type(butLine, 30);
+  await sleep(400);
+  const butTyped = await page(`(/off the line: ([^.]*)\\./.exec(document.getElementById('net-out').textContent) || ['', ''])[1]`);
+  await open('index.html', 3000);
+  await page('Hunch.ready');
+  const butWhole = await page(`Hunch.net.sums(${JSON.stringify(butLine)}).join(', ')`);
+  check('a line typed key by key on the specimen is read as the whole line is, after a "but" too', butTyped !== '' && butTyped === butWhole, 'typed: ' + butTyped + (butTyped === butWhole ? '' : '; whole: ' + butWhole));
 
   // ---- the minimal example beside the script (dist/example.html) ------------------------------
   await open('dist/example.html', 3500);
@@ -282,7 +325,7 @@ try {
   // ---- on a phone, and with less motion asked for --------------------------------------------
   await send('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, deviceScaleFactor: 2, mobile: false });
   const narrow = {};
-  for (const file of ['index.html', 'notes.html', 'specimen.html', 'net-check.html', 'guide.html']) {
+  for (const file of ['index.html', 'notes.html', 'specimen.html', 'net-check.html', 'guide.html', 'words.html']) {
     await open(file, 2500);
     narrow[file] = await page(`(() => { const vw = document.documentElement.clientWidth; const small = [];
       document.querySelectorAll('button, a[href], input[type=checkbox], summary').forEach(e => { const el = (e.type === 'checkbox' && e.closest('label')) ? e.closest('label') : e; const b = el.getBoundingClientRect();
@@ -293,7 +336,7 @@ try {
   const wide = Object.keys(narrow).filter(f => narrow[f].sideways > 0), tiny = Object.keys(narrow).filter(f => narrow[f].small.length);
   check('no page scrolls sideways at 375 px', wide.length === 0 && thrown.length === 0, wide.length ? wide.join(', ') : 'five pages');
   check('nothing to tap is under 24 px at 375 px', tiny.length === 0, tiny.length ? tiny.map(f => f + ': ' + narrow[f].small.slice(0, 3).join(', ')).join('; ') : 'five pages (links inside a sentence not counted)');
-  // the line being written is not under the floating button for the network
+  // nothing that stands still while the page scrolls (the strip of chapters, a sheet, a button) covers the line being written
   await open('specimen.html', 3000);
   await page(`(() => { const pad = document.getElementById('pad'); pad.scrollIntoView({ block: 'end' }); })()`);
   await caret('#pad .ln:last-child');
@@ -303,16 +346,18 @@ try {
     await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
     await type('a line of the note ' + i, 5);
     await sleep(200);
-    under = Math.max(under, await page(`(() => { const pad = document.getElementById('pad'), b = document.querySelector('.netpanel-btn'); if (!b || b.hidden) { return 0; } const pill = b.getBoundingClientRect(); const s = getSelection(); let n = s.anchorNode; while (n && n.parentNode !== pad) { n = n.parentNode; } if (!n) { return 0; } const rg = document.createRange(); rg.selectNodeContents(n); return [...rg.getClientRects()].filter(r => r.bottom > pill.top + 1 && r.top < pill.bottom - 1 && r.right > pill.left).length; })()`));
+    under = Math.max(under, await page(`(() => { const pad = document.getElementById('pad'), s = getSelection(); let n = s.anchorNode; while (n && n.parentNode !== pad) { n = n.parentNode; } if (!n) { return 99; } const rg = document.createRange(); rg.selectNodeContents(n);
+      const over = [...document.querySelectorAll('body *')].filter(e => /fixed|sticky/.test(getComputedStyle(e).position) && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).pointerEvents !== 'none' && !e.contains(pad) && !e.closest('.hunch-keep, .keep')).map(e => e.getBoundingClientRect()).filter(b => b.width && b.height);
+      return [...rg.getClientRects()].filter(r => r.bottom < 0 || r.top > innerHeight || over.some(b => r.bottom > b.top + 1 && r.top < b.bottom - 1 && r.right > b.left && r.left < b.right)).length; })()`));
   }
-  check('the line being written is never under the floating button (specimen, 375 px)', under === 0, under + ' rows under it at most, over 8 lines typed');
+  check('the line being written is never covered, and never out of sight (specimen, 375 px)', under === 0, under + ' rows covered at most, over 8 lines typed');
   // a reply has no width and cannot wrap: where it does not fit it is said in words, and a button takes it (a phone has no Tab key)
   const replyAt = async (w) => {
     await send('Emulation.setDeviceMetricsOverride', { width: w, height: 800, deviceScaleFactor: 2, mobile: false });
     await open('index.html', 2500);
-    await caret('#pad > div:nth-child(3)');
+    await caret('#pad > div');
     await sleep(700);
-    return page(`(() => { const pad = document.getElementById('pad'), h = Hunch.of(pad); return { line: pad.children[2].textContent, reply: h.reply(), cut: h.cut(), says: document.getElementById('pad-says').textContent, type: parseFloat(getComputedStyle(pad).fontSize) }; })()`);
+    return page(`(() => { const pad = document.getElementById('pad'), h = Hunch.of(pad); return { line: pad.children[0].textContent, reply: h.reply(), cut: h.cut(), says: document.getElementById('pad-says').textContent, type: parseFloat(getComputedStyle(pad).fontSize) }; })()`);
   };
   const wideReply = await replyAt(1440), phoneReply = await replyAt(375), smallReply = await replyAt(320);
   check('the line the website opens with shows its whole reply, on a desk and on a phone', wideReply.cut === 0 && phoneReply.cut === 0 && / a font with a hunch\.$/.test(wideReply.reply) && !wideReply.says,
@@ -322,7 +367,7 @@ try {
   await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: spot[0], y: spot[1], button: 'left', clickCount: 1 });
   await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: spot[0], y: spot[1], button: 'left', clickCount: 1 });
   await sleep(900);
-  const tookIt = await page(`({ line: document.getElementById('pad').children[2].textContent, inPad: document.activeElement === document.getElementById('pad') })`);
+  const tookIt = await page(`({ line: document.getElementById('pad').children[0].textContent, inPad: document.activeElement === document.getElementById('pad') })`);
   check('a button takes the reply, and the caret stays in the pad', tookIt.line === 'who are you? a font with a hunch.' && tookIt.inPad, JSON.stringify(tookIt.line) + (tookIt.inPad ? '' : ', the caret left the pad'));
   // the specimen (its own script) says a cut reply under its pad too, and says nothing there when the reply fits
   const specSays = async (w) => {
@@ -353,7 +398,7 @@ try {
     narrowSpec[w] = await page(CUTS);
   }
   check('on the narrowest phones the specimen cuts off no text, and its opening line shows its whole reply', [320, 360].every(w => narrowSpec[w].cut.length === 0 && narrowSpec[w].reply === 0 && narrowSpec[w].sideways <= 0),
-    [320, 360].map(w => w + ' px: ' + (narrowSpec[w].cut.length ? 'cut "' + narrowSpec[w].cut.slice(0, 3).join('", "') + '"' : 'no text cut') + ', reply ' + (narrowSpec[w].reply ? 'cut by ' + narrowSpec[w].reply : 'whole')).join('; '));
+    [320, 360].map(w => w + ' px: ' + (narrowSpec[w].cut.length ? 'cut "' + narrowSpec[w].cut.slice(0, 3).join('", "') + '"' : 'no text cut') + ', reply ' + (narrowSpec[w].reply ? 'cut by ' + narrowSpec[w].reply : 'whole') + (narrowSpec[w].sideways > 0 ? ', scrolls sideways ' + narrowSpec[w].sideways + ' px' : '')).join('; '));
   // a reader's own spacing (line height 1.5, letters 0.12 em apart, words 0.16 em, 2 em after a paragraph): nothing cut off or pushed off the page
   await send('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, deviceScaleFactor: 2, mobile: false });
   const spaced = {};
@@ -370,7 +415,7 @@ try {
 
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   const calm = {};
-  for (const file of ['index.html', 'notes.html', 'specimen.html']) {
+  for (const file of ['index.html', 'notes.html', 'specimen.html', 'words.html']) {
     await open(file, 3500);
     calm[file] = await page(`new Promise(res => { const vars = ['--hunch-uc', '--hunch-us', '--hunch-uj', '--uc', '--us', '--uj'];
       const snap = () => { let n = 0; document.querySelectorAll('[style]').forEach(e => { if (!e.closest('.hunch-keep, .keep') && vars.some(k => e.style.getPropertyValue(k))) { n++; } }); return n; };
@@ -395,15 +440,17 @@ try {
   await open('index.html', 3000);
   await page(`document.getElementById('pad').scrollIntoView({ block: 'center' })`);
   await sleep(2500);
-  const moving1 = await page(MOVING);
+  let moving1 = await page(MOVING);
+  for (let i = 0; i < 20 && moving1.pictures <= 3; i++) { moving1 = await page(MOVING); }       // (not every line that types itself moves: the next one may)
   await page(`document.getElementById('still-all').click()`);
   await sleep(700);
   const stopped = await page(MOVING);
-  const labels = await page(`document.getElementById('still-all').textContent + ' / ' + document.getElementById('hold').textContent`);
+  const labels = await page(`document.getElementById('still-all').getAttribute('aria-pressed') + ' / ' + document.getElementById('hold').textContent`);
   await page(`document.getElementById('still-all').click()`);
   await sleep(2500);
-  const moving2 = await page(MOVING);
-  check('one button stops every moving letter on the website, and starts them again', moving1.pictures > 3 && stopped.alive === 0 && stopped.pictures === 1 && stopped.texts === 1 && stopped.kept === 0 && labels === 'Start motion / Play' && moving2.alive === moving2.driven && moving2.pictures > 3 && thrown.length === 0,
+  let moving2 = await page(MOVING);
+  for (let i = 0; i < 20 && moving2.pictures <= 3; i++) { moving2 = await page(MOVING); }
+  check('one button stops every moving letter on the website, and starts them again', moving1.pictures > 3 && stopped.alive === 0 && stopped.pictures === 1 && stopped.texts === 1 && stopped.kept === 0 && labels === 'false / Play' && moving2.alive === moving2.driven && moving2.pictures > 3 && thrown.length === 0,
     'moving: ' + moving1.pictures + ' pictures in 1.6 s; stopped: ' + stopped.alive + ' of ' + stopped.driven + ' alive, ' + stopped.pictures + ' picture, ' + stopped.kept + ' kept (' + labels + '); again: ' + moving2.pictures + ' pictures');
   await open('notes.html', 3500);
   const note1 = await page(MOVING);
@@ -422,7 +469,7 @@ try {
     await sleep(120);
   };
   const walk = {};
-  for (const file of ['index.html', 'notes.html', 'specimen.html']) {
+  for (const file of ['index.html', 'notes.html', 'specimen.html', 'words.html']) {
     await open(file, 2800);
     await page(`(() => { try { localStorage.clear(); } catch (e) {} scrollTo(0, 0); if (document.activeElement && document.activeElement.blur) { document.activeElement.blur(); } })()`);
     const stops = []; let first = '', same = 0, prev = '';
@@ -451,20 +498,20 @@ try {
     lost.length ? 'not seen: ' + lost.slice(0, 4).join('; ') : stuck.length ? 'stuck at ' + stuck.join('; ') : stopsIn.join(', ') + ' stops on the website, the notes page and the specimen');
   // Tab takes a reply where there is one and leaves the pad where there is none; Shift+Tab always leaves
   await open('index.html', 2500);
-  await caret('#pad > div:nth-child(3)');
+  await page(`document.getElementById('pad').focus()`);          // (arrived at with the keyboard: the line that typed itself stands there, selected)
   await sleep(300);
   await tab(false); await sleep(700);
-  const afterOne = await page(`({ line: document.getElementById('pad').children[2].textContent, inPad: document.activeElement === document.getElementById('pad') })`);
+  const afterOne = await page(`({ line: document.getElementById('pad').children[0].textContent, inPad: document.activeElement === document.getElementById('pad') })`);
   await tab(false); await sleep(300);
   const afterTwo = await page(`document.activeElement === document.getElementById('pad')`);
-  await caret('#pad > div:nth-child(2)');
+  await caret('#pad > div');
   await tab(true); await sleep(300);
   const afterBack = await page(`document.activeElement === document.getElementById('pad')`);
   check('Tab takes a reply, then leaves the pad; Shift+Tab leaves at once', afterOne.line === 'who are you? a font with a hunch.' && afterOne.inPad && !afterTwo && !afterBack,
     JSON.stringify(afterOne.line) + ', then ' + (afterTwo ? 'still in the pad' : 'out') + '; Shift+Tab: ' + (afterBack ? 'still in the pad' : 'out'));
   // things to press that are called the same do the same
   const names = {};
-  for (const file of ['index.html', 'notes.html', 'specimen.html']) {
+  for (const file of ['index.html', 'notes.html', 'specimen.html', 'words.html']) {
     await open(file, 2200);
     names[file] = await page(`(() => { const by = {}; document.querySelectorAll('button, a[href], summary, input[type=checkbox]').forEach(e => { if (e.closest('[hidden], .hunch-keep, .keep') || getComputedStyle(e).display === 'none') { return; }
       const name = (e.getAttribute('aria-label') || (e.labels && e.labels[0] && e.labels[0].textContent) || e.textContent || '').trim().replace(/\\s+/g, ' ');
@@ -477,7 +524,7 @@ try {
 
   // ---- what a screen reader is told ---------------------------------------------------------------
   const srTold = {};
-  for (const file of ['index.html', 'notes.html', 'specimen.html', 'net-check.html']) {
+  for (const file of ['index.html', 'notes.html', 'specimen.html', 'net-check.html', 'words.html']) {
     await open(file, 2500);
     srTold[file] = await page(`(() => { const vis = e => { const c = getComputedStyle(e); return c.display !== 'none' && c.visibility !== 'hidden' && !e.closest('[hidden], .hunch-keep, .keep'); };
       const lv = [...document.querySelectorAll('h1, h2, h3, h4')].filter(vis).map(h => +h.tagName[1]); let skips = 0; for (let i = 1; i < lv.length; i++) { if (lv[i] > lv[i - 1] + 1) { skips++; } }
@@ -494,7 +541,7 @@ try {
   // a writing helper of the reader's own (Grammarly) draws a badge and underlines over the pad, across the font's replies
   // and marks: every pad of the site asks it to stay out, by the three names its versions have looked for
   const open2 = [];
-  for (const file of ['index.html', 'notes.html', 'guide.html', 'specimen.html']) {
+  for (const file of ['index.html', 'notes.html', 'guide.html', 'specimen.html', 'words.html']) {
     await open(file, 1500);
     open2.push([file, ...await page(`(() => { const pads = [...document.querySelectorAll('[contenteditable=true]')];
       return [pads.length, pads.filter(e => ['data-gramm', 'data-gramm_editor', 'data-enable-grammarly'].some(a => e.getAttribute(a) !== 'false')).length]; })()`)]);
@@ -562,11 +609,15 @@ try {
       if (r < need) { const k = cs.color + bg.map(Math.round).join(); if (!seen[k]) { seen[k] = 1; low.push(r.toFixed(2) + ' "' + t.slice(0, 20) + '"'); } } }
     return { count, low, paper: lum(page) }; })()`;
   const dim = {};
+  // (the check page is read once its verdict stands, and has flooded its field)
+  const verdict = async () => { for (let i = 0; i < 40 && !(await page(`!!document.querySelector('.field[data-ground]')`)); i++) { await sleep(500); } };
   // (since 5.71 every page starts in plum whatever the system asks for; the light look is a reader's pick of white)
   for (const scheme of ['light', 'dark']) {
     await page(`(() => { try { ${scheme === 'light' ? "localStorage.setItem('hunch-colours', 'white')" : "localStorage.removeItem('hunch-colours')"}; } catch (e) {} return true; })()`);
-    for (const file of ['index.html', 'notes.html', 'specimen.html', 'net-check.html']) {
+    for (const file of ['index.html', 'notes.html', 'specimen.html', 'net-check.html', 'words.html']) {
       await open(file, 2500);
+      if (file === 'net-check.html') { await verdict(); }
+      if (file === 'words.html') { await page(`(() => { document.getElementById('hold').click(); return true; })()`); await sleep(2500); }      // (stopped, its line stands whole and its field is flooded)
       dim[scheme + ' ' + file] = await page(CONTRAST);
     }
   }
@@ -575,7 +626,7 @@ try {
   // (and the two schemes were really two: a light page behind the text in one, a dark one in the other)
   const twoSchemes = Object.keys(dim).every(k => /^light/.test(k) ? dim[k].paper > 0.5 : dim[k].paper < 0.1);
   check('all text stands out from what is behind it, light and dark', faint.length === 0 && read > 800 && twoSchemes && thrown.length === 0,
-    faint.length ? faint.map(k => k + ': ' + dim[k].low.slice(0, 3).join(', ')).join('; ') : !twoSchemes ? 'the dark look was not dark, or the light not light' : read + ' pieces of text read, on four pages in two looks');
+    faint.length ? faint.map(k => k + ': ' + dim[k].low.slice(0, 3).join(', ')).join('; ') : !twoSchemes ? 'the dark look was not dark, or the light not light' : read + ' pieces of text read, on five pages in two looks');
 
   // ---- a reader's own colours forced on the page (high contrast) ---------------------------------
   // A filled shape takes the page's colour there and is gone, unless it is drawn in one of the system's own.
@@ -593,7 +644,7 @@ try {
 
   // ---- on paper ---------------------------------------------------------------------------------------
   const paper = {};
-  for (const file of ['index.html', 'notes.html', 'specimen.html']) {
+  for (const file of ['index.html', 'notes.html', 'specimen.html', 'words.html']) {
     await send('Emulation.setEmulatedMedia', { media: 'screen' });
     await open(file, 3000);
     if (file === 'notes.html') { await page(`(() => { const ed = document.getElementById('ed'); let h = ''; for (let i = 0; i < 70; i++) { h += '<div>line ' + i + ' of a long note, I am so happy</div>'; } ed.innerHTML = h; ed.dispatchEvent(new Event('input', { bubbles: true })); })()`); await sleep(1500); }
@@ -612,8 +663,8 @@ try {
   check('printed, every line stands still and nothing floats over the sheet', caught.length === 0 && movedOnScreen > 3 && thrown.length === 0,
     caught.length ? caught.map(f => f + ': ' + paper[f].mid + ' lines mid-step, ' + paper[f].floating + ' floating').join('; ') : movedOnScreen + ' lines mid-step on screen, none on paper');
   const pale = Object.keys(paper).filter(f => paper[f].ink !== '#ffffff #0e1430');
-  check('printed, a page is dark ink on white paper whatever its colours on the screen', pale.length === 0 && Object.keys(paper).length === 3,
-    pale.length ? pale.map(f => f + ': ' + paper[f].ink).join('; ') : 'three pages that start in plum');
+  check('printed, a page is dark ink on white paper whatever its colours on the screen', pale.length === 0 && Object.keys(paper).length === 4,
+    pale.length ? pale.map(f => f + ': ' + paper[f].ink).join('; ') : 'four pages that start in plum');
   check('the notes page prints the whole note and nothing to press', paper['notes.html'].note > 1500 && paper['notes.html'].sheet >= paper['notes.html'].note && paper['notes.html'].buttons === 0,
     'a note ' + paper['notes.html'].note + ' px high on a sheet of ' + paper['notes.html'].sheet + ' px, ' + paper['notes.html'].buttons + ' buttons');
 
@@ -649,10 +700,11 @@ try {
   const tint = Math.round(100 * (parseFloat(/^WASH = ([\d.]+)/m.exec(colPy)[1]) + parseFloat(/^GLOW = ([\d.]+)/m.exec(colPy)[1])));
   const variations = look.got.map(g => g[0]), tones5 = ['', 'joy', 'calm', 'anger', 'sad', 'fear', 'urgent', 'sarcasm'], dull = [];
   let readAll = 0, looked = 0;
-  // (The website, the notes and the specimen follow the writing; the check page does not.)
-  for (const [file, attr] of [['index.html', 'data-tone'], ['notes.html', 'data-tone'], ['specimen.html', 'data-tone'], ['net-check.html', '']]) {
+  // (The website, the guide, the notes and the specimen follow the writing; the check page does not.)
+  for (const [file, attr] of [['index.html', 'data-tone'], ['guide.html', 'data-tone'], ['notes.html', 'data-tone'], ['specimen.html', 'data-tone'], ['words.html', 'data-tone'], ['net-check.html', '']]) {
     await open(file, 2500);
     if (file === 'index.html') { await page(`document.getElementById('hold').click()`); await sleep(300); }      // the line at the top waits: nothing else sets the tone
+    if (file === 'net-check.html') { await verdict(); }
     await page(`(() => { const st = document.createElement('style'); st.textContent = ':root, body, body *, body::before, body::after { transition: none !important; }'; document.head.appendChild(st); return true; })()`);
     for (const name of variations) {
       for (const tone of (attr ? tones5 : [''])) {
@@ -660,7 +712,7 @@ try {
           if (${JSON.stringify(attr)}) { if (${JSON.stringify(tone)}) { r.setAttribute(${JSON.stringify(attr)}, ${JSON.stringify(tone)}); } else { r.removeAttribute(${JSON.stringify(attr)}); } }
           if (${JSON.stringify(attr)}) { r.setAttribute('data-tone-strong', ''); r.style.setProperty('--s', ${JSON.stringify(tone)} ? 1 : 0); const a = document.querySelector('.aura'); if (a) { a.style.display = 'none'; }
             document.body.style.backgroundColor = ${JSON.stringify(tone)} ? 'color-mix(in srgb, var(--paper), var(--tone) ${tint}%)' : '';
-            if (${JSON.stringify(file)} === 'notes.html') { if (${JSON.stringify(tone)}) { r.setAttribute('data-mood', ${JSON.stringify(tone)}); } else { r.removeAttribute('data-mood'); } }
+            document.querySelectorAll('.field').forEach(f => { if (${JSON.stringify(tone)}) { f.setAttribute('data-field', ${JSON.stringify(tone)}); f.setAttribute('data-ground', ''); } else { f.removeAttribute('data-field'); f.removeAttribute('data-ground'); } });     // (and each field of the page is flooded by the tone)
             const sheet = ${JSON.stringify(file)} === 'specimen.html' && document.querySelector('.sheet');
             if (sheet) { if (${JSON.stringify(tone)}) { sheet.style.setProperty('--mark', 'color-mix(in oklab, var(--m-' + ${JSON.stringify(tone)} + '), var(--ink) 35%)'); } else { sheet.style.removeProperty('--mark'); } } }
           return true; })()`);
@@ -670,18 +722,18 @@ try {
       }
     }
   }
-  check('all text stands out in every colour variation, at rest and in every tone', dull.length === 0 && looked === 3 * 11 * 8 + 11 && readAll > 100 * looked && thrown.length === 0,      // (a page whose text was not found would read few)
+  check('all text stands out in every colour variation, at rest and in every tone', dull.length === 0 && looked === 5 * 11 * 8 + 11 && readAll > 100 * looked && thrown.length === 0,      // (a page whose text was not found would read few)
     dull.length ? dull.length + ' looks with faint text: ' + dull.slice(0, 4).join('; ') : readAll + ' pieces of text read in ' + looked + ' looks; the paper tinted as far as ' + tint + '% on the website');
 
   // the whole page takes the tone of the line being written, and nothing on it changes size
   await page(`(() => { try { localStorage.removeItem('hunch-colours'); } catch (e) {} return true; })()`);
   await open('index.html', 3000);
-  const pageNow = () => page(`(() => { const r = document.documentElement, cs = getComputedStyle(r), go = document.querySelector('.btn.go'), h1 = document.querySelector('h1'), big = document.querySelector('.big');
+  const pageNow = () => page(`(() => { const r = document.documentElement, cs = getComputedStyle(r), go = document.querySelector('.btn.go'), h1 = document.querySelector('h1'), big = document.querySelector('.what'), stage = document.getElementById('try');
     const most = sel => Math.max(...[...document.querySelectorAll(sel)].map(e => parseFloat(getComputedStyle(e).opacity)));
     return { tone: r.getAttribute('data-tone') || '', ground: most('.aura .wash'), accent: getComputedStyle(go).backgroundColor, round: getComputedStyle(go).borderTopLeftRadius,
-      h1: getComputedStyle(h1).fontVariationSettings, sizes: [h1.offsetHeight, big.offsetHeight, go.offsetWidth, go.offsetHeight].join(), says: document.getElementById('tone-name').textContent,
+      h1: getComputedStyle(h1).fontVariationSettings, sizes: [h1.offsetHeight, big.offsetHeight, go.offsetWidth, go.offsetHeight, stage.offsetHeight].join(), says: document.getElementById('tone-name').textContent,
       line: getComputedStyle(document.body, '::after').scale, glow: most('.aura .glow') }; })()`);
-  const write = async text => { await page(`(() => { const p = document.getElementById('pad'); p.innerHTML = '<div><br></div>'; return true; })()`); await caret('#pad > div'); await type(text, 15); await sleep(1500); };
+  const write = async text => { await page(`(() => { const p = document.getElementById('pad'); p.focus(); p.innerHTML = '<div><br></div>'; return true; })()`); await caret('#pad > div'); await type(text, 15); await sleep(1500); };
   await write('the table is made of wood');
   const plain0 = await pageNow();
   await write('I am so happy to see you');
@@ -706,7 +758,7 @@ try {
     await page(`(() => { const l = document.querySelector(${JSON.stringify(line)}); l.textContent = ''; return true; })()`);
     await caret(line);
     await type('I am so happy to see you', 15);
-    await sleep(1800);
+    await sleep(3200);
     othersFollow[file] = await page(`(() => { const r = document.documentElement, most = sel => Math.max(0, ...[...document.querySelectorAll(sel)].map(e => parseFloat(getComputedStyle(e).opacity)));
       return { tone: r.getAttribute('data-tone') || '', wash: most('.aura .wash'), glow: most('.aura .glow'), name: getComputedStyle(document.querySelector(${JSON.stringify(name)})).fontFeatureSettings.replace(/"/g, '') }; })()`);
   }
@@ -757,7 +809,7 @@ try {
     'joy at 0.5; sadness at 0.54 beside it; at 0.6; alone at 0.28; at 0.2; joy at 0.28: "' + toneHolds + '"');
   // The curves: a colour arrives on one that is off at once (never "ease", which starts slowly at
   // every key), a corner on the drop's, and the seven inks are mixed in OKLab on the way.
-  const flowCurves = await page(`(() => { const a = document.querySelector('main a:not(.btn)'), pre = document.querySelector('pre'), cs = getComputedStyle(a);
+  const flowCurves = await page(`(() => { const a = document.querySelector('.lede b'), pre = document.querySelector('pre'), cs = getComputedStyle(a);
     return { ink: cs.transitionTimingFunction, time: cs.transitionDuration, corner: getComputedStyle(pre).transitionTimingFunction.slice(0, 7), mixed: getComputedStyle(document.documentElement).getPropertyValue('--w-joy').trim().slice(0, 19) }; })()`);
   check('colours arrive on the flowing curve, corners on the drop\'s, and the inks mix in OKLab',
     flowCurves.ink.split('), ').every(c => c.replace(/\)$/, '') === 'cubic-bezier(0.16, 1, 0.3, 1') && flowCurves.time.split(', ')[0] === '1.1s' && flowCurves.corner === 'linear(' && flowCurves.mixed === 'color-mix(in oklab,', JSON.stringify(flowCurves));
@@ -801,9 +853,10 @@ try {
   // Hunch Notes and the guide (the tone glides on the body) and the specimen (the accent, on the
   // sheet) turn the same way: something set in the tone, put on each page for the moment, is read.
   const turnsToo = {};
-  for (const [file, where, colour] of [['notes.html', 'body > :not(.aura):not(script):not(style)', 'var(--tone)'], ['guide.html', 'body > :not(.aura):not(script):not(style)', 'var(--tone-text)'], ['specimen.html', '#sheet > main', 'var(--mark)']]) {
+  for (const [file, where, own] of [['notes.html', 'body', '.top > h1'], ['guide.html', 'main', ''], ['specimen.html', '#sheet > main', '']]) {
     await open(file, 3000);
-    await page(`(() => { const i = document.createElement('i'); i.id = 'turn-probe'; i.style.color = ${JSON.stringify(colour)}; document.querySelector(${JSON.stringify(where)}).appendChild(i); return true; })()`);
+    // (the name in the head of Hunch Notes; a link put in the guide; on the specimen a thing set in its accent)
+    await page(`(() => { if (${JSON.stringify(own)}) { document.querySelector(${JSON.stringify(own)}).id = 'turn-probe'; return true; } const i = document.createElement(${JSON.stringify(file === 'guide.html' ? 'a' : 'i')}); i.id = 'turn-probe'; if (i.tagName === 'A') { i.href = '#top'; } else { i.style.color = 'var(--mark)'; } document.querySelector(${JSON.stringify(where)}).appendChild(i.tagName === 'A' ? document.createElement('p').appendChild(i).parentNode : i); return true; })()`);
     if (file === 'specimen.html') {             // its accent follows the line being written: a sad line, then a happy one in its place
       await page(`(() => { const l = document.querySelector('#pad .ln'); l.textContent = ''; return true; })()`);
       await caret('#pad .ln');
@@ -812,22 +865,57 @@ try {
     }
     turnsToo[file] = await page(`(async () => { ${WATCH}
       const root = document.documentElement, f = window.HunchFollow, things = { probe: () => getComputedStyle(document.getElementById('turn-probe')).color };
-      const mood = async m => { root.setAttribute('data-mood', m); f.turn('mood', m); f.set(f.of(m, 1)); };
+      const mood = async m => { f.set(f.of(m, 1)); };
       const line = text => { const l = document.querySelector('#pad .ln'), r = document.createRange(), s = getSelection(); r.selectNodeContents(l); s.removeAllRanges(); s.addRange(r); document.execCommand('insertText', false, text); };
       const spec = ${JSON.stringify(file === 'specimen.html')};
       if (!spec) { await mood('sad'); await sleep(2600); }
       const sad = now();
       if (spec) { line('I am so happy to see you'); } else { await mood('joy'); }
       const one = await watch(2600), joy = now();
-      return { can: root.classList.contains('turns'), kept: kept(one.probe, sad.probe, joy.probe), moved: +far(sad.probe, joy.probe).toFixed(3), tone: root.getAttribute('data-tone') || '' }; })()`);
+      return { can: root.classList.contains('turns'), kept: kept(one.probe, sad.probe, joy.probe), shades: new Set(one.probe.map(String)).size, moved: +far(sad.probe, joy.probe).toFixed(3), tone: root.getAttribute('data-tone') || '' }; })()`);
   }
-  const turnsNot = Object.keys(turnsToo).filter(k => !(turnsToo[k].can && turnsToo[k].moved > 0.1 && turnsToo[k].kept >= 0.4));
+  const turnsNot = Object.keys(turnsToo).filter(k => !(turnsToo[k].can && turnsToo[k].moved > 0.1 && turnsToo[k].shades > 8 && turnsToo[k].kept >= 0.4));
   check('Hunch Notes, the guide and the specimen turn by way of the hues between too', turnsNot.length === 0 && thrown.length === 0,
-    thrown.length ? 'a page threw: ' + thrown[0] : Object.keys(turnsToo).map(k => k.replace('.html', '') + ' keeps ' + turnsToo[k].kept + ' of its colour from sad to joy' + (turnsToo[k].moved > 0.1 ? '' : ' (but the colour did not change: ' + turnsToo[k].moved + ')')).join('; '));
+    thrown.length ? 'a page threw: ' + thrown[0] : Object.keys(turnsToo).map(k => k.replace('.html', '') + ' keeps ' + turnsToo[k].kept + ' of its colour from sad to joy, in ' + turnsToo[k].shades + ' shades' + (turnsToo[k].moved > 0.1 ? '' : ' (but the colour did not change: ' + turnsToo[k].moved + ')')).join('; '));
+  // One line, one tone.  hunch.js names one of five moods for a line, and these pages once set their
+  // buttons, rules and dots by it, on a page washed in the strongest of seven tones: a sarcastic line
+  // is an angry one among the five, and had a red button on a sarcastic page.  Everything that shows
+  // the tone of the line is read, and named by the tone whose colour it is (as it is, or a little
+  // towards the ink, as text is set).
+  const deepen = Math.round(100 * parseFloat(/^DEEPEN = ([\d.]+)/m.exec(colPy)[1])), twoTones = [], toneOf = {};
+  const css = (what, of) => `() => getComputedStyle(${what}).${of}`, at = `document.querySelector`;
+  for (const [file, line, things, says] of [
+    ['notes.html', '#ed > div', { dot: css(`l, '::before'`, 'backgroundColor'), bar: css(`${at}('#map i')`, 'backgroundColor'), button: css(`${at}('#take')`, 'backgroundColor'), name: css(`${at}('.top > h1')`, 'color') }, '#mood'],
+    ['guide.html', '.try[data-meter]', { field: css(`l.closest('.field')`, 'backgroundColor'), button: css(`l.closest('.ch').querySelector('.take')`, 'color') }, '#reads-as'],
+    ['specimen.html', '#pad .ln', { dot: css(`l, '::before'`, 'backgroundColor'), accent: css(`${at}('#pad')`, 'caretColor') }, '#heard']]) {
+    for (const [text, tone, word] of [['oh great, another meeting', 'sarcasm', 'sarcasm'], ['send it asap, the deadline is today', 'urgent', 'urgen']]) {
+      await open(file, 3000);
+      await page(`(() => { document.querySelector(${JSON.stringify(line)}).textContent = ''; return true; })()`);
+      await caret(line);
+      await type(text, 15);
+      await sleep(3000);
+      const shown = await page(`(() => { ${WATCH}
+        const l = document.querySelector(${JSON.stringify(line)}), things = { ${Object.entries(things).map(([k, f]) => k + ': ' + f).join(', ')} }, i = document.createElement('i'), inks = [];
+        document.body.appendChild(i);
+        for (const t of window.HunchFollow.moods) { for (const c of ['var(--m-' + t + ')', 'color-mix(in oklab, var(--m-' + t + '), var(--ink) ${deepen}%)']) { i.style.color = c; inks.push([t, read(getComputedStyle(i).color)]); } }
+        i.remove();
+        const named = x => { const near = inks.map(q => [q[0], far(q[1], x)]).sort((p, q) => p[1] - q[1])[0]; return near[1] < 0.01 ? near[0] : 'no tone'; }, o = {};
+        for (const k in things) { o[k] = named(read(things[k]())); }
+        o.page = document.documentElement.getAttribute('data-tone') || 'none';
+        o.wash = [...document.querySelectorAll('.aura .wash')].filter(e => parseFloat(getComputedStyle(e).opacity) > 0).map(e => e.getAttribute('data-m')).join(' and ') || 'none';
+        return { o, says: document.querySelector(${JSON.stringify(says)}).textContent }; })()`);
+      toneOf[file + tone] = Object.keys(shown.o).length;
+      const other = Object.keys(shown.o).filter(k => shown.o[k] !== tone).map(k => k + ' ' + shown.o[k]);
+      if (!shown.says.includes(word)) { other.push('it says "' + shown.says + '"'); }
+      if (other.length) { twoTones.push(file.replace('.html', '') + ', "' + text + '": ' + other.join(', ')); }
+    }
+  }
+  check('a line has one tone everywhere on its page, sarcasm and urgency too: wash, button, rule, dot, accent and word', twoTones.length === 0 && Object.keys(toneOf).length === 6 && thrown.length === 0,
+    thrown.length ? 'a page threw: ' + thrown[0] : twoTones.length ? twoTones.join('; ') : Object.values(toneOf).reduce((a, b) => a + b) + ' things read on Hunch Notes, the guide and the specimen, each in the tone of the line');
   // From one page of the site to the next, the old page thins away as the new one comes up, and
   // the name in the head stays: each page asks for it and names one thing, and the browser does it.
   const pageFlows = {};
-  for (const file of ['index.html', 'guide.html', 'specimen.html', 'notes.html', 'net-check.html', 'examples/index.html', 'examples/04-chat-box.html']) {
+  for (const file of ['index.html', 'guide.html', 'specimen.html', 'notes.html', 'net-check.html', 'words.html', 'examples/index.html', 'examples/04-chat-box.html']) {
     await open(file, 1500);
     pageFlows[file] = await page(`(() => { let asks = 0; for (const s of document.styleSheets) { for (const r of s.cssRules) { for (const q of (r.cssRules || [])) { if (/^@view-transition/.test(q.cssText)) { asks++; } } } }
       return { asks: asks, named: [...document.querySelectorAll('body *')].filter(e => getComputedStyle(e).viewTransitionName === 'hunch-name').length }; })()`);
@@ -843,10 +931,295 @@ try {
     pageUnasked.length === 0 && /guide\.html$/.test(pageFlowed.at) && pageFlowed.flowed === 1 && thrown.length === 0,
     pageUnasked.length ? pageUnasked.map(f => f + ': ' + JSON.stringify(pageFlows[f])).join('; ') : Object.keys(pageFlows).length + ' pages ask for it and name one thing each; from the home page to ' + pageFlowed.at + ': ' + (pageFlowed.flowed === 1 ? 'the browser did it' : 'no transition (' + pageFlowed.flowed + ')'));
 
+  // ---- the interface: one head, fields that flood, the network at the side, chapters -----------------
+  const desk = async (w, h) => send('Emulation.setDeviceMetricsOverride', { width: w, height: h || 900, deviceScaleFactor: 1, mobile: false });
+  const press = async (sel) => { const at = await page(`(() => { const b = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; })()`);
+    for (const type of ['mousePressed', 'mouseReleased']) { await send('Input.dispatchMouseEvent', { type, x: at[0], y: at[1], button: 'left', clickCount: 1 }); } await sleep(700); };
+  // The same six pages at the head of every page, the one you are on marked; on a phone they are behind one button, as a
+  // sheet; and one panel holds the colours and what moves.  Escape shuts either and gives the focus back to its button.
+  const heads = {};
+  for (const file of ['index.html', 'guide.html', 'notes.html', 'specimen.html', 'net-check.html', 'words.html', 'draw.html', 'examples/index.html', 'examples/04-chat-box.html']) {
+    await desk(1280);
+    await open(file, 1800);
+    const wide = await page(`(() => { const links = [...document.querySelectorAll('#site a')], seen = e => { const b = e.getBoundingClientRect(); return b.width > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+      return { names: links.map(a => a.textContent).join(' '), here: links.filter(a => a.getAttribute('aria-current') === 'page').map(a => a.textContent).join(), seen: links.every(seen), menu: seen(document.getElementById('menu')) }; })()`);
+    const shape = `(() => { const l = document.getElementById('look'), b = l.getBoundingClientRect(), t = document.elementFromPoint(b.left + b.width / 2, b.top + 12); return { open: getComputedStyle(l).visibility === 'visible' && !!t && l.contains(t), said: document.getElementById('look-btn').getAttribute('aria-expanded'), sw: l.querySelectorAll('.sw').length, focus: document.activeElement && document.activeElement.id }; })()`;
+    await press('#look-btn');
+    const look1 = await page(shape);
+    await key('Escape', 27); await sleep(600);
+    const look2 = await page(shape);
+    await desk(390, 844); await sleep(500);
+    const sheet = `(() => { const n = document.getElementById('site'), a = n.querySelector('a'), b = a.getBoundingClientRect(), t = b.width ? document.elementFromPoint(b.left + 20, b.top + b.height / 2) : null; return { open: !!t && n.contains(t), tall: Math.round(b.height), focus: document.activeElement && document.activeElement.id }; })()`;
+    const shut0 = await page(sheet);
+    await press('#menu');
+    const open1 = await page(sheet);
+    await key('Escape', 27); await sleep(600);
+    const shut1 = await page(sheet);
+    heads[file] = { wide, ok: wide.names === 'Home Guide Words Notes Specimen Examples Check' && wide.seen && !wide.menu && look1.open && look1.said === 'true' && look1.sw === 11 && !look2.open && look2.said === 'false' && look2.focus === 'look-btn' &&
+      !shut0.open && open1.open && open1.tall >= 40 && !shut1.open && shut1.focus === 'menu', got: { look1, look2, shut0, open1, shut1 } };
+  }
+  const WHERE = { 'index.html': 'Home', 'guide.html': 'Guide', 'words.html': 'Words', 'notes.html': 'Notes', 'specimen.html': 'Specimen', 'net-check.html': 'Check', 'draw.html': '', 'examples/index.html': 'Examples', 'examples/04-chat-box.html': 'Examples' };
+  const headless = Object.keys(WHERE).filter(f => !heads[f].ok || heads[f].wide.here !== WHERE[f]);
+  check('every page has the same head: seven pages, the one you are on marked, behind one button on a phone; and one panel for colours and motion; Escape shuts both',
+    headless.length === 0 && thrown.length === 0, headless.length ? headless.map(f => f + ' ' + JSON.stringify(heads[f])).join('; ').slice(0, 700) : Object.keys(WHERE).length + ' pages');
+  // A field takes the tone of its line, the whole of it: joy, then sarcasm, then nothing.  Ink and ground turn over together,
+  // the flood's own layer is gone once it has covered the field, and the field is no taller for it.
+  const flooded = {};
+  const FIELD = sel => `(() => { const f = document.querySelector(${JSON.stringify(sel)}), r = document.createElement('i'), cs = getComputedStyle(f); document.body.appendChild(r);
+    const inks = {}; for (const t of ['joy', 'sarcasm']) { r.style.color = 'var(--m-' + t + ')'; inks[t] = getComputedStyle(r).color; } r.remove();
+    const pool = f.querySelector('.flood'), b = f.getBoundingClientRect();
+    return { tone: f.getAttribute('data-field') || '', ground: Object.keys(inks).filter(t => inks[t] === cs.backgroundColor).join(), left: pool ? pool.children.length : 0, ink: cs.color, wide: Math.round(b.width) - document.documentElement.clientWidth, high: Math.round(b.height) }; })()`;
+  await desk(1280);
+  for (const [file, field, line] of [['index.html', '#try', '#pad > div'], ['guide.html', '#feel .field', '#feel .try'], ['specimen.html', '#reader', '#net-in'], ['words.html', '#walk', '#way']]) {
+    await open(file, 2800);
+    await page(`(() => { document.querySelector(${JSON.stringify(field)}).scrollIntoView({ block: 'center' }); return true; })()`);
+    const seen = {};
+    for (const [name, text] of [['plain', 'the table is made of wood'], ['joy', 'I am so happy to see you'], ['sarcasm', 'oh great, another meeting'], ['after', 'the table is made of wood']]) {
+      await page(`(() => { const p = document.querySelector(${JSON.stringify(line)}).closest('[contenteditable]'); p.focus(); if (p.id === 'pad') { p.innerHTML = '<div><br></div>'; } else { p.textContent = ''; } return true; })()`);
+      await caret(line);
+      await type(text, 12);
+      await sleep(2600);
+      seen[name] = await page(FIELD(field));
+    }
+    flooded[file] = seen;
+  }
+  const dry = Object.keys(flooded).filter(f => { const o = flooded[f]; return !(o.joy.tone === 'joy' && o.joy.ground === 'joy' && o.sarcasm.tone === 'sarcasm' && o.sarcasm.ground === 'sarcasm' && !o.plain.tone && !o.plain.ground && !o.after.tone && !o.after.ground &&
+    o.joy.ink !== o.plain.ink && o.after.ink === o.plain.ink && Object.values(o).every(x => x.left === 0 && x.wide === 0) && o.joy.high === o.plain.high && o.after.high === o.plain.high); });
+  check('a field takes the tone of its line whole, from one side of the window to the other, turns to the next, and dries; its ink turns with it and its height stays',
+    dry.length === 0 && thrown.length === 0, dry.length ? dry.map(f => f + ' ' + JSON.stringify(flooded[f])).join('; ').slice(0, 900) : 'on the website, the guide, the map and the specimen: joy, sarcasm, none');
+  // The network hangs from the words it reads: over each of its marks stands the word of that mark, on every page that has it.
+  const hung = {};
+  for (const [file, line, host, w, beside] of [['index.html', '#pad > div', '#fig', 1280], ['guide.html', '#feel .try', '#netview', 1280, true], ['index.html', '#pad > div', '#fig', 768], ['index.html', '#pad > div', '#fig', 390], ['guide.html', '#feel .try', '#netview', 1120], ['specimen.html', '#net-in', '#net-fig', 1280]]) {
+    await desk(w);
+    await open(file, 2600);
+    await page(`(() => { document.querySelector(${JSON.stringify(line)}).scrollIntoView({ block: 'center' }); const p = document.querySelector(${JSON.stringify(line)}).closest('[contenteditable]'); p.focus(); if (p.id === 'pad') { p.innerHTML = '<div><br></div>'; } else { p.textContent = ''; } return true; })()`);
+    await caret(line);
+    await type('oh great, another meeting', 15);
+    await sleep(1500);
+    if (beside) { await page(`document.getElementById('net-btn').click()`); await sleep(1200); }      // (and with the network's panel at the side, which narrows the page)
+    hung[file + ' ' + w] = await page(`(() => { const l = document.querySelector(${JSON.stringify(line)}), t = document.createTreeWalker(l, NodeFilter.SHOW_TEXT), words = []; let n;
+      while ((n = t.nextNode())) { const find = /\\S+/g; let m; while ((m = find.exec(n.nodeValue))) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); const b = r.getBoundingClientRect(); words.push([m[0], b.left, b.right, b.bottom]); } }
+      const marks = [...document.querySelectorAll(${JSON.stringify(host)} + ' .mark')].filter(e => Number(e.getAttribute('opacity')) > 0).map(e => e.getBoundingClientRect()).filter(b => b.width > 0).map(b => [b.left, b.right, b.top]);
+      // (and no name in the figure runs into another, or into its number)
+      const texts = [...document.querySelectorAll(${JSON.stringify(host)} + ' text')].filter(e => Number(e.getAttribute('opacity') || 1) > 0 && e.textContent.trim()).map(e => e.getBoundingClientRect());
+      const runs = texts.filter((a, i) => texts.some((b, k) => k > i && a.right > b.left + 1 && b.right > a.left + 1 && a.bottom > b.top + 4 && b.bottom > a.top + 4)).length;
+      return { runs, words: words.length, marks: marks.length, off: words.length === marks.length ? Math.round(Math.max(...words.map((x, i) => Math.max(Math.abs(x[1] - marks[i][0]), Math.abs(x[2] - marks[i][1]))))) : -1, under: marks.length ? Math.round(marks[0][2] - words[0][3]) : -99 }; })()`);
+  }
+  const loose = Object.keys(hung).filter(k => { const h = hung[k]; return h.runs || h.words !== 4 || h.marks !== 4 || h.off < 0 || h.off > 8 || h.under < -30 || h.under > 40; });
+  check('the network hangs from the words it reads: a mark under each word, as wide as the word, and no name in it runs into another', loose.length === 0 && thrown.length === 0,
+    (loose.length ? loose : Object.keys(hung)).map(k => k + ' px: ' + hung[k].marks + ' marks for ' + hung[k].words + ' words, off by ' + hung[k].off + ' px at most' + (hung[k].runs ? ', ' + hung[k].runs + ' names run into another' : '')).join('; '));
+  // The drawing can be read at a glance: few wires, the path to the strongest tone in broad ribbons that end at it, no lettering
+  // under 13 px, a sentence that names the tone; and of a line longer than twelve words, the words that made it read as it does.
+  const drawnNet = {};
+  for (const [name, file, line, host, w, said] of [['website', 'index.html', '#pad > div', '#fig', 1280, 'oh great, another meeting'], ['website on a phone', 'index.html', '#pad > div', '#fig', 390, 'oh great, another meeting'],
+    ['website, a long line', 'index.html', '#pad > div', '#fig', 1280, 'I was so happy to hear from you yesterday but now the whole plan is ruined and I am furious about it'],
+    ['panel', 'notes.html', '#ed > div:last-child', '.netpanel', 1440, ' oh great, another meeting'], ['panel on a phone', 'notes.html', '#ed > div:last-child', '.netpanel', 390, ' oh great, another meeting'], ['example 5', 'examples/05-network.html', '', '#figure', 1280, '']]) {
+    await desk(w, w < 600 ? 844 : undefined);
+    await open(file, 2600);
+    if (host === '.netpanel') { await page(`(() => { const p = document.querySelector('.netpanel'); if (!p.classList.contains('open')) { document.getElementById('net-btn').click(); } return true; })()`); await sleep(700); }
+    if (line) {
+      await page(`(() => { const p = document.querySelector(${JSON.stringify(line)}).closest('[contenteditable]'); p.focus(); if (p.id === 'pad') { p.innerHTML = '<div><br></div>'; } else { document.querySelector(${JSON.stringify(line)}).textContent = 'so'; } return true; })()`);
+      await caret(line);
+      await type(said, 15);
+    }
+    await sleep(1500);
+    drawnNet[name] = await page(`(() => { const h = document.querySelector(${JSON.stringify(host)}), svg = h.querySelector('svg'), wires = [...h.querySelectorAll('.wire')], wide = wires.filter(e => e.classList.contains('lead')).map(e => Number(e.getAttribute('stroke-width'))),
+      top = [...h.querySelectorAll('text.name.top, text.top')].map(e => e.textContent).filter(t => /^(joy|calm|anger|sadness|fear|urgency|sarcasm)$/.test(t)), box = svg.viewBox.baseVal, scale = svg.getBoundingClientRect().width / box.width;
+      const tab = [...h.querySelectorAll('.tab')].filter(e => Number(e.getAttribute('opacity')) > 0).map(e => e.getBoundingClientRect())[0], ends = [...h.querySelectorAll('.wire.lead')].map(e => e.getPointAtLength(e.getTotalLength())).map(q => { const r = svg.getBoundingClientRect(); return [r.left + q.x * scale, r.top + q.y * scale]; });
+      return { wires: wires.length, broad: Math.max(0, ...wide), top: [...new Set(top)].join(' '), key: h.querySelector('.nf-key').textContent, small: Math.min(...[...h.querySelectorAll('text, .nf-key, .nf-say, .nf-line')].filter(e => e.textContent.trim()).map(e => parseFloat(getComputedStyle(e).fontSize) * (e.closest('svg') ? scale : 1))),
+        arrive: tab ? ends.filter(q => q[0] > tab.left - 24 && q[0] < tab.right + 24 && q[1] > tab.top - 160 && q[1] < tab.bottom + 24).length : 0, names: [...h.querySelectorAll('text')].filter(e => Number(e.getAttribute('opacity') || 1) > 0).map(e => e.textContent) }; })()`);
+  }
+  const unread = Object.keys(drawnNet).filter(k => { const d = drawnNet[k], tone = k.includes('long') ? 'anger' : 'sarcasm'; return d.wires > 45 || d.wires < 6 || d.broad < (k.includes('panel') ? 4 : 5) || d.top !== tone || !d.key.includes('to ' + tone) || d.small < 12.9 || d.arrive < 2 || (k.includes('long') && !(d.names.includes('furious') && d.names.includes('ruined'))); });
+  check('the network shows what made the line read as it does: broad ribbons that end at the strongest tone, few wires, no small lettering; of a long line, the words that count most',
+    unread.length === 0 && thrown.length === 0, unread.length ? unread.map(k => k + ' ' + JSON.stringify(drawnNet[k])).join('; ').slice(0, 1200) : Object.keys(drawnNet).map(k => k + ': ' + drawnNet[k].wires + ' wires, the widest ' + drawnNet[k].broad.toFixed(1) + ' px').join('; '));
+  // On a wide window the network stands at the side of the page, which makes room for it: nothing of the page is under it.  Its
+  // button says whether it is open, it comes back as it was left, and on a phone it is a sheet over the foot of the window.
+  const docked = {};
+  for (const file of ['notes.html', 'guide.html', 'specimen.html']) {
+    await desk(1440);
+    await open(file, 2600);
+    await page(`(() => { try { localStorage.removeItem('hunch-net-panel'); } catch (e) {} return true; })()`);
+    const PANEL = `(() => { const p = document.querySelector('.netpanel'), b = p ? p.getBoundingClientRect() : null, on = !!p && p.classList.contains('open') && getComputedStyle(p).visibility !== 'hidden', btn = document.getElementById('net-btn');
+      const under = !on ? 0 : [...document.querySelectorAll('.top a, .top button, main h2, main p, #ed, #pad, .field, .status button')].filter(e => { const r = e.getBoundingClientRect(); return r.width && getComputedStyle(e).visibility !== 'hidden' && r.right > b.left + 1; }).length;
+      return { on, said: btn.getAttribute('aria-expanded'), left: on ? Math.round(b.left) : -1, wide: on ? Math.round(b.width) : 0, high: on ? Math.round(b.height) : 0, right: on ? Math.round(innerWidth - b.right) : -1, foot: on ? Math.round(innerHeight - b.bottom) : -1, under, room: document.documentElement.hasAttribute('data-net-dock'), sideways: document.documentElement.scrollWidth - innerWidth }; })()`;
+    const first = await page(PANEL);
+    if (!first.on) { await page(`document.getElementById('net-btn').click()`); await sleep(900); }
+    const open1 = await page(PANEL);
+    await page(`document.getElementById('net-btn').click()`); await sleep(900);
+    const shut1 = await page(PANEL);
+    await page(`document.getElementById('net-btn').click()`); await sleep(400);
+    await open(file, 2600);
+    const again = await page(PANEL);
+    await page(`(() => { try { localStorage.removeItem('hunch-net-panel'); } catch (e) {} return true; })()`);
+    await desk(390, 844);
+    await open(file, 2200);
+    let phone = await page(PANEL);
+    const first390 = phone.on;
+    if (!phone.on) { await page(`document.getElementById('net-btn').click()`); await sleep(900); phone = await page(PANEL); }
+    await page(`(() => { try { localStorage.removeItem('hunch-net-panel'); } catch (e) {} return true; })()`);
+    const side = o => o.on && o.said === 'true' && o.room && o.right === 0 && o.high === 900 && o.wide > 300 && o.wide < 420 && o.under === 0 && o.sideways <= 0;
+    docked[file] = { ok: side(open1) && !shut1.on && shut1.said === 'false' && !shut1.room && side(again) && !first390 && phone.on && !phone.room && phone.wide === 390 && phone.foot === 0 && phone.high < 844 * 0.62 && phone.sideways <= 0, got: { open1, shut1, again, first390, phone } };
+  }
+  const adrift = Object.keys(docked).filter(f => !docked[f].ok);
+  check('the network stands at the side of a wide page, which makes room for it, and is a sheet on a phone; its button says so, and it comes back as it was left',
+    adrift.length === 0 && thrown.length === 0, adrift.length ? adrift.map(f => f + ' ' + JSON.stringify(docked[f].got)).join('; ').slice(0, 1200) : Object.keys(docked).map(f => f.replace('.html', '') + ' ' + docked[f].got.open1.wide + ' px').join(', '));
+  // ---- the network to play with, and the map of the words -------------------------------------------
+  // A press on a word lifts it out: it leaves a hole of its own width, the line reads as it does without the word, and "Put it
+  // back" brings the line back letter for letter.  Pointing at a word says beforehand what the press will do.
+  const PLAY = [['index.html', '#pad > div', '#fig', '#try'], ['guide.html', '#feel .try', '#netview', '#feel .field'], ['specimen.html', '#net-in', '#net-fig', '#reader']];
+  const WRITE = (line, text) => `(() => { const l = document.querySelector(${JSON.stringify(line)}), p = l.closest('[contenteditable]'); p.focus(); if (p.id === 'pad') { p.innerHTML = '<div></div>'; p.firstChild.textContent = ${JSON.stringify(text)}; } else { p.textContent = ${JSON.stringify(text)}; } p.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`;
+  const READ = text => `(() => { const net = window.Hunch.net, s = net.sums(${JSON.stringify(text)}), t = (net.fromFont(s) || net.tones(s)).slice(0, 7), k = t.indexOf(Math.max(...t)); return { tone: ['joy', 'calm', 'anger', 'sadness', 'fear', 'urgency', 'sarcasm'][k], at: Math.round(100 * t[k]) }; })()`;
+  const FIGURE = (line, host) => `(() => { const l = document.querySelector(${JSON.stringify(line)}), h = document.querySelector(${JSON.stringify(host)}); return { text: l.textContent.replace(/\\u00a0/g, ' '), says: h.querySelector('.nf-key').textContent.replace(/\\s+/g, ' ').trim(), lifted: [...document.querySelectorAll('.lifted')].map(e => e.textContent).join(), off: h.querySelectorAll('.wire').length ? [...h.querySelectorAll('g.off')].length : 0, words: [...h.querySelectorAll('.nf-word')].filter(e => !e.hidden && e.getBoundingClientRect().width > 0).length, undo: !!h.querySelector('.nf-undo') }; })()`;
+  const lifts = {}, pushes = {};
+  await desk(1280);
+  await open('index.html', 2800);                                    // (the font read by hunch.js, which the specimen does without)
+  const withIt = await page(READ('I am so happy to see you')), without = await page(READ('I am so to see you')), unpushed = await page(READ('the meeting is at noon'));
+  for (const [file, line, host, field] of PLAY) {
+    await open(file, 2800);
+    await page(`(() => { document.documentElement.style.scrollBehavior = 'auto'; document.querySelector(${JSON.stringify(field)}).scrollIntoView({ block: 'start' }); return true; })()`);
+    await page(WRITE(line, 'I am so happy to see you')); await sleep(1500);
+    const before = await page(FIGURE(line, host));
+    const at = await page(`(() => { const b = document.querySelectorAll(${JSON.stringify(host + ' .nf-word')})[3].getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; })()`);
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at[0], y: at[1] }); await sleep(500);
+    const pointed = await page(FIGURE(line, host));
+    for (const type_ of ['mousePressed', 'mouseReleased']) { await send('Input.dispatchMouseEvent', { type: type_, x: at[0], y: at[1], button: 'left', clickCount: 1 }); }
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 4, y: 4 }); await sleep(1400);
+    const outNow = await page(FIGURE(line, host));
+    await page(`(() => { const u = document.querySelector(${JSON.stringify(host + ' .nf-undo')}); if (u) { u.click(); } return true; })()`); await sleep(1500);
+    const put = await page(FIGURE(line, host));
+    lifts[file] = { ok: before.words === 7 && !before.lifted && pointed.off > 0 && pointed.says.includes('happy') && pointed.says.includes(String(without.at)) && outNow.text === 'I am so       to see you' && outNow.lifted === 'happy' &&
+      outNow.says.includes('read as ' + withIt.tone + ', ' + withIt.at) && outNow.says.includes('reads as ' + without.tone + ', ' + without.at) && outNow.undo && put.text === 'I am so happy to see you' && !put.lifted, got: { before, pointed, outNow, put } };
+  }
+  const heavy = Object.keys(lifts).filter(f => !lifts[f].ok);
+  check('a press on a word of the network lifts it out of the line, which then reads as it does without the word; "Put it back" brings it back, and pointing says what a press will do',
+    heavy.length === 0 && thrown.length === 0, heavy.length ? heavy.map(f => f + ' ' + JSON.stringify(lifts[f].got)).join('; ').slice(0, 1500) : lifts['index.html'].got.outNow.says);
+  // A lifted word is not lost: it stays over its hole while the line is written on, before it or behind it, and while another
+  // line is; and it comes back where the hole is by then.
+  await open('index.html', 2800);
+  const kept = await page(`(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), pad = document.getElementById('pad'), all = () => [...pad.children].map(d => d.textContent.replace(/\\u00a0/g, ' ')), got = [];
+    const put = (d, k) => { const r = document.createRange(), s = getSelection(); r.setStart(d.firstChild, k); r.collapse(true); s.removeAllRanges(); s.addRange(r); }, up = () => document.querySelectorAll('.lifted').length;
+    pad.focus(); pad.innerHTML = '<div>I am so happy to see you</div><div>the table is made of wood</div>'; put(pad.firstChild, 24); pad.dispatchEvent(new Event('input', { bubbles: true })); await wait(1200);
+    document.querySelectorAll('#fig .nf-word')[3].click(); await wait(700); got.push(all()[0], up());
+    put(pad.firstChild, 2); document.execCommand('insertText', false, 'really '); await wait(500);
+    put(pad.lastChild, 25); document.execCommand('insertText', false, ' too'); await wait(700); got.push(all().join('|'), up());
+    const b = document.querySelector('.lifted'); if (b) { b.click(); await wait(700); } got.push(all().join('|'), up()); return got; })()`);
+  check('a lifted word stays with its line, whatever is written around it or in another line, and comes back where its hole is by then', thrown.length === 0 &&
+    JSON.stringify(kept) === JSON.stringify(['I am so       to see you', 1, 'I really am so       to see you|the table is made of wood too', 1, 'I really am so happy to see you|the table is made of wood too', 0]), JSON.stringify(kept));
+  // A press on a tone writes the line nearer to it, key by key, with words the font itself was asked about.
+  for (const [file, line, host, field] of PLAY) {
+    await open(file, 2800);
+    await page(`(() => { document.documentElement.style.scrollBehavior = 'auto'; document.querySelector(${JSON.stringify(field)}).scrollIntoView({ block: 'start' }); return true; })()`);
+    await page(WRITE(line, 'the meeting is at noon')); await sleep(1500);
+    await page(`(() => { document.querySelectorAll(${JSON.stringify(host + ' .nf-tone')})[6].click(); return true; })()`);
+    let pushed = {};
+    for (let i = 0; i < 40; i++) { await sleep(300); pushed = await page(FIGURE(line, host)); if (pushed.undo) { break; } }
+    await page(`(() => { const u = document.querySelector(${JSON.stringify(host + ' .nf-undo')}); if (u) { u.click(); } return true; })()`);
+    let put = {};
+    for (let i = 0; i < 20; i++) { await sleep(300); put = await page(FIGURE(line, host)); if (put.text === 'the meeting is at noon') { break; } }
+    pushes[file] = { pushed, put };
+  }
+  await open('index.html', 2800);
+  for (const o of Object.values(pushes)) { o.now = await page(READ(o.pushed.text)); }
+  const unmoved = Object.keys(pushes).filter(f => { const o = pushes[f]; return !(unpushed.tone !== 'sarcasm' && o.now.tone === 'sarcasm' && o.now.at >= 50 && /^To sarcasm: /.test(o.pushed.says) && o.put.text === 'the meeting is at noon'); });
+  check('a press on a tone writes the line towards it, by changes the font itself has read, and "Put it back" brings the line back', unmoved.length === 0 && thrown.length === 0,
+    unmoved.length ? unmoved.map(f => f + ' ' + JSON.stringify(pushes[f])).join('; ').slice(0, 1500) : '"' + pushes['index.html'].pushed.text + '", sarcasm ' + pushes['index.html'].now.at);
+  // Under the tones the line can be gone back over key by key, with the mouse or the arrow keys; Escape is the present again.
+  await open('index.html', 2800);
+  await page(`(() => { document.documentElement.style.scrollBehavior = 'auto'; document.querySelector('#fig').scrollIntoView({ block: 'center' }); const p = document.getElementById('pad'); p.focus(); p.innerHTML = '<div><br></div>'; return true; })()`);
+  await caret('#pad > div');
+  await type('oh great, another meeting', 30); await sleep(1200);
+  const NOW = `(() => { const s = document.querySelector('#fig [role=slider]'); return { at: s.getAttribute('aria-valuetext') || s.getAttribute('aria-valuenow'), says: document.querySelector('#fig .nf-key').textContent.replace(/\\s+/g, ' ').trim(), line: document.querySelector('#pad > div').textContent.replace(/\\u00a0/g, ' ') }; })()`;
+  const present = await page(NOW);
+  await page(`(() => { document.querySelector('#fig [role=slider]').focus(); return true; })()`);
+  for (let i = 0; i < 12; i++) { await key('ArrowLeft', 37); }
+  await sleep(500);
+  const past = await page(NOW);
+  await key('Escape', 27); await sleep(500);
+  const again = await page(NOW);
+  check('the figure goes back key by key with the arrow keys, showing the line as it stood, and Escape returns to the present', past.at !== present.at && past.says !== present.says && again.says === present.says && [present, past, again].every(o => o.line === present.line) && thrown.length === 0,
+    JSON.stringify({ present: present.says, past: past.says, again: again.says }).slice(0, 500));
+  // The map of the words.  A word stands where the font itself puts it: its tone and how strong are the font's own reading of the
+  // word alone; the line's walk has a leg to every word and ends at the tone the font reads in the line.
+  await open('words.html', 3000);
+  const mapRead = await page(`(() => { const net = window.Hunch.net, map = window.HunchWords, N = ['joy', 'calm', 'anger', 'sadness', 'fear', 'urgency', 'sarcasm']; let wrong = [], n = 0;
+    for (let i = 0; i < map.length; i += 29) { const w = map.at(i), s = net.sums(w.word), t = (net.fromFont(s) || net.tones(s)).slice(0, 7), top = Math.max(...t); n++;
+      if (Math.abs(top - w.how) > 0.035 || (top > 0.14 && N[t.indexOf(top)] !== w.tone && t[N.indexOf(w.tone)] < top - 0.035)) { wrong.push(w.word + ' ' + w.tone + ' ' + w.how.toFixed(2) + ' for ' + top.toFixed(2)); } }
+    return { n, all: map.length, wrong }; })()`);
+  check('on the map every word has the tone the font itself reads in it', mapRead.all > 7000 && mapRead.wrong.length <= mapRead.n * 0.01 && thrown.length === 0, mapRead.n + ' of ' + mapRead.all + ' words read again, ' + mapRead.wrong.length + ' different' + (mapRead.wrong.length ? ': ' + mapRead.wrong.slice(0, 12).join(', ') : ''));
+  const walks = {};
+  for (const [w, h] of [[1440, 900], [1024, 768], [390, 844]]) {
+    await desk(w, h);
+    await open('words.html', 2600);
+    await page(WRITE('#way', 'I love waiting in line for hours')); await sleep(2200);
+    walks[w] = await page(`(() => { const at = e => e.getBoundingClientRect(), hit = (a, b, by) => a.left < b.right - by && a.right > b.left + by && a.top < b.bottom - by && a.bottom > b.top + by, disc = at(document.getElementById('disc'));
+      const poles = [...document.querySelectorAll('.pole')], names = [...document.querySelectorAll('.names text:not(.under)')].map(at), steps = [...document.querySelectorAll('.steps text')], says = [...document.querySelectorAll('.map .says')].map(at), end = at(document.querySelector('.steps circle.now'));
+      const near = poles.map(p => [p.textContent, Math.hypot(at(p).left + at(p).width / 2 - end.left - end.width / 2, at(p).top + at(p).height / 2 - end.top - end.height / 2)]).sort((a, b) => a[1] - b[1])[0][0];
+      return { legs: document.querySelectorAll('.steps .leg').length, said: steps.map(e => e.textContent).join(' '), near, told: document.getElementById('told').textContent, names: names.length,
+        over: names.filter((a, i) => names.some((b, k) => k > i && hit(a, b, 3)) || poles.some(p => hit(a, at(p), 2)) || says.some(b => hit(a, b, 2))).length + poles.filter(p => says.some(b => hit(at(p), b, 2))).length,
+        out: names.concat(poles.map(at), steps.map(at)).filter(b => b.left < 0 || b.right > innerWidth || b.top < disc.top - 2 || b.bottom > disc.bottom + 2).length, sideways: document.documentElement.scrollWidth - innerWidth }; })()`);
+  }
+  await desk(1440);
+  await open('words.html', 2600);
+  await page(WRITE('#way', 'the news is')); await sleep(1200);
+  const spotAt = await page(`(() => { const w = window.HunchWords.find('devastated'), b = document.getElementById('stars').getBoundingClientRect(); return [b.left + w.x, b.top + w.y]; })()`);
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: spotAt[0], y: spotAt[1] }); await sleep(400);
+  const lens = await page(`(document.querySelector('.near .one') || { textContent: '' }).textContent`);
+  for (const type_ of ['mousePressed', 'mouseReleased']) { await send('Input.dispatchMouseEvent', { type: type_, x: spotAt[0], y: spotAt[1], button: 'left', clickCount: 1 }); }
+  await sleep(900);
+  const added = await page(`({ line: document.getElementById('way').textContent, legs: document.querySelectorAll('.steps .leg').length })`);
+  await page(`(() => { document.querySelectorAll('.pole')[0].click(); return true; })()`); await sleep(400);
+  const joyOnly = await page(`({ pressed: [...document.querySelectorAll('.pole')].filter(p => p.getAttribute('aria-pressed') === 'true').map(p => p.textContent).join(), told: document.getElementById('told').textContent, inks: new Set([...document.querySelectorAll('.names text')].map(e => e.style.fill)).size })`);
+  const strayed = Object.keys(walks).filter(w => { const o = walks[w]; return o.legs !== 7 || o.said !== 'I love waiting in line for hours' || !(o.near === 'sarcasm' || (w === '390' && o.near === 'anger')) || !/It ends at sarcasm, \d+\.$/.test(o.told) || o.names < 12 || o.over || o.out || o.sideways > 0; });
+  check('on the map a line is a walk, a leg to each word, that ends at the tone it reads as; a press on a word adds it, a press on a tone shows its words; and no name stands on another, or outside',
+    strayed.length === 0 && lens === 'devastated' && added.line === 'the news is devastated' && added.legs === 4 && joyOnly.pressed === 'joy' && /^[\d,]+ words pull/.test(joyOnly.told) && joyOnly.inks === 1 && thrown.length === 0,
+    strayed.length ? strayed.map(w => w + ' px ' + JSON.stringify(walks[w])).join('; ').slice(0, 1200) : Object.keys(walks).map(w => w + ' px: ' + walks[w].names + ' names').join(', ') + '; ' + JSON.stringify({ lens, added, joyOnly }).slice(0, 300));
+  // The strip of chapters: every link leads to its chapter, the one in sight is marked, and on a phone it names it and steps on.
+  const strips = {};
+  for (const [file, count] of [['guide.html', 10], ['specimen.html', 11]]) {
+    await desk(1440);
+    await open(file, 2400);
+    const wide = await page(`(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), links = [...document.querySelectorAll('#toc ol a')], got = [];
+      document.documentElement.style.scrollBehavior = 'auto';
+      for (const a of links) { a.click(); await wait(250); const part = document.getElementById(a.getAttribute('href').slice(1)), top = part.getBoundingClientRect().top; got.push([a.textContent, a.getAttribute('aria-current') === 'true' && links.filter(x => x.hasAttribute('aria-current')).length === 1, Math.round(top)]); }
+      const strip = document.getElementById('toc').getBoundingClientRect(), rows = new Set(links.map(a => Math.round(a.getBoundingClientRect().top))).size;
+      return { got, rows, stays: Math.round(strip.top), cut: links.filter(a => a.scrollWidth > a.clientWidth + 1 || a.getBoundingClientRect().right > innerWidth).length }; })()`);
+    await desk(390, 844);
+    await open(file, 2200);
+    await page(`(() => { document.documentElement.style.scrollBehavior = 'auto'; document.querySelector('#toc ol a').click(); return true; })()`);
+    await sleep(500);
+    const NAMED = `[...document.querySelectorAll('#toc li')].filter(e => e.getBoundingClientRect().width > 0).map(e => getComputedStyle(e.firstChild, '::before').content + e.textContent).join()`;
+    const one = await page(NAMED);
+    await press('#toc .on'); await sleep(1200);
+    const two = await page(NAMED);
+    await press('#toc .back'); await sleep(1200);
+    const back = await page(NAMED);
+    strips[file] = { ok: wide.got.length === count && wide.got.every(g => g[1] && g[2] > -40 && g[2] < 360) && wide.rows === 1 && wide.stays === 0 && wide.cut === 0 && one !== two && back === one && !/,/.test(one) && !/,/.test(two), got: { wide, one, two, back } };
+  }
+  const lostStrips = Object.keys(strips).filter(f => !strips[f].ok);
+  check('the strip of chapters leads to each chapter and marks the one in sight; on a phone it names that one and steps to the next and back',
+    lostStrips.length === 0 && thrown.length === 0, lostStrips.length ? lostStrips.map(f => f + ' ' + JSON.stringify(strips[f].got)).join('; ').slice(0, 1200) : Object.keys(strips).map(f => f.replace('.html', '') + ': ' + strips[f].got.wide.got.length + ' chapters, "' + strips[f].got.two + '"').join('; '));
+  // Hunch Notes: at the edge of the page a bar with a band for every line, in the colour of its tone; a press on a band goes to its line.
+  await desk(1280);
+  await open('notes.html', 2600);
+  await page(`(() => { const ed = document.getElementById('ed'); ed.focus(); let h = ''; for (let i = 0; i < 24; i++) { h += '<div>' + ['I am so happy to see you', 'the table is made of wood', 'oh great, another meeting'][i % 3] + '</div>'; } ed.innerHTML = h; ed.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
+  await sleep(2500);
+  const bar = await page(`(() => { const ed = document.getElementById('ed'), map = document.getElementById('map'), lines = [...ed.children], bands = [...map.children], bg = e => getComputedStyle(e).backgroundColor;
+    return { lines: lines.length, bands: bands.length, alike: bands.every((b, i) => bg(b) === getComputedStyle(lines[i], '::before').backgroundColor), kinds: new Set(bands.map(bg)).size, tones: [0, 1, 2].map(i => bands[i] ? bands[i].getAttribute('data-tone') || '' : '?').join() }; })()`);
+  await press('#map i:nth-child(20)');
+  const barTo = await page(`(() => { const ed = document.getElementById('ed'); let n = getSelection().anchorNode; while (n && n.parentNode !== ed) { n = n.parentNode; } const b = n ? n.getBoundingClientRect() : null; return { line: [...ed.children].indexOf(n), seen: !!b && b.top >= 0 && b.bottom <= innerHeight }; })()`);
+  check('Hunch Notes shows the whole note as a bar of its tones, a band to a line, and a press on a band goes to that line',
+    bar.lines === 24 && bar.bands === 24 && bar.alike && bar.kinds === 3 && bar.tones === 'joy,,sarcasm' && barTo.line === 19 && barTo.seen && thrown.length === 0, JSON.stringify(bar) + ', pressed the 20th: ' + JSON.stringify(barTo));
+  // The check page says its answer in one line, on a field in the colour of the answer; and says so when the sums do not agree.
+  await open('net-check.html', 500);
+  await verdict();
+  const answer = await page(`({ says: document.getElementById('h-out').textContent, field: document.getElementById('field').getAttribute('data-field'), told: !!document.querySelector('#field [role=status], #field [aria-live], #h-out[aria-live], #h-out[role=status]') })`);
+  check('the check page says its answer in one line, on a field in the colour of the answer', answer.says === 'It does.' && answer.field === 'calm' && answer.told && thrown.length === 0, JSON.stringify(answer));
+
   // ---- a reply the font cannot draw: the script draws it -------------------------------------------
   // A question split over two rows is no question to the font, which is handed a row at a time.  The
   // script reads the line whole: it writes the reply after the line, takes it away at the next key,
   // and adds nothing to a line the font can answer itself.
+  await send('Emulation.setDeviceMetricsOverride', { width: 1200, height: 900, deviceScaleFactor: 1, mobile: false });
   await open('index.html', 3000);
   await write('well then, tell me this: what is the capital of Peru?');
   const split = await page(`(() => { const p = document.getElementById('pad'), l = p.firstElementChild, r = document.createRange(); r.selectNodeContents(l);

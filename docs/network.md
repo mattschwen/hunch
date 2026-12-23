@@ -371,11 +371,42 @@ the mildest: half weight or a quarter, no urgency, students taught line by line.
 
 ## Watching it
 
-The demo page draws the network in a section of its own, and again in a small
-card in the corner of the window that follows the line you are typing (the button reads "Watch the
-network"; the card can be dragged by its heading). Hunch Notes has the same card. Wires, units and
-bars ease to their new values, and a dot runs along each wire that a newly typed word has just
-fed. An arc joins a word to the earlier word that changes how it is weighed. Under the seven tones
-stand the two readings, worry and contrast, in the ink's own colour. The drawing is
-`src/netfig.js`; it reads everything it shows off the font, the arcs included: it compares what a
+The home page, the guide and the specimen hang the network from the line itself: under each word stands
+a mark as wide as the word, and from the marks the path to the strongest tone runs through the twelve
+hidden sums. On the guide, the specimen and in Hunch Notes, "Network" also opens it at the right edge of
+the window, or at the foot of a phone, for the line you are writing.
+
+How to read it:
+
+- **A wide ribbon** is a share. From a sum to the tone it is as wide as that sum's part in the tone, and
+  from a word to a sum as wide as the word's part in the sum. The thicker the mark under a word, the more
+  the word counts.
+- **A dashed line** pulls away from the strongest tone. A thin one feeds another tone, or is a word's
+  strongest wire off the path. All other wires are left out: a line of twelve
+  words has about 250.
+- **A disc** is a sum above nothing, a ring one below it; the fuller, the stronger.
+- **An arrow** from one word to a later one says that the second is weighed by the first.
+- **The graphs** show the last 40 keys. Worry and contrast are read too, but no letter is drawn by them.
+
+You can also play it, on the home page, the guide and the specimen:
+
+- **Lift a word out.** Point at a word's mark and only its ribbons stay, with what the line would read as
+  without it. Press the mark and the word leaves the line. It leaves a hole as wide as itself, and the font
+  reads the line as if the word were not there. Press it again, or "Put it back".
+- **Push the line to a tone.** Press a tone, and the page looks for the change that brings the line nearest
+  to it: another word in the place of one of yours, a way to begin or to end. It has the font read each
+  candidate, types the best one, goes on from there three times at most, and says what it changed and how
+  many it tried. "the meeting is at noon" becomes "oh great, the meeting is at noon".
+- **Go back.** Move along the graphs under the tones, with the mouse or the arrow keys, and the figure shows
+  the line as it stood at that key.
+
+**[Every word on one map](https://hunch-ebon.vercel.app/words.html)** shows the first layer whole: 7,800
+words, each placed by the seven tones the font reads in it as the first word of a line. The line you write is
+a walk over that map, placed by the same rule after each word. The places are worked out from
+`data/net/weights.json` when the pages are built (`tools/wordmap.py`), and the browser checks hold them to
+what the font says. Swear words are weighed too, and left off the map.
+
+Of a line longer than twelve words it draws the twelve that count most. Ribbons, sums and bars ease to
+their new values, and a dot runs along each ribbon that a newly typed word has just fed. The drawing is
+`src/netfig.js`; it reads everything it shows off the font, the arrows included: it compares what a
 word adds where it stands with what the same word adds on its own.

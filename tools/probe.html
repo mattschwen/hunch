@@ -130,6 +130,8 @@ iframe { display: block; border: 0; width: min(1200px, 100vw); height: 900px; }
   var pad = d.getElementById('pad');
   await guard('motion', async function () {
     pad.scrollIntoView({ block: 'center' });
+    pad.focus();                             // (until the pad is taken another line types itself over it)
+    replaceLine(w, pad, pad.lastElementChild, 'I am so happy to see you');
     await sleep(2500);
     var moving = await stepping(w, Array.prototype.slice.call(pad.children), 1500);
     check('lines in a mood move with the clock', moving > 0, moving + ' of ' + pad.children.length + ' lines stepped in 1.5 s');
@@ -138,6 +140,8 @@ iframe { display: block; border: 0; width: min(1200px, 100vw); height: 900px; }
   });
   await guard('typing', async function () {
     pad.focus();
+    replaceLine(w, pad, pad.lastElementChild, 'and');
+    await sleep(2600);                       // (the page is plain again before it takes a tone)
     select(w, pad.lastElementChild, true);
     var before = w.getComputedStyle(d.querySelector('.btn.go')).backgroundColor;
     await sleep(800);                        // (focusing the pad scrolls, and on a phone brings up the keyboard: not typing)
@@ -147,7 +151,7 @@ iframe { display: block; border: 0; width: min(1200px, 100vw); height: 900px; }
     await typeInto(w, ' I am so happy today, what a day this is', 60);
     var F = await counting;
     check('typing in the pad drops no frame', F.slow === 0, F.fps + ' frames a second, longest ' + F.worst + ' ms (' + F.at + ')');
-    await sleep(1500);
+    await sleep(3000);      // (the glow comes up when the drop has spread)
     var root = d.documentElement, h1 = w.getComputedStyle(d.querySelector('h1')).fontVariationSettings;    // the large line is drawn by the line's own network
     var after = w.getComputedStyle(d.querySelector('.btn.go')).backgroundColor;
     check('the whole page takes the tone of the line', root.getAttribute('data-tone') === 'joy' && most(w, '.aura .wash') > 0 && most(w, '.aura .glow') > 0 && after !== before && /"NNON" 1|"NJOY" 0\.[1-9]/.test(h1),
@@ -231,8 +235,8 @@ iframe { display: block; border: 0; width: min(1200px, 100vw); height: 900px; }
         var t = root.getAttribute('data-tone'), drop, p, link = null, ms = -1;
         if (!t || seen) { return; }
         drop = aura.querySelector('.wash.drop.spread'); p = pad.getBoundingClientRect();
-        Array.prototype.forEach.call(d.querySelectorAll('[style*="--wd"]'), function (e) {         // the part that waits longest and has a link in it
-          var a = e.querySelector('a'), v = a ? parseFloat(w.getComputedStyle(a).getPropertyValue('--wd')) : -1;
+        Array.prototype.forEach.call(d.querySelectorAll('[style*="--wd"]'), function (e) {         // the part that waits longest and has something on the paper that takes the tone (a field has its own)
+          var a = Array.prototype.filter.call(e.querySelectorAll('.lede b, .btn, button.plain, main p a'), function (x) { return !x.closest('.field'); })[0], v = a ? parseFloat(w.getComputedStyle(a).getPropertyValue('--wd')) : -1;
           if (v > ms) { ms = v; link = a; }
         });
         seen = { tone: t, drop: drop ? drop.getAttribute('data-m') : '', el: drop, x: drop ? Math.round(parseFloat(drop.style.getPropertyValue('--x'))) : -1, y: drop ? Math.round(parseFloat(drop.style.getPropertyValue('--y'))) : -1,
@@ -258,18 +262,43 @@ iframe { display: block; border: 0; width: min(1200px, 100vw); height: 900px; }
     } else {
       check('a new tone lands as a drop where the writing is and spreads; the page waits for its edge, and nothing is left of it after',
         !!a && a.drop === a.tone && inPad && a.waits > 0 && Math.abs(a.delay - a.wait) <= 2 && grown > a.size + 0.5 && grown < far && clean,
-        !a ? 'the page took no tone' : 'a drop of ' + (a.drop || 'nothing') + ' at ' + a.x + ', ' + a.y + ' (the pad: ' + a.pad.join(', ') + '); ' + a.waits + ' parts waiting, the longest ' + a.wait + ' ms, which a link in it takes as a delay of ' + a.delay +
+        !a ? 'the page took no tone' : 'a drop of ' + (a.drop || 'nothing') + ' at ' + a.x + ', ' + a.y + ' (the pad: ' + a.pad.join(', ') + '); ' + a.waits + ' parts waiting, the longest ' + a.wait + ' ms, which a thing in it takes as a delay of ' + a.delay +
           ' ms; the drop ' + a.size.toFixed(2) + ' times its size at first, ' + grown.toFixed(2) + ' after 0.4 s, of ' + far.toFixed(1) + '; after: ' + JSON.stringify(after));
       d.getElementById('still-all').click();
       var b = await lands();
       d.getElementById('still-all').click();
       check('stopped, the tone comes at once: no drop is laid and nothing waits', !!b && !!b.tone && !b.drop && b.waits === 0, b ? 'tone ' + b.tone + ', drop ' + (b.drop || 'none') + ', ' + b.waits + ' parts waiting' : 'the page took no tone');
     }
-    var link = d.querySelector('main a:not(.btn)'), ink = w.getComputedStyle(link).transitionTimingFunction, corner = w.getComputedStyle(d.querySelector('pre')).transitionTimingFunction;
+    // The field the line stands in (src/shell.js): the whole of it in the tone, from one side of the window to the
+    // other, its ink turned over, and no layer left on it.  And the network under it: a mark under each word, as wide.
+    await sleep(2200);
+    var stage = d.getElementById('try'), box = stage.getBoundingClientRect(), dye = d.createElement('i'), now = w.getComputedStyle(stage), ground = now.backgroundColor, letters = now.color;
+    dye.style.cssText = 'position:absolute;background:var(--m-joy);color:var(--mark-ink)';
+    d.body.appendChild(dye);
+    var wants = w.getComputedStyle(dye), tones = [wants.backgroundColor, wants.color], wide = d.documentElement.clientWidth;
+    check('the field of a line is flooded whole by its tone, and its ink turns over', ground === tones[0] && letters === tones[1] && Math.abs(box.left) < 1 && Math.abs(box.right - wide) < 1 && stage.querySelectorAll('.flood i').length === 0,
+      'ground ' + ground + ' of ' + tones[0] + ', ink ' + letters + ' of ' + tones[1] + ', from ' + Math.round(box.left) + ' to ' + Math.round(box.right) + ' of ' + wide + ' px, ' + stage.querySelectorAll('.flood i').length + ' layers left on it');
+    dye.remove();
+    var words = [], walk = d.createTreeWalker(pad.lastElementChild, 4), node, m, r, b;
+    while ((node = walk.nextNode())) {
+      for (var find = /\S+/g; (m = find.exec(node.nodeValue));) { r = d.createRange(); r.setStart(node, m.index); r.setEnd(node, m.index + m[0].length); b = r.getBoundingClientRect(); words.push([b.left, b.right]); }
+    }
+    var marks = Array.prototype.filter.call(d.querySelectorAll('#fig .mark'), function (e) { return Number(e.getAttribute('opacity')) > 0; }).map(function (e) { var b = e.getBoundingClientRect(); return [b.left, b.right]; }).filter(function (b) { return b[1] > b[0]; });
+    var off = words.length === marks.length ? Math.max.apply(null, words.map(function (x, i) { return Math.max(Math.abs(x[0] - marks[i][0]), Math.abs(x[1] - marks[i][1])); })) : -1;
+    check('the network hangs from the words: a mark under each, as wide as the word', words.length > 3 && off >= 0 && off <= 8, marks.length + ' marks for ' + words.length + ' words, off by ' + off.toFixed(1) + ' px at most');
+    // A word pressed in the network is lifted out of the line, and comes back.
+    var held = pad.lastElementChild.textContent, hit = d.querySelectorAll('#fig .nf-word')[words.length - 1], gone = '', told = '';
+    if (hit) { hit.click(); await sleep(900); }
+    gone = pad.lastElementChild.textContent; told = d.querySelector('#fig .nf-key').textContent;
+    var undo = d.querySelector('#fig .nf-undo'), up = d.querySelectorAll('.lifted').length;
+    if (undo) { undo.click(); await sleep(900); }
+    check('a word pressed in the network is lifted out of the line, and is put back', up === 1 && gone.length === held.length && gone !== held && /is out\./.test(told) && pad.lastElementChild.textContent === held && !d.querySelector('.lifted'),
+      '"' + held + '", then "' + gone + '", then "' + pad.lastElementChild.textContent + '"');
+    var link = d.querySelector('.lede b'), ink = w.getComputedStyle(link).transitionTimingFunction, corner = w.getComputedStyle(d.querySelector('pre')).transitionTimingFunction;
     var fade = w.getComputedStyle(aura.querySelector('.wash')).transitionTimingFunction, mixed = w.getComputedStyle(root).getPropertyValue('--w-joy').trim();
     check('colours arrive on the flowing curve, corners and the wash on the springs, and the inks mix in OKLab',
       /cubic-bezier\(0\.16, 1, 0\.3, 1\)/.test(ink) && (support.linearEasing ? /linear\(/.test(corner) && /linear\(/.test(fade) : /cubic-bezier\(0\.3, 1\.3, 0\.5, 1\)/.test(corner) && /cubic-bezier\(0\.22, 1, 0\.36, 1\)/.test(fade)) && /^color-mix\(in oklab/.test(mixed) && support.colorMix,
-      'a link: ' + ink.slice(0, 40) + '; a corner: ' + corner.slice(0, 28) + '; the wash: ' + fade.slice(0, 28) + '; linear() ' + (support.linearEasing ? 'known' : 'not known: the curves it falls back to') + '; joy is ' + mixed.slice(0, 26));
+      'words in the accent: ' + ink.slice(0, 40) + '; a corner: ' + corner.slice(0, 28) + '; the wash: ' + fade.slice(0, 28) + '; linear() ' + (support.linearEasing ? 'known' : 'not known: the curves it falls back to') + '; joy is ' + mixed.slice(0, 26));
     // From one tone straight to another a colour goes by way of the hues between, and not through
     // grey (src/follow.css): from sad to joy the button, a link and the line across the top are read
     // at every frame.  A straight line through OKLab keeps a tenth to a fifth of the colour at the
@@ -349,7 +378,7 @@ iframe { display: block; border: 0; width: min(1200px, 100vw); height: 900px; }
     var r = H.of(ed).reply().trim();
     check('notes: a line gets its reply', r === 'a font with a hunch.', '"' + r + '"');
     replaceLine(w, ed, ed.firstElementChild || ed, 'I am so happy to see you');
-    await sleep(1600);
+    await sleep(3200);
     var root = d.documentElement, h1 = w.getComputedStyle(d.querySelector('h1')).fontFeatureSettings;
     check('notes: the whole page takes the tone of the line', root.getAttribute('data-tone') === 'joy' && most(w, '.aura .wash') > 0 && most(w, '.aura .glow') > 0 && /ss1\d|ss20/.test(h1),
       'tone ' + root.getAttribute('data-tone') + ', wash ' + most(w, '.aura .wash') + ', glow ' + most(w, '.aura .glow') + ', name ' + h1.replace(/"/g, ''));
@@ -367,7 +396,7 @@ iframe { display: block; border: 0; width: min(1200px, 100vw); height: 900px; }
     check('specimen: lines in a mood move', moving > 0, moving + ' of ' + spad.querySelectorAll('.ln').length + ' lines stepped in 1.5 s');
     var ln = spad.querySelector('.ln');
     replaceLine(w, spad, ln, 'I am so happy to see you');
-    await sleep(1800);
+    await sleep(3200);
     var root = d.documentElement, mark = w.getComputedStyle(d.querySelector('.sheet')).getPropertyValue('--mark').trim(), word = w.getComputedStyle(d.querySelector('.wordmark')).fontFeatureSettings;
     check('specimen: the whole page takes the tone of the line', root.getAttribute('data-tone') === 'joy' && most(w, '.aura .wash') > 0 && most(w, '.aura .glow') > 0 && /ss1\d|ss20/.test(word) && (/ss02/.test(word) || (root.classList.contains('hunch-plain-glyphs') && /cv01/.test(word))),
       'tone ' + root.getAttribute('data-tone') + ', wash ' + most(w, '.aura .wash') + ', glow ' + most(w, '.aura .glow') + ', accent ' + mark + ', name ' + word.replace(/"/g, ''));
@@ -378,6 +407,22 @@ iframe { display: block; border: 0; width: min(1200px, 100vw); height: 900px; }
     var fl = spad.querySelector('.ln'), own = [], q;
     for (q = 1; q <= frown.split(' ').length; q++) { own.push(parseInt(fl.style.getPropertyValue('--n' + q) || '0', 10)); }
     check('specimen: a line with ":(" in it gets the sums the website reads for it', own.join(' ') === frown && /[1-9]/.test(frown), 'the specimen ' + own.join(' ') + '; the website ' + frown);
+  });
+
+  // ---- the map of the words ----
+  w = await load('/words.html', 3000); d = w.document;
+  await guard('the map of the words', async function () {
+    var way = d.getElementById('way'), wrong = [], read = 0, i, one, s, t, top;
+    way.focus();
+    way.textContent = 'I love waiting in line for hours';
+    way.dispatchEvent(new w.Event('input', { bubbles: true }));
+    await sleep(1800);
+    for (i = 0; i < w.HunchWords.length; i += 97) {
+      one = w.HunchWords.at(i); s = w.Hunch.net.sums(one.word); t = (w.Hunch.net.fromFont(s) || w.Hunch.net.tones(s)).slice(0, 7); top = Math.max.apply(null, t); read++;
+      if (Math.abs(top - one.how) > 0.035) { wrong.push(one.word); }
+    }
+    check('the map of the words has them as this browser reads them, and a line walks over it', w.HunchWords.length > 7000 && wrong.length <= 1 && d.querySelectorAll('.steps .leg').length === 7 && d.documentElement.getAttribute('data-tone') === 'sarcasm',
+      read + ' words read, ' + wrong.length + ' different' + (wrong.length ? ': ' + wrong.slice(0, 6).join(', ') : '') + '; ' + d.querySelectorAll('.steps .leg').length + ' legs; the page in ' + d.documentElement.getAttribute('data-tone'));
   });
 
   // ---- the network check ----

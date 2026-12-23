@@ -273,38 +273,40 @@ DRAW_PAGE = """<!doctype html>
 <style>
 @font-face { font-family: "Hunch"; src: url("Hunch-Regular.woff2") format("woff2"); font-display: swap; }
 @@COLOURS@@
-:root { --accent: var(--mark); --round: 2px; }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.65 "Hunch", ui-monospace, Menlo, monospace;
-  font-feature-settings: "calt" 0, "liga" 0, "kern" 0; text-rendering: geometricPrecision; -webkit-font-smoothing: antialiased; }
-main { max-width: 46rem; margin: 0 auto; padding: 1.5rem 16px 4rem; }
-nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; font-size: 0.8125rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
-nav a { color: var(--dim); text-decoration: none; display: inline-flex; align-items: center; min-height: 28px; }
-nav a:hover { color: var(--ink); }
-h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); line-height: 1.15; font-weight: 400; margin: 1.5rem 0 0.25rem; }
-h2 { font-size: 1.25rem; font-weight: 400; margin: 2.2rem 0 0.5rem; }
-p, li { max-width: 68ch; }
-a { color: var(--accent); text-underline-offset: 0.2em; }
-code { font: inherit; background: var(--wash); padding: 0 0.25em; border-radius: var(--round); }
-.seps { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 0.5rem; margin: 1.5rem 0; }
-.sep { display: flex; flex-direction: column; align-items: center; padding: 0.75rem 0 0.5rem; border-top: 1px solid var(--line); }
-.sep span { font-size: 3.4rem; line-height: 1.1; mix-blend-mode: var(--blend); }
-.sep b { font-weight: 400; font-size: 0.8125rem; color: var(--dim); }
-.get { display: inline-flex; align-items: center; min-height: 44px; margin: 0.5rem 0.5rem 0 0; padding: 0.6rem 1.1rem; border-radius: var(--round); text-decoration: none; background: var(--accent); color: var(--mark-ink); }
-.get.quiet { background: none; color: var(--ink); border: 1px solid var(--line); }
-.scroll { overflow-x: auto; }
-table { border-collapse: collapse; font-size: 0.8125rem; width: 100%; }
-th, td { text-align: left; padding: 0.45rem 0.8rem 0.45rem 0; border-top: 1px solid var(--line); vertical-align: top; font-weight: 400; }
+@@SHELLCSS@@
+.cover { padding: clamp(0.5rem, 1.2vw, 1.25rem) var(--edge-r) clamp(1.75rem, 3vw, 3rem) var(--edge-l); }
+.cover h1 { font-size: clamp(2.35rem, min(6.4vw, 11vh), 7rem); line-height: 0.98; letter-spacing: -0.03em; }
+.cover > div { display: flex; flex-direction: column; gap: 1rem; font-size: var(--s1); line-height: 1.45; }
+.get { display: flex; flex-wrap: wrap; gap: 0.6rem; font-size: var(--s0); }
+/* the seven tones, each a field with the letters to draw */
+.seps { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); container-type: inline-size; }
+@media (max-width: 720px) { .seps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sep:last-child { grid-column: 1 / -1; } }
+.sep { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.25rem 0.9rem 0.8rem; background: var(--c); color: var(--mark-ink); }
+.sep span { font-size: min(6.4cqi, 7rem); line-height: 1.15; } .sep b { font-weight: 400; font-size: var(--s-1); -webkit-text-stroke: 0.3px currentColor; }
+@media (max-width: 720px) { .sep span { font-size: 22cqi; } }
+.brief { padding: 0 var(--edge-r) 0 calc(var(--edge-l) + var(--hang)); margin-top: clamp(2.5rem, 5vw, 4.5rem); }
+.brief > * + * { margin-top: 0.9rem; }
+.brief h2 { font-size: var(--s3); line-height: 1.04; letter-spacing: -0.02em; margin: clamp(3rem, 6vw, 5.5rem) 0 1.5rem calc(-1 * var(--hang)); }
+.brief h3 { font-size: var(--s2); line-height: 1.2; margin-top: 2.25rem; }
+.brief ul, .brief ol { padding-left: 1.4rem; } .brief li { max-width: 66ch; } .brief li + li { margin-top: 0.4rem; }
+code { font: inherit; background: var(--wash); padding: 0 0.25em; border-radius: 3px; }
+th, td { text-align: left; padding: 0.55rem 1.25rem 0.55rem 0; border-top: 1px solid var(--line); vertical-align: top; }
 thead th { color: var(--dim); border-top: 0; }
-::selection { background: color-mix(in oklab, var(--accent) 28%, transparent); }
 </style>
+@@HEAD@@
 <main>
-<nav aria-label="The other pages"><a href="index.html">Home</a><a href="guide.html">Guide</a><a href="examples/">Examples</a><a href="notes.html">Notes</a><a href="specimen.html">Specimen</a></nav>
+<div class="cover head"><h1>Draw a tone</h1><div><p>A brief for a type designer: draw how each of Hunch's seven tones shapes the letters.</p>
+<p class="get"><a class="btn go" href="hunch-masters.zip" download>Download the letters (UFO)</a><a class="btn" href="index.html#draw">See the seven at work</a></p></div></div>
 @@SEPS@@
-<a class="get" href="hunch-masters.zip" download>Download the letters (UFO)</a><a class="get quiet" href="index.html#draw">Back to the press</a>
+<div class="brief">
 @@BODY@@
-<p><a class="get" href="hunch-masters.zip" download>Download the letters (UFO)</a></p>
+</div>
 </main>
+<footer class="foot">
+<p>The letters are under the SIL Open Font License, as the font is.</p>
+<nav aria-label="Where to next"><a href="hunch-masters.zip" download>Download the letters</a><a href="index.html#draw">See the seven tones at work</a><a href="specimen.html#between">How a tone fills a line</a><a href="#top">Back to the top</a></nav>
+</footer>
+<script>@@SHELLJS@@</script>
 </html>
 """
 
@@ -312,20 +314,18 @@ thead th { color: var(--dim); border-top: 0; }
 def write_draw_page(out_dir):
     """site/draw.html, the brief for a type designer, and site/hunch-masters.zip, the letters to draw."""
     import colours
+    import shell
     brief = open(os.path.join(ROOT, 'design', 'BRIEF.md'), encoding='utf-8').read()
-    # The site's colours (tools/colours.py), with the reader's pick carried over.  The inks multiply on
-    # light paper and add light on dark, as on the home page.
-    blend = lambda p: '--blend: %s;' % ('screen' if p[1] else 'multiply')
-    css = '\n'.join([colours.css(), ':root { %s }' % blend(colours.start()), ':root[data-theme="light"] { --blend: multiply; }']
-                    + [':root[data-colours="%s"] { %s }' % (p[0], blend(p)) for p in colours.PALETTES]
-                    + ['@media print { :root:root:root { --blend: multiply; } }'])
-    css += '\n</style>\n<script>%s</script>\n<style>' % colours.js()
+    brief = '## ' + brief.split('\n## ', 1)[1]                         # (its title and first line are the head of the page)
+    # the site's colours (tools/colours.py), with the reader's pick carried over
+    css = colours.css() + '\n</style>\n<script>%s</script>\n<style>' % colours.js()
     tones = [('joy', 'NJOY', 'joy'), ('calm', 'NCLM', 'calm'), ('anger', 'NANG', 'anger'), ('sadness', 'NSAD', 'sad'),
              ('fear', 'NFEA', 'fear'), ('urgency', 'NURG', 'urgent'), ('sarcasm', 'NSAR', 'sarcasm')]
     seps = ('<div class="seps" role="img" aria-label="The letters o, p and v drawn by the font in each of the seven tones">%s</div>'
-            % ''.join('<div class="sep"><span style="font-variation-settings: \'%s\' 1; color: var(--m-%s)">opv</span><b>%s</b></div>' % (a, c, n)
+            % ''.join('<div class="sep" style="--c: var(--m-%s)"><span style="font-variation-settings: \'%s\' 1">opv</span><b>%s</b></div>' % (c, a, n)
                       for n, a, c in tones))
-    page = DRAW_PAGE.replace('@@COLOURS@@', css).replace('@@SEPS@@', seps).replace('@@BODY@@', markdown_page(brief))
+    page = (DRAW_PAGE.replace('@@COLOURS@@', css).replace('@@SHELLCSS@@', shell.follow_css() + shell.css()).replace('@@SHELLJS@@', shell.js())
+            .replace('@@HEAD@@', shell.head('draw', flips=())).replace('@@SEPS@@', seps).replace('@@BODY@@', markdown_page(brief)))
     with open(os.path.join(out_dir, 'draw.html'), 'w', encoding='utf-8') as fh:
         fh.write(page)
     ufo = os.path.join(ROOT, 'design', 'masters', 'default.ufo')
@@ -359,7 +359,7 @@ def main():
         'WORDS': format(stats['words'], ','), 'PREFIX': format(stats['prefix_states'], ','),
         'CONTEXT': format(stats['context_states'], ','), 'PRED': format(stats['predictions'], ','),
         'ANSWERS': format(stats['answers'], ','), 'SUMS': format(stats['sums'], ','), 'TYPOS': str(stats['typos']), 'MOODS': str(stats['moods']), 'MOVING': format(stats['moving'], ','), 'REDRAWN': format(stats['redrawn'], ','),
-        'LOOKUPS': str(stats['lookups']), 'WOFF2': str(round(stats['woff2_bytes'] / 1000)),
+        'LOOKUPS': f"{stats['lookups']:,}", 'WOFF2': f"{round(stats['woff2_bytes'] / 1000):,}",
         'TTF': '%.1f' % (stats['ttf_bytes'] / 1e6),
     }
     fill.update(network(meta))
@@ -369,17 +369,13 @@ def main():
     if under:
         raise SystemExit('colours under the contrast the guidelines ask:\n  ' + '\n  '.join(under))
     fill.update(COLOURS=colours.css(), COLOURSJS=colours.js(), SWATCHES=colours.swatches(),
-                WASHPC='%g%%' % (100 * colours.WASH), WASHMAX='%g' % colours.WASH, GLOWMAX='%g' % colours.GLOW, DEEPENPC='%g%%' % (100 * colours.DEEPEN),
-                TURN0PC='%g%%' % (100 * colours.TURN[0]), TURNSPANPC='%g%%' % (100 * (colours.TURN[1] - colours.TURN[0])),
-                # from one tone to another by way of the hues between (src/follow.css): how far a thing is pulled
-                # towards the colour to pass by, from its count of turns; and what it glides to do so
-                PULL='calc(sin(var(--turn) * 180deg) * sin(var(--turn) * 180deg) * %g%%)' % (100 * colours.PULL),
-                TURNING='--of var(--ink-t) var(--flow) var(--wd), --by calc(var(--ink-t) * 0.55) var(--flow) var(--wd), --turn var(--ink-t) var(--flow) var(--wd)')
-    # the page follows the writing: the same rules and the same script on every page that does
-    follow_css = open(os.path.join(ROOT, 'src', 'follow.css'), encoding='utf-8').read()
-    for k in ('TURN0PC', 'TURNSPANPC', 'DEEPENPC', 'WASHMAX', 'GLOWMAX', 'PULL', 'TURNING'):
-        follow_css = follow_css.replace('%%' + k + '%%', fill[k])
-    fill.update(FOLLOWCSS=follow_css, FOLLOWJS=open(os.path.join(ROOT, 'src', 'follow.js'), encoding='utf-8').read())
+                WASHPC='%g%%' % (100 * colours.WASH), WASHMAX='%g' % colours.WASH, GLOWMAX='%g' % colours.GLOW, DEEPENPC='%g%%' % (100 * colours.DEEPEN), NAMEPC='%g%%' % (100 * colours.NAME_DEEPEN),
+                TURN0PC='%g%%' % (100 * colours.TURN[0]), TURNSPANPC='%g%%' % (100 * (colours.TURN[1] - colours.TURN[0])))
+    # the shell (tools/shell.py): the head, the panel of colours and motion, the fields; and the page following the
+    # writing, the same rules and the same script on every page that does
+    import shell
+    fill.update(shell.turning(), FOLLOWCSS=shell.follow_css(), FOLLOWJS=open(os.path.join(ROOT, 'src', 'follow.js'), encoding='utf-8').read(),
+                SHELLCSS=shell.css(), SHELLJS=shell.js())
     # the clock, in steps (see the comment in src/specimen.html), in four grains: the numbers the
     # page's script gives a line at each step, and the fonts of a turn it keeps (CLOCKSTEPS).  The
     # same numbers as STEPS in dist/hunch.js.
@@ -398,7 +394,7 @@ def main():
     fill['NETFIG'] = figure.replace('</script', '<' + chr(92) + '/script')
     body = open(os.path.join(ROOT, 'src', 'specimen.html')).read()
     check_markup(body, 'src/specimen.html')
-    for k, v in fill.items():
+    for k, v in dict(fill, HEAD=shell.head('specimen')).items():
         body = body.replace('%%' + k + '%%', v)
     check_css(body, 'specimen.html')
     check_js(body, 'specimen.html')
@@ -427,7 +423,8 @@ def main():
     script = script.replace('</script', '<' + chr(92) + '/script')      # inline: must not close its own tag
     for k, v in (('FONT', font), ('FONTBOLD', bold), ('HUNCHJS', script), ('NETFIG', fill['NETFIG']),
                  ('COLOURS', fill['COLOURS']), ('COLOURSJS', fill['COLOURSJS']), ('DEEPENPC', fill['DEEPENPC']), ('PULL', fill['PULL']),
-                 ('FOLLOWCSS', fill['FOLLOWCSS']), ('FOLLOWJS', fill['FOLLOWJS'])):
+                 ('FOLLOWCSS', fill['FOLLOWCSS']), ('FOLLOWJS', fill['FOLLOWJS']), ('SHELLCSS', fill['SHELLCSS']), ('SHELLJS', fill['SHELLJS']),
+                 ('TURNING', fill['TURNING']), ('HEAD', shell.head('notes', flips=('tone',), title='<h1 class="follow-letters">notes</h1>'))):
         notes = notes.replace('%%' + k + '%%', v)
     check_css(notes, 'notes.html')
     check_js(notes, 'notes.html')
@@ -443,7 +440,8 @@ def main():
     check_markup(guide, 'src/guide.html')
     for k, v in (('FONT', font), ('FONTBOLD', bold), ('HUNCHJS', script), ('NETFIG', fill['NETFIG']),
                  ('COLOURS', fill['COLOURS']), ('COLOURSJS', fill['COLOURSJS']), ('DEEPENPC', fill['DEEPENPC']), ('PULL', fill['PULL']),
-                 ('FOLLOWCSS', fill['FOLLOWCSS']), ('FOLLOWJS', fill['FOLLOWJS'])):
+                 ('FOLLOWCSS', fill['FOLLOWCSS']), ('FOLLOWJS', fill['FOLLOWJS']), ('SHELLCSS', fill['SHELLCSS']), ('SHELLJS', fill['SHELLJS']),
+                 ('TURNING', fill['TURNING']), ('HEAD', shell.head('guide'))):
         guide = guide.replace('%%' + k + '%%', v)
     assert '%%' not in guide.replace('%%{', ''), 'a placeholder left in the guide'
     check_css(guide, 'guide.html')
@@ -454,12 +452,33 @@ def main():
         fh.write(wrapper + guide + '</body>\n</html>\n')
     print('guide.html', len(guide) // 1000, 'KB')
 
+    # The map of the words the network weighs (tools/wordmap.py), built as the guide is.
+    import wordmap
+    words = open(os.path.join(ROOT, 'src', 'words.html'), encoding='utf-8').read()
+    check_markup(words, 'src/words.html')
+    axes = dict(joy='NJOY', calm='NCLM', anger='NANG', sadness='NSAD', fear='NFEA', urgency='NURG', sarcasm='NSAR')
+    inks = dict(sadness='sad', urgency='urgent')
+    furthest = dict(wordmap.corners())
+    assert 'marvelous' in furthest['sarcasm'] and 'book' in furthest['urgency'], 'the page names words that are no longer furthest out'
+    corners = ''.join('<div style="--n: var(--n-%s); --v: &quot;%s&quot; 0.9"><dt>%s</dt><dd>%s</dd></div>' % (inks.get(name, name), axes[name], name, html.escape(', '.join(some)))
+                      for name, some in furthest.items())
+    for k, v in dict(fill, HUNCHJS=script, HEAD=shell.head('words'), WORDCORNERS=corners, **wordmap.data()).items():
+        words = words.replace('%%' + k + '%%', v)
+    assert '%%' not in words.replace('%%{', ''), 'a placeholder left in the map of the words'
+    check_css(words, 'words.html')
+    check_js(words, 'words.html')
+    with open(os.path.join(ROOT, 'build', 'words-body.html'), 'w', encoding='utf-8') as fh:
+        fh.write(words)
+    with open(os.path.join(ROOT, 'words.html'), 'w', encoding='utf-8') as fh:
+        fh.write(wrapper + words + '</body>\n</html>\n')
+    print('words.html', len(words) // 1000, 'KB')
+
     # The website: one page that shows the font off and lets people write with it.  Two copies:
     # build/site-body.html, with the font inside it, to publish as a page on its own; and site/, a
     # folder for any web host, where the font is a file beside the page and the downloads work.
     site = open(os.path.join(ROOT, 'src', 'site.html'), encoding='utf-8').read()
     check_markup(site, 'src/site.html')
-    common = dict(fill, HUNCHJS=script, WOFF2MB='%.1f' % (stats['woff2_bytes'] / 1e6), NUMBERS=readme_numbers(), **file_parts())
+    common = dict(fill, HUNCHJS=script, WOFF2MB='%.1f' % (stats['woff2_bytes'] / 1e6), NUMBERS=readme_numbers(), HEAD=shell.head('home'), **file_parts())
     get_folder = ('<p>The files are in the project folder: <code>dist/Hunch-Regular.ttf</code> to install, '
                   '<code>dist/Hunch-Regular.woff2</code> and <code>dist/hunch.js</code> for a web page.</p>'
                   '<p class="small dim">This preview cannot hand out files. The hosted site has download buttons.</p>')
@@ -522,10 +541,21 @@ def main():
             if new != old:
                 with open(css_path, 'w', encoding='utf-8') as fh:
                     fh.write(new)
-        picked = '<link rel="stylesheet" href="examples.css">\n<script>%s</script>' % colours.js()
+        # On the website the pages have the site's head, in place of the line of links they have in the repository
+        # (src/shell.css and src/shell.js, as files of their own: these pages are for reading the source of).
+        picked = ('<link rel="stylesheet" href="head.css">\n<link rel="stylesheet" href="examples.css">\n<script>%s</script>\n<script src="head.js"></script>'
+                  % colours.js())
+        crumbs = re.compile(r'<main>\s*<header class="ex">\s*<div class="crumbs"><a class="name" href="\.\./">hunch</a>(<span>.*?</span>)</div>', re.S)
+        with open(os.path.join(ex_out, 'head.css'), 'w', encoding='utf-8') as fh:
+            fh.write(shell.head_css())
+        with open(os.path.join(ex_out, 'head.js'), 'w', encoding='utf-8') as fh:
+            fh.write(shell.js())
         for name in sorted(os.listdir(ex_src)):
             if name.endswith(('.html', '.css')):
                 text = open(os.path.join(ex_src, name), encoding='utf-8').read().replace('../dist/', '../')
+                if name.endswith('.html'):
+                    text, n = crumbs.subn(lambda m: shell.head('examples', flips=(), up='../') + '\n\n<main>\n  <header class="ex">\n    ' + ('<div class="crumbs">%s</div>' % m.group(1) if '<a' in m.group(1) else ''), text)
+                    assert n == 1, name
                 text = text.replace('href="../site/guide.html"', 'href="../guide.html"').replace('href="../"', 'href="../index.html"')
                 text = text.replace('href="../docs/usage.md"', 'href="../guide.html#build"')     # (the docs are in the repository)
                 if name == 'examples.css':
@@ -541,10 +571,10 @@ def main():
                 'dist/hunch-netfig.js', 'dist/preview.png'):
         if os.path.exists(os.path.join(ROOT, src)):
             shutil.copyfile(os.path.join(ROOT, src), os.path.join(out_dir, os.path.basename(src)))
-    # The three other pages stand alone in the project folder, with the fonts inside them (3.7 MB
+    # The other pages stand alone in the project folder, with the fonts inside them (3.7 MB
     # each).  On a host the font files are beside them: there the pages name the files, so a font
     # is fetched once for the whole site, and the bold one only by a page that sets something bold.
-    for name in ('specimen.html', 'notes.html', 'net-check.html', 'guide.html'):
+    for name in ('specimen.html', 'notes.html', 'net-check.html', 'guide.html', 'words.html'):
         if not os.path.exists(os.path.join(ROOT, name)):
             continue
         text = open(os.path.join(ROOT, name), encoding='utf-8').read()

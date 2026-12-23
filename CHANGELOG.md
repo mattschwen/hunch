@@ -9,6 +9,114 @@ Entries before "Ready to open the source" refer to sections of the README that n
 Speed is [docs/performance.md](docs/performance.md), Limits [docs/limits.md](docs/limits.md), the
 network [docs/network.md](docs/network.md), and the rest are listed in [docs/README.md](docs/README.md).
 
+## The site after 5.71: a network to play with, and a map of its words (22 December)
+
+The drawing of the network answered "why does my line read like this?". Now it can be asked "and if?". The
+fonts and `dist/hunch.js` are those of 5.71; `dist/hunch-netfig.js` has new options and does all it did.
+
+- **Lift a word out of the line.** Point at a word's mark in the drawing and only its ribbons stay, with
+  what the line would read as without it. Press, and the word hangs over its own hole while the letters,
+  the colour and the network answer to the line without it: "happy" out of "I am so happy to see you"
+  halves the joy. The word stays there while you write on, and a press on it, or "Put it back", brings it back.
+- **Push the line to a tone.** Press "sarcasm" under "the meeting is at noon", and the page types "oh
+  great, " before it. It tries other words, ways to begin and ways to end, has the font read each one, and
+  says what it changed and how many it tried. No model is asked: the font is the judge.
+- **Go back key by key** along the graphs under the tones, with the mouse or the arrow keys.
+- **The home page shows the first by itself:** two of its lines lose a word while they stand there.
+- **A new page, [Words](https://hunch-ebon.vercel.app/words.html): every word the network weighs, on one
+  map.** 7,800 dots, each towards its tone and the further out the stronger, and the line you write as a
+  walk among them: "I love waiting in line for hours" goes up to joy at "love" and right across to sarcasm
+  at "waiting". Pressing a word adds it to the line; pressing a tone shows its words alone. It is in the head of every page.
+- **The network check no longer says "It does not." by mistake.** WebKit on a Mac sometimes calls the font
+  loaded and still lays out the first text without its word order: 3 of 28 openings of the page measured
+  wrong and gave a false verdict. It waits for the next frame now: 60 of 60 right. The other pages read
+  later and were never wrong (48 openings).
+- **For people who use the drawing:** `onword`, `ontone`, `onhold`, `tell()`, `push(sums, text)` and
+  `HunchNetFigure.towards()` ([Using Hunch](docs/usage.md#drawing-the-network-on-your-page)).
+- **Checks:** six more in the browser (99), and two in the probe for the other browsers (32). A line with a word lifted out reads as the same line written without
+  it; a lifted word stays with its line while you write on; a push ends at its tone, and undone gives the line back letter for letter; the figure goes back and returns; the
+  map has the tone and strength the font itself reads in each word; and a walk has a leg to each word, with no
+  name on the map over another. The last two found the first version of the map wrong: it left out what
+  the network adds to a word that begins a line, so "great" stood with sarcasm, where the font reads a line
+  that is only "great" as joy.
+
+## The site after 5.71: a new interface (21 December)
+
+Every page of the site is drawn anew, on one shell. The fonts and `dist/hunch.js` are those of 5.71, so
+there is no new number; `dist/hunch-netfig.js` can do more and does all it did. Nothing a page could do
+was taken out. [DESIGN.md](DESIGN.md) describes the new look and its rules.
+
+- **A line stands in a field as wide as the window, and the tone the font reads in it floods the field.**
+  It lands where the line ends and spreads to every side, and the ink on the field turns over with it.
+  Before, a tone was a thin wash over the page and a dot beside the line. Every proof on the home page,
+  every chapter of the guide and the reader of the specimen has such a field; two lines in two tones
+  are two fields.
+- **The network hangs from the words, and shows what made the line read as it does.** Under each word
+  stands a mark as wide as the word and as thick as the word counts. From there broad ribbons run through
+  the twelve hidden sums to the strongest tone, each as wide as its share. What pulls away from that tone
+  is dashed, what feeds another is thin, and the rest is left out: 21 wires for "oh great, another
+  meeting", where all alike were a tangle. In the margin stands what each row is, and under the figure
+  one sentence on how to read it. It was a small drawing in a column beside the writing, with the words
+  written out again.
+- **A line of more than twelve words shows the twelve that count most.** The figure used to draw the
+  first twelve, so in a long line the word that set the tone could be missing from it.
+- **The network stays beside the page.** On the guide, the specimen and in Hunch Notes a panel stands
+  along the right edge and follows the line being written, or the line of the chapter in sight. The page
+  gives it room, so it covers nothing; on a phone it comes from the foot of the window. It was a card
+  that lay over the text.
+- **One head on every page:** the same six pages from anywhere, and "Look", one panel with the eleven
+  colours, the switch for following the writing and the switch for motion. These stood in the head on one
+  page, in the foot on another. On a phone the pages come down as a sheet, in letters a thumb can hit.
+- **A strip of chapters** on the guide and the specimen says where you are, and goes to the chapter
+  before and the one after where they do not all fit.
+- **Hunch Notes is a writing app from edge to edge.** Down its left edge the whole note stands as a bar
+  of colour, a patch to a line, and each line has its tone named in the margin.
+- **A line and its reply are set as large as the window allows**, and get smaller in one step as you
+  write, by a zoom that lays nothing out twice. No frame is dropped while a field floods and its line
+  is typed.
+- **The network check gives its verdict in one great word**, and the drawing page and the six examples
+  have the same head, sizes and margin as the rest.
+- **For people who use the drawing:** `HunchNetFigure` takes `fall`, `at`, `height` and `margin`, its
+  panel takes `dock` and `button`, `rows` is in px, and the timeline names the tones the line has ([Using Hunch](docs/usage.md#drawing-the-network-on-your-page)).
+- **Checks:** a new part of the browser suite holds the shell (one head on eight pages, its panel shut by
+  Escape; fields flooded whole and dried; a mark under each word, at five widths, and no name in the
+  figure over another; the path that ends at the strongest tone, in few wires and no lettering under 13 px; the panel's room; the strip; the colour bar; the verdict), the contrast check
+  reads every field in every tone and variation, and the probe that runs in Safari, Firefox and on the
+  iPhone has two checks of the field and the network.
+
+## The site after 5.71: five faults (21 December)
+
+Found by reading the whole project again. The fonts and `dist/hunch.js` are those of 5.71; the pages,
+the two local servers and the checks change, so there is no new number.
+
+- **The local servers handed out hidden files.** `make play` and `tools/serve.py` serve the project
+  folder, and gave `.env.local`, with the gateway key in it, to any program on the same machine that
+  asked. They also answered to any host name, which a website can use to have its own page read a
+  server on the visitor's machine. Now no file or folder whose name starts with a dot is served, nor
+  a link that leads to one or out of the folder, and only requests to `127.0.0.1` or `localhost` are
+  answered. If you ran either with a key in `.env.local` on a machine you share, change the key.
+- **The specimen's lines stood in no tone, and still, since 5.66.** Its style sheet called the day of
+  the week `--wd`, and in 5.66 the sheet the pages share took that name for a delay. A time where the
+  font wants a number makes the whole list of axes invalid, and the browser drops it without an error:
+  the letters kept their plain shapes, while the ink, the meter and the script's clock went on. The
+  day is `--dow` now.
+- **The specimen misread some lines with "but" in them** when they were typed and not pasted. It reads
+  a line again in two short pieces at each key, and looked three words back where word order reaches
+  four; `dist/hunch.js` was put right when "but" came, the specimen's own script was not. "I like the
+  view but the staff were rude" had 0.16 of joy and has none.
+- **One line, one tone, on every page.** Hunch Notes, the guide and the specimen washed the page in the
+  strongest of the seven tones and set their buttons, rules, dots and words by the strongest of five
+  moods: "oh great, another meeting" had a red button, and the word "anger", on a page in sarcasm's
+  colour. The tone the page takes now names them all, sarcasm and urgency too. The bars at the foot of
+  Hunch Notes are seven, and its count of lines, like the specimen's, names sarcasm.
+- **The specimen printed "undefined 0.00"** where it lists the tones it reads: it had six names for
+  seven. It names sarcasm, and its text no longer says that the network cannot hear it.
+- **Checks that would have caught them:** `tools/check_serve.py` (220 requests to both servers, in
+  `make check` and CI); `tools/prove.py` holds the specimen's script to the reach of word order; and
+  four more in the browser: every line of the specimen is set through the font's axes, its seven tones
+  are named, a "but" line typed there is read as the whole line is, and a sarcastic and an urgent line
+  have one tone everywhere on three pages (85 checks). The contrast check reads the guide as well.
+
 ## The site after 5.71: the font file, to scale (20 December)
 
 The project is open source now, at [github.com/mattschwen/hunch](https://github.com/mattschwen/hunch),

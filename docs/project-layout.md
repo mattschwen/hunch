@@ -53,24 +53,27 @@ folder for proofs, benches and screenshots.
 | `tools/prove.py` | Checks the font against plain arithmetic, and writes `net-check.html`. |
 | `tools/colours.py` | The colours of every page: eleven variations, the mood hues the script mixes into a line's ink, and a check that every text colour reads on every paper in every tone (the build stops if one does not). |
 | `tools/coretext_check.swift` | The same check in macOS CoreText. |
-| `tools/probe.mjs`, `tools/probe.html`, `tools/probe-walk.js` | The pages checked from the inside in any browser, no driver needed: `node tools/probe.mjs safari` (or `firefox`, `chrome`, `ios` for the iPhone Simulator). 28 checks, and the memory an instance takes there. The last check is a walk from page to page by the site's own links, in the same window, to see the change of page (`probe-walk.js`, which the probe's server adds to each page it serves). |
+| `tools/probe.mjs`, `tools/probe.html`, `tools/probe-walk.js` | The pages checked from the inside in any browser, no driver needed: `node tools/probe.mjs safari` (or `firefox`, `chrome`, `ios` for the iPhone Simulator). 30 checks, and the memory an instance takes there. The last check is a walk from page to page by the site's own links, in the same window, to see the change of page (`probe-walk.js`, which the probe's server adds to each page it serves). |
 | `tools/speed.html`, `tools/control.html` | What a key costs on the website, part by part, in any browser: `node tools/probe.mjs safari /speed.html`. The website is loaded afresh, parts are switched off one at a time, forty keys are typed, and each key and frame is timed; the control is one editable box with no script. |
 | `src/follow.css`, `src/follow.js` | The page following the writing: the same on the website, in Hunch Notes and on the specimen. |
 | `tools/coretext_replies.swift` | Holds CoreText to the glyphs HarfBuzz gives 660 texts with replies (`build/reply-proof.json`, written by `tools/prove.py`), and checks that no cluster has a space in it. |
-| `src/netfig.js` | The animated drawing of the network, and the corner card. Put into both pages by `tools/specimen.py`. |
+| `src/shell.css`, `src/shell.js`, `tools/shell.py` | What every page of the site has: the head with the seven pages, the panel under "Look" (colours, motion), the strip of chapters, the field that a line's tone floods, buttons, chips, the foot; and lifting words out of a line and pushing it to a tone (`HunchShell.player`). `tools/shell.py` writes the head and the strip; a page's own rules come after the shell's. |
+| `src/netfig.js` | The animated drawing of the network: hung from a line, upright, as a panel at the side of the page, and the timeline of the tones. Put into the pages by `tools/specimen.py`. |
 | `net-check.html` | Open it in any browser: it says whether that browser runs layer two in the font, and whether the numbers match (made by `make prove`). |
 | `data/` | Word lists, phrases, mood words, misspellings. Edit these and rebuild. |
 | `tools/shape.py` | Shapes text with HarfBuzz and runs the test suite. |
 | `tools/specimen.py` | Rebuilds the demo page from `src/specimen.html`, Hunch Notes from `src/notes.html` and the website from `src/site.html`. |
-| `tools/serve.py` | Serves the demo and bridges it to the outside models. |
+| `tools/serve.py` | Serves the demo and bridges it to the outside models. Gives out no hidden file and answers this machine only. |
+| `tools/check_serve.py` | Holds `tools/serve.py` and `tools/play.py` to that, on a folder with a made-up key (`make serve-check`, part of `make check`, and CI). |
 | `tools/film.py` | Renders `dist/hunch-demo.gif` from the font, without a browser. |
 | `tools/preview.py` | Draws `dist/preview.png`, the picture a shared link to the site shows, with the same renderer. |
 | `build/bench/` | The measuring bench behind [Speed and memory](performance.md), a local working folder that is not in the repository: a bare page (`harness.html`), older copies of the script, and the Playwright scripts in `scripts/`. |
 | `tools/instance_cost.swift` | Times, step by step, what one more instance of a font costs in CoreText. |
-| `tools/browser_check.mjs` | Runs the four pages in a headless Chrome and checks that they load, read, answer, move and stay fast. `HUNCH_SITE_DIR` points it at another copy of the site. |
+| `tools/browser_check.mjs` | Runs the pages in a headless Chrome and checks that they load, read, answer, move and stay fast. `HUNCH_SITE_DIR` points it at another copy of the site. |
 | `tools/check_docs.py` | Checks that every relative link and anchor in the Markdown files resolves (`make docs`, and CI). |
 | `tools/readme_art.py`, `docs/art/` | The README's pictures, drawn by the font itself: text shaped by HarfBuzz, outlines taken from `dist/Hunch-Regular.ttf`, typing animated in CSS, light and dark (`make art`). |
 | `src/guide.html`, `guide.html` | The guide: a page where every example is a live line in Hunch, built by `tools/specimen.py` (`make pages`) like Hunch Notes, standalone and into `site/guide.html`. |
+| `src/words.html`, `tools/wordmap.py`, `words.html` | The map of the words: `tools/wordmap.py` works out from `data/net/weights.json` where each word stands, and `tools/specimen.py` puts that into the page. Run it alone for the strongest words of each tone. |
 | `examples/` | Six small pages, each one way to use Hunch on your own page, with an index; served by `make play`, and copied into the website (`site/examples/`) by `tools/specimen.py` with their paths to the files rewritten. |
 | `tools/play.py` | `make play`: makes the pages if they are missing, serves the project on this machine with a start page, and brings the model bridge of `tools/serve.py` along. |
 | `tools/doctor.py` | `make doctor`: checks what each part needs (Python, the packages, the fonts and their glyph map, the pages, Node, Chrome, swiftc, a key) and says the command for anything missing. Standard library only. |

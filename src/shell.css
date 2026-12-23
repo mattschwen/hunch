@@ -1,0 +1,266 @@
+/* ---- the shell: what every page of the site has ----
+   The frame of the page (it runs to the edges of the window), its head (the same six pages from
+   anywhere, and one panel with the colours and the motion), the field, and the small parts: buttons,
+   chips, names in a row, disclosures, the foot.  tools/specimen.py puts this after src/follow.css
+   in every page; a page's own rules come after it.  The script is src/shell.js. */
+:root {
+  --hunch: "Hunch", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --s-1: 0.8125rem; --s0: 1rem; --s1: clamp(1.05rem, 1.35vw, 1.25rem); --s2: clamp(1.35rem, 2.2vw, 2rem); --s3: clamp(2rem, 4.2vw, 3.9rem);
+  --edge: clamp(1rem, 4vw, 4.5rem);                                  /* from the window's edge to the matter */
+  --edge-l: max(var(--edge), env(safe-area-inset-left, 0px)); --edge-r: max(var(--edge), env(safe-area-inset-right, 0px));
+  --gap: clamp(4.5rem, 10vw, 9.5rem);                                /* between two parts of a page */
+  --dock: 0px;                                                       /* the room the network panel takes at the right (src/netfig.js) */
+  --field: var(--wash); --fg: var(--ink);                            /* a field's colour, and the ink on it */
+  --hang: 0rem;                                                      /* the hanging margin: headings stand at its left, matter at its right */
+}
+@media (min-width: 1100px) { :root { --hang: 8.5rem; } }
+:root[data-net-dock] { --dock: 23rem; }
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0; padding-right: var(--dock);
+  background: var(--paper); color: var(--ink);
+  font-family: var(--hunch); font-size: var(--s0); line-height: 1.6;
+  /* the font is silent in running text; the script lets it speak where that is the point */
+  font-feature-settings: "calt" 0, "liga" 0, "kern" 0;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;   /* outlines as they are, not fitted to the pixel grid: the letters move by tenths of a pixel */
+}
+h1, h2, h3, h4, p { margin: 0; }
+h1, h2, h3, h4 { font-weight: 400; text-wrap: balance; }
+p { max-width: 66ch; text-wrap: pretty; }
+a { color: var(--accent-text); text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+::selection { background: color-mix(in oklab, var(--accent) 30%, transparent); }
+.field ::selection { background: color-mix(in oklab, var(--fg) 26%, transparent); }
+html { scrollbar-color: var(--line) transparent; scroll-padding-top: 1.5rem; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.field :focus-visible, .field:focus-visible { outline-color: var(--fg); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.dim { color: var(--dim); }
+.small { font-size: var(--s-1); }
+.nw { white-space: nowrap; }
+kbd { font: inherit; border: 1px solid currentColor; border-radius: 3px; padding: 0 0.4em; }
+
+/* ---- the head ----
+   The name, the pages, and one button for how the page looks and moves.  On a narrow window the pages
+   wait behind one button and come down as a sheet, in letters a thumb can hit. */
+.top { position: relative; z-index: 20; display: flex; align-items: center; gap: 0.5rem clamp(1rem, 2.4vw, 2.25rem);
+  padding: clamp(0.8rem, 1.5vw, 1.25rem) var(--edge-r) clamp(0.8rem, 1.5vw, 1.25rem) var(--edge-l); }
+.top > .name { font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; margin-right: auto; }
+.top .name span { color: var(--accent-text); }
+.top nav { display: flex; align-items: center; gap: 0 clamp(0.9rem, 1.7vw, 1.75rem); font-size: var(--s-1); }
+.top nav a { color: var(--dim); text-decoration: none; padding: 0.45rem 0; transition: color 0.25s var(--flow); white-space: nowrap; }
+.top nav a:hover { color: var(--ink); }
+.top nav a[aria-current] { color: var(--ink); box-shadow: 0 1.5px 0 var(--accent); }
+.top .tool, .top .menu {
+  display: inline-flex; align-items: center; gap: 0.55rem; flex: none; font: inherit; font-size: var(--s-1); line-height: 1.2; cursor: pointer;
+  min-height: 2.25rem; padding: 0.4rem 0.85rem; color: var(--ink); background: none; border: 1px solid var(--line); border-radius: var(--round);
+  transition: border-color 0.25s var(--flow), border-radius var(--shape-t) var(--drop) var(--wd);
+}
+.top .tool:hover, .top .menu:hover, .top .tool[aria-expanded="true"], .top .menu[aria-expanded="true"] { border-color: var(--ink); }
+/* the paper the page is on, its ink and its accent, as on a swatch */
+.top .tool i { width: 0.85rem; height: 0.85rem; border-radius: 50%; border: 1px solid var(--ink); background: linear-gradient(90deg, var(--ink) 50%, var(--accent) 50%); }
+.top .menu { display: none; }
+@media (max-width: 860px) {
+  .top .menu { display: inline-flex; }
+  .top nav {
+    position: absolute; z-index: 1; left: 0; right: 0; top: 100%; display: block; padding: 0.25rem var(--edge-r) 1.5rem var(--edge-l); font-size: 1.5rem; line-height: 1.3;
+    background: var(--paper); border-bottom: 1px solid var(--line);
+    visibility: hidden; clip-path: inset(0 0 100% 0); transition: clip-path 0.5s var(--flow), visibility 0s 0.5s;
+  }
+  .top nav[data-open] { visibility: visible; clip-path: inset(0); transition: clip-path 0.6s var(--flow), visibility 0s; }
+  .top nav a { display: block; padding: 0.55rem 0; color: var(--ink); border-top: 1px solid var(--line); }
+  .top nav a:first-child { border-top: 0; }
+  .top nav a[aria-current] { box-shadow: none; color: var(--accent-text); }
+}
+
+/* ---- the panel under "Look" ---- */
+.look { position: absolute; z-index: 2; right: var(--edge-r); top: calc(100% - 0.35rem); width: min(23rem, calc(100vw - 2rem)); display: flex; flex-direction: column; gap: 1.1rem;
+  padding: 1.15rem 1.2rem 1.2rem; background: var(--wash); border: 1px solid var(--line); border-radius: min(var(--round), 0.9rem);
+  box-shadow: 0 1.5rem 3rem -1.25rem rgb(0 0 0 / 0.45); font-size: var(--s-1);
+  visibility: hidden; opacity: 0; translate: 0 -0.6rem; transition: opacity 0.2s ease-in, translate 0.2s ease-in, visibility 0s 0.2s, border-radius var(--shape-t) var(--drop); }
+.look[data-open] { visibility: visible; opacity: 1; translate: none; transition: opacity 0.45s var(--flow), translate 0.55s var(--flow), visibility 0s, border-radius var(--shape-t) var(--drop); }
+.look p { color: var(--dim); }
+.colours { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+/* a swatch: its own paper, a stroke of its ink and a dot of its accent.  32 px to touch. */
+.sw { width: 2rem; height: 2rem; padding: 0; border-radius: 50%; border: 1px solid var(--line); cursor: pointer; transition: border-color 0.25s var(--flow);
+  background: radial-gradient(circle at 68% 68%, var(--m) 0 22%, transparent 23%), linear-gradient(var(--i), var(--i)) 28% 34% / 44% 2px no-repeat, var(--p); }
+.sw:hover { border-color: var(--ink); }
+.sw[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 2px var(--wash), 0 0 0 4px var(--ink); }
+@media (forced-colors: active) { .sw { forced-color-adjust: none; } .sw[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: 2px; } }
+/* a switch in the panel: what it is at the left, a track with its knob at the right */
+.flip { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 2.25rem; padding: 0.35rem 0; font: inherit; text-align: left; color: var(--ink);
+  background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; cursor: pointer; }
+.flips { display: flex; flex-direction: column; }
+.flip b { font-weight: 400; color: var(--accent-text); }
+.flip::after { content: ""; flex: none; width: 2.4rem; height: 1.3rem; border-radius: 1rem; border: 1px solid var(--dim);
+  background: radial-gradient(circle at 0.62rem 50%, var(--dim) 0 0.36rem, transparent 0.4rem) no-repeat 0 0 / 100% 100%; transition: background-position 0.4s var(--flow), border-color 0.25s var(--flow); }
+.flip[aria-pressed="true"]::after { border-color: var(--accent); background-image: radial-gradient(circle at 0.62rem 50%, var(--accent) 0 0.36rem, transparent 0.4rem); background-position: 1.05rem 0; }
+@media (forced-colors: active) { .flip::after { forced-color-adjust: none; border-color: ButtonText; background-image: radial-gradient(circle at 0.62rem 50%, ButtonText 0 0.36rem, transparent 0.4rem); } }
+
+/* ---- the parts of a page ---- */
+main { display: flex; flex-direction: column; }
+/* matter stands to the right of the hanging margin; what runs to the window's edges says so (.bleed) */
+.part { padding: 0 var(--edge-r) 0 var(--edge-l); margin-top: var(--gap); }
+.part > :not(h2):not(.head):not(.bleed) { margin-left: var(--hang); }
+.bleed { margin-left: calc(-1 * var(--edge-l)); margin-right: calc(-1 * var(--edge-r)); }
+.part > * + * { margin-top: 1.5rem; }
+.part h2 { font-size: var(--s3); line-height: 1.04; letter-spacing: -0.02em; }
+/* a heading and, on a wide window, what it means beside it */
+.head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem clamp(2rem, 5vw, 5rem); }
+@media (min-width: 980px) { .head { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: end; } }
+/* matter in two columns, set in from the hanging margin: its second column stands under the head's */
+.halves { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem clamp(2rem, 5vw, 5rem); }
+@media (min-width: 980px) { .halves { grid-template-columns: minmax(0, 1fr) calc((100% + var(--hang) - clamp(2rem, 5vw, 5rem)) / 2.25); } }
+
+/* ---- the chapters of a long page, at the head of the window (tools/shell.py, toc) ----
+   All of them in a row where there is room.  Where there is not (a small window, or the network's
+   panel beside the page) the row holds the chapter in sight, and a button at each side goes to the
+   one before and the one after. */
+.toc { container: toc / inline-size; position: sticky; top: 0; z-index: 12; display: flex; align-items: stretch; background: var(--paper); border-block: 1px solid var(--line); font-size: var(--s-1); }
+.toc ol { flex: 1; display: flex; justify-content: space-between; gap: 0 0.75rem; margin: 0; padding: 0 var(--edge-r) 0 var(--edge-l); list-style: none; }
+.toc a { display: flex; gap: 0.55rem; align-items: center; min-height: 2.75rem; color: var(--dim); text-decoration: none; white-space: nowrap; transition: color 0.25s var(--flow); }
+.toc a::before { content: attr(data-n); font-variant-numeric: tabular-nums; }
+.toc a:hover { color: var(--ink); }
+.toc a[aria-current] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+.toc button.plain { min-height: 2.75rem; border-width: 0 0 0 1px; border-radius: 0; padding: 0 1.1rem; }
+.toc button.back, .toc button.on { display: none; min-width: 3.25rem; font-size: var(--s0); }
+.toc button.plain.back { border-width: 0 1px 0 0; }
+@container toc (max-width: 1159px) {
+  .toc li:not(:has([aria-current])) { display: none; }
+  .toc a[aria-current] { box-shadow: none; }
+  .toc a[aria-current]::before { content: attr(data-n) " of " attr(data-of); color: var(--dim); }
+  .toc ol { padding: 0 0.9rem; }
+  .toc button.back, .toc button.on { display: inline-flex; }
+}
+@container toc (max-width: 380px) {
+  .toc button.plain { padding: 0 0.75rem; } .toc button.back, .toc button.on { min-width: 2.75rem; padding: 0; }
+  .toc ol { min-width: 0; padding: 0 0.6rem; } .toc a { white-space: normal; line-height: 1.25; column-gap: 0.45rem; flex-wrap: wrap; align-content: center; }
+}
+.toc [aria-expanded="true"] { box-shadow: inset 0 -2px 0 var(--accent); }
+@media print { .toc { display: none; } }
+
+/* ---- a field ----
+   A part of the page that holds one line and takes that line's tone: the whole of it, not a tint.  A
+   tone lands where the line ends and floods the field from there; the ink on it turns over as the
+   flood goes under the letters.  With no tone in the line it is one step off the paper.
+   The flood is a disc of the tone, drawn once and only made larger (src/shell.js); the ink on a tone
+   is --mark-ink, which tools/colours.py checks on every tone in every variation. */
+.field { position: relative; background: var(--field); color: var(--fg); --ground: var(--field); }
+.field[data-field] { --fg: var(--mark-ink); --ground: var(--c); --hunch-joy: var(--fg); --hunch-calm: var(--fg); --hunch-anger: var(--fg); --hunch-sad: var(--fg); --hunch-fear: var(--fg); }
+.field[data-ground] { background: var(--c); }                       /* (the flood has covered it: the field itself is the tone now) */
+.field > :not(.flood):not(.vh):not(.lifted) { position: relative; z-index: 1; }
+.flood { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; contain: strict; }
+.flood i { position: absolute; left: var(--x, 50%); top: var(--y, 50%); width: 12rem; height: 12rem; margin: -6rem 0 0 -6rem; border-radius: 50%; background: var(--c); scale: 0; opacity: 1; }
+.flood i.spread { scale: var(--far, 12); transition: scale 1.5s var(--settle); }
+.flood i.full { inset: 0; width: auto; height: auto; margin: 0; border-radius: 0; scale: none; transition: none; }
+.flood i.dry { opacity: 0; transition: opacity 0.7s var(--flow); }
+.flood i[data-m="joy"], .field[data-field="joy"] { --c: var(--m-joy); } .flood i[data-m="calm"], .field[data-field="calm"] { --c: var(--m-calm); }
+.flood i[data-m="anger"], .field[data-field="anger"] { --c: var(--m-anger); } .flood i[data-m="sad"], .field[data-field="sad"] { --c: var(--m-sad); }
+.flood i[data-m="fear"], .field[data-field="fear"] { --c: var(--m-fear); } .flood i[data-m="urgent"], .field[data-field="urgent"] { --c: var(--m-urgent); }
+.flood i[data-m="sarcasm"], .field[data-field="sarcasm"] { --c: var(--m-sarcasm); }
+.field a, .field .btn:not(.go) { color: inherit; }
+/* dark letters on a bright ground look thinner than light ones on a dark one: small type there is drawn a hair heavier */
+.btn.go, button.go, .sep b, .sep em, .field[data-field] :is(.small, .btn, button, summary, p, li, .netfig text) { -webkit-text-stroke: 0.3px currentColor; }
+@media (forced-colors: active) { .flood { display: none; } }
+@media print { .flood { display: none; } .field, .field[data-field] { --fg: var(--ink); --field: transparent; } }
+
+/* on a field, a button is drawn in the field's own ink, and the first of them is filled with it */
+.field .btn, .field button.plain { border-color: color-mix(in oklab, var(--fg) 45%, transparent); color: var(--fg); }
+.field .btn:hover, .field button.plain:hover { border-color: var(--fg); }
+.field .btn.go { background: var(--fg); color: var(--ground); border-color: var(--fg); transition: none; }
+.field button.quiet { color: var(--fg); } .field button.quiet:hover { color: var(--fg); border-color: color-mix(in oklab, var(--fg) 45%, transparent); }
+.field .chips, .field .chips button, .field .dim, .field summary, .field details[open] > summary { color: var(--fg); }
+.field .chips button { text-decoration-color: color-mix(in oklab, var(--fg) 55%, transparent); }
+/* the network hung from the line on a field (src/netfig.js, fall): in the field's own ink, --fall high */
+:root { --fall: clamp(332px, 40vh, 440px); }
+@media (max-width: 640px) { :root { --fall: 372px; } }
+.field .netfig { --nf-ink: var(--fg); --nf-dim: var(--fg); --nf-line: color-mix(in oklab, var(--fg) 38%, transparent); --nf-paper: var(--ground); --nf-mark: var(--fg); }
+.netfall { min-height: var(--fall); }
+/* A word lifted out of the line (player, in src/shell.js): it hangs over the hole it left, thinner in ink, and falls back
+   when it is pressed.  The hole keeps a dashed rule, so that it is seen to be one. */
+.lifted { position: absolute; z-index: 2; margin: 0; padding: 0; border: 0; background: none; color: color-mix(in oklab, var(--fg, var(--ink)) 66%, transparent); font-family: inherit; font-feature-settings: "calt" 0, "liga" 0, "kern" 0; line-height: inherit;
+  white-space: pre; cursor: pointer; opacity: 0; transition: transform 0.5s var(--flow), opacity 0.22s linear; }
+.lifted.up { transform: translateY(-0.66em); opacity: 1; }
+.lifted::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0.1em; border-bottom: 2px dashed var(--fg, var(--ink)); }
+.lifted.up::after { transform: translateY(0.66em); }
+.lifted:focus-visible { outline: 2px solid var(--fg, var(--ink)); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .lifted { transition: none; } }
+@media print { .lifted { display: none; } }
+/* what a line reads as, in words, and under it what else is in it */
+.reads { font-size: var(--s2); line-height: 1.2; }
+.reads b { font-weight: 400; }
+.heard { font-size: var(--s-1); min-height: 1.6em; margin-top: 0.4rem; }
+/* on a narrow window the figure ends in the seven tones, and the two readings no letter is drawn by are said here */
+.also { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 1.4rem; max-width: none; font-size: var(--s-1); font-variant-numeric: tabular-nums; }
+.also span[data-r]::before { content: ""; display: inline-block; width: 1.75rem; height: 4px; margin-right: 0.5rem; vertical-align: 0.2em;
+  background: linear-gradient(to right, var(--fg) calc(var(--v, 0) * 100%), color-mix(in oklab, var(--fg) 30%, transparent) 0); }
+.also span[data-r] b { font-weight: 400; }
+@media (min-width: 641px) { .also { display: none; } }
+@media (forced-colors: active) { .also span[data-r]::before { forced-color-adjust: none; } }
+
+/* ---- small parts ---- */
+.btn, button { font: inherit; }
+.btn, button:not([class]), button.go, button.plain {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; font-size: var(--s-1); line-height: 1.2; cursor: pointer; text-decoration: none; min-height: 2.5rem;
+  padding: 0.55rem 1.1rem; border: 1px solid var(--line); background: none; color: var(--ink); border-radius: var(--round);
+  transition: border-radius var(--shape-t) var(--drop) var(--wd), border-color 0.25s var(--flow);
+}
+.btn:hover, button:not([class]):hover, button.plain:hover { border-color: var(--ink); }
+.btn.go, button.go { background: var(--accent); color: var(--mark-ink); border-color: transparent; transition: border-radius var(--shape-t) var(--drop) var(--wd), background-color var(--ink-t) var(--flow) var(--wd); }
+.btn:active, button:active { translate: 0 1px; }
+button.quiet { font-size: var(--s-1); line-height: 1.2; cursor: pointer; background: none; border: 1px solid transparent; border-radius: var(--round); color: var(--dim); padding: 0.6rem 0.9rem; min-height: 2.25rem; }
+button.quiet:hover { color: var(--ink); border-color: var(--line); }
+/* lines to try: words you can press, underlined as a link is */
+.chips { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.1rem; font-size: var(--s-1); color: var(--dim); }
+.chips button { font: inherit; background: none; border: 0; border-radius: 3px; padding: 0.4rem 0; min-height: 30px; min-width: 24px; color: var(--ink); cursor: pointer; text-align: left;
+  text-decoration: underline; text-decoration-color: var(--dim); text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+.chips button:hover { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+/* names in a row, one of them shown (tabs).  The rule under the chosen one is the accent's. */
+.picks { display: flex; flex-wrap: wrap; gap: 0 clamp(1rem, 2.2vw, 2rem); font-size: var(--s0); }
+.picks button { font: inherit; background: none; border: 0; border-radius: 0; padding: 0.55rem 0; min-height: 2.5rem; color: var(--dim); cursor: pointer; box-shadow: inset 0 -1.5px 0 transparent; transition: color 0.25s var(--flow), box-shadow 0.4s var(--flow); }
+.picks button:hover { color: var(--ink); }
+.picks button[aria-selected="true"], .picks button[aria-pressed="true"] { color: var(--ink); box-shadow: inset 0 -1.5px 0 var(--accent); }
+.picks button:disabled { opacity: 0.45; cursor: default; }
+@media (forced-colors: active) { .picks button[aria-selected="true"], .picks button[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 3px; } }
+/* what is one press away: a mark that turns, and the matter coming up through the paper under it */
+details > summary { cursor: pointer; width: max-content; max-width: 100%; padding: 0.55rem 0; font-size: var(--s-1); color: var(--dim); list-style: none; display: flex; align-items: center; gap: 0.6rem; transition: color 0.25s var(--flow); }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before { content: ""; flex: none; width: 0.65rem; height: 0.65rem;
+  background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat, linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat; transition: rotate 0.5s var(--flow); }
+details[open] > summary::before { rotate: 135deg; }
+details > summary:hover, details[open] > summary { color: var(--ink); }
+pre { margin: 0; padding: 1rem 1.15rem; background: var(--wash); border-radius: min(var(--round), 0.6em); overflow-x: auto; font: inherit; font-size: var(--s-1); line-height: 1.65; scrollbar-width: thin; scrollbar-color: var(--line) transparent; transition: border-radius var(--shape-t) var(--drop) var(--wd); }
+.scroll { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+table { border-collapse: collapse; width: 100%; font-size: var(--s-1); font-variant-numeric: tabular-nums; }
+th, td { font-weight: 400; }
+.netfig, .netpanel, .netpanel-btn { --nf-ink: var(--ink); --nf-dim: var(--dim); --nf-line: var(--line); --nf-paper: var(--wash); --nf-mark: var(--accent-text); }
+.netpanel, .netpanel-btn { font-family: var(--hunch); }
+body .netpanel-btn { border-radius: var(--round); box-shadow: none; }
+
+/* ---- the foot ---- */
+.foot { margin-top: var(--gap); padding: 1.5rem var(--edge-r) max(2rem, env(safe-area-inset-bottom, 0px)) var(--edge-l); border-top: 1px solid var(--line); font-size: var(--s-1); color: var(--dim);
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem clamp(2rem, 5vw, 5rem); }
+.foot nav { display: flex; flex-wrap: wrap; align-content: start; gap: 0 1.4rem; margin-top: -0.45rem; }
+.foot nav a { color: var(--dim); text-decoration: none; padding: 0.45rem 0; transition: color 0.25s var(--flow); }
+.foot nav a:hover, .foot nav a[aria-current] { color: var(--ink); }
+.foot .slug { max-width: none; font-variant-numeric: tabular-nums; }
+.slug span + span::before { content: " \00b7\0020"; }   /* (an escape eats the one space after it) */
+@media (min-width: 981px) { .foot { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } .foot .slug { grid-column: 1 / -1; } }
+
+/* From one tone to another the things that show the accent go by way of the hues between, and not
+   through grey (src/follow.css).  Only where the browser can glide such values (:root.turns). */
+:where(:root.turns) .btn.go, :where(:root.turns) button.go {
+  --of: var(--accent); --by: var(--accent-by); --turn: var(--turns);
+  background: color-mix(in oklab, var(--of), var(--by) %%PULL%%); transition: border-radius var(--shape-t) var(--drop) var(--wd), %%TURNING%%;
+}
+/* and the words set in it */
+main p a, .top > h1, .facts strong, .habit h3 b { color: var(--accent-text); transition: color var(--ink-t) var(--flow) var(--wd); }
+:where(:root.turns) main p a, :where(:root.turns) .top > h1, :where(:root.turns) .facts strong, :where(:root.turns) .habit h3 b {
+  --of: var(--accent-text); --by: var(--accent-text-by); --turn: var(--turns);
+  color: color-mix(in oklab, var(--of), var(--by) %%PULL%%); transition: %%TURNING%%;
+}
+.stilled .flood i.spread, .stilled .flood i.dry { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .top nav, .look, .top nav a, .top .tool, .top .menu, .flood i, .picks button, details > summary, details > summary::before, .flip::after, .btn, button, pre, main p a, .top > h1, .facts strong, .habit h3 b { transition: none !important; }
+}
+@media print { .top nav, .top .tool, .top .menu, .look, .foot nav, .chips, .netpanel, .netpanel-btn { display: none !important; } }

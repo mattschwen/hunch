@@ -20,7 +20,7 @@
   .card[data-hunch-mood="fear"]  { background: color-mix(in oklab, var(--hunch-mood) 10%, transparent); }
   .card[data-hunch-mood="calm"]  { background: color-mix(in oklab, var(--hunch-mood) 10%, transparent); }
   .card .who { font-size: 0.8rem; color: var(--dim); display: block; font-feature-settings: "calt" 0, "liga" 0, "kern" 0; font-variation-settings: normal; }
-  .card .what { font-family: "Hunch", ui-monospace, monospace; font-size: 1.15rem; }
+  .card .what { font-family: "Hunch", ui-monospace, monospace; font-size: clamp(1.15rem, 2.1vw, 1.9rem); }
   /* one more: the strength of the reading as the width of a bar */
   .strength { height: 4px; background: var(--hunch-mood, var(--line)); width: calc(var(--hunch-mood-strength, 0) * 100%); border-radius: 2px; transition: width 0.3s; }
 </style>

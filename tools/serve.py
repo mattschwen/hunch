@@ -5,7 +5,8 @@
 The gateway key comes from the AI_GATEWAY_API_KEY environment variable, or from a
 line AI_GATEWAY_API_KEY=... in .env.local in the project folder.
 
-    GET  /...     files from the project folder
+    GET  /...     files from the project folder, but none whose name, or whose folder's name, starts
+                  with a dot: .env.local holds the key
     GET  /tone    {"ready": true|false, "model": "..."}
     POST /tone    {"text": "..."} -> {"mood", "confidence", "strength", "urgent", "ms"}
     POST /answer  {"text": "a question?"} -> {"known": true} when the font answers it itself,
@@ -17,7 +18,9 @@ Gateway) reads the whole line and answers three typed questions in one call.
 The page turns the answers into font settings.
 
 The key is never sent to the page and only ever leaves this process in the
-request to the gateway.
+request to the gateway.  Only requests made to this machine by its own name are
+answered: a website can point a name of its own at 127.0.0.1, and would then read
+these files as its own.  tools/check_serve.py holds both.
 """
 import json
 import os
@@ -58,6 +61,7 @@ ANSWER_RULES = (
 )
 MAX_TEXT = 600
 LOCAL = ('127.0.0.1', 'localhost')
+OPEN_NAME = re.compile(r'[A-Za-z0-9_]')      # how the name of a file or folder that is served starts
 
 QUESTIONS = [
     {
@@ -185,6 +189,26 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(raw)
 
+    def _host(self):
+        return self.headers.get('Host', '').split(':')[0]
+
+    def parse_request(self):                 # every method comes through here, in tools/play.py too
+        if not super().parse_request():
+            return False
+        if self._host() not in LOCAL:
+            self._json(403, {'error': 'local pages only'})
+            return False
+        return True
+
+    def send_head(self):                     # a file, for GET and for HEAD
+        # The file the path leads to in the end, links followed: "..", for one outside the folder,
+        # does not start as a served name does either.
+        real = os.path.relpath(os.path.realpath(self.translate_path(self.path)), os.path.realpath(ROOT))
+        if real != os.curdir and not all(OPEN_NAME.match(name) for name in real.split(os.sep)):
+            self.send_error(404, 'File not found')
+            return None
+        return super().send_head()
+
     def do_GET(self):
         if self.path.split('?')[0] == '/tone':
             return self._json(200, {'ready': bool(KEY), 'model': MODEL, 'answers': ANSWER_MODEL})
@@ -197,7 +221,7 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(503, {'error': 'no key: set AI_GATEWAY_API_KEY'})
         # Only this machine's own pages may spend the key: another website open in the
         # browser must not be able to reach this endpoint.
-        host = self.headers.get('Host', '').split(':')[0]
+        host = self._host()
         origin = self.headers.get('Origin', '')
         origin_host = origin.split('//')[-1].split(':')[0] if origin else host
         if host not in LOCAL or origin_host not in LOCAL or 'application/json' not in self.headers.get('Content-Type', ''):

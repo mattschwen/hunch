@@ -1,7 +1,8 @@
 name: CI
 
 # Builds both faces from source, then runs the checks that need no browser and no key:
-# the font tests, the proofs against plain arithmetic, the docs links and the script's syntax.
+# the font tests, the proofs against plain arithmetic, the docs links, what the local servers give
+# out, and the script's syntax.
 
 on:
   push:
@@ -42,6 +43,9 @@ jobs:
 
       - name: Docs links
         run: python tools/check_docs.py
+
+      - name: The local servers keep the key
+        run: python tools/check_serve.py
 
       - name: Build the regular face
         run: python src/build.py

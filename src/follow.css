@@ -141,6 +141,10 @@
   transition: opacity 1.6s var(--settle), scale 2.4s var(--flow);
   animation: glow-breathe var(--pace) ease-in-out infinite alternate paused, glow-turn calc(var(--pace) * 4) linear infinite paused;
 }
+/* The glow of a new tone comes up when its drop has nearly covered the window.  The two are the largest
+   things on the page, and a field floods at the same time: in Firefox, drawn without a graphics card,
+   all three at once held one frame for 50 to 67 ms while a line was typed, and in turn 25 to 35. */
+.aura.laying .glow { transition-delay: 1.5s; }
 @keyframes glow-breathe { from { transform: translate(-2vw, -1.5vh) scale(0.95); } to { transform: translate(2vw, 1.5vh) scale(1.07); } }
 @keyframes glow-turn { to { rotate: 1turn; } }
 .aura .glow[data-m="joy"] { translate: 20vw -26vh; }
