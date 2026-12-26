@@ -25,10 +25,14 @@ a, td.own, .lede b { transition: color var(--ink-t) var(--flow) var(--wd); }
 
 /* ---- the claim ---- */
 .cover { padding: clamp(0.5rem, 1.2vw, 1.25rem) var(--edge-r) clamp(1.5rem, 2.2vw, 2.25rem) var(--edge-l); }
-.cover h1 { font-size: clamp(2.35rem, min(5.4vw, 10vh), 6.25rem); line-height: 0.98; letter-spacing: -0.03em; max-width: 13ch; overflow-wrap: anywhere; }
+.cover h1 { font-size: clamp(2.35rem, min(4.6vw, 7.8vh), 5.75rem); line-height: 0.98; letter-spacing: -0.03em; max-width: 13ch; overflow-wrap: anywhere; }
 .what { display: flex; flex-direction: column; align-items: flex-start; gap: 1.1rem; }
 .lede { font-size: var(--s1); line-height: 1.5; max-width: 52ch; }
 .lede b { font-weight: 400; color: var(--accent-text); }
+/* The claim, the line, its network and what it reads as stand in the first screen of a laptop, so the claim takes little
+   of its height: the words get the wider column, and smaller type in a low window. */
+@media (min-width: 980px) { .cover { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); padding-top: 0.25rem; padding-bottom: clamp(1rem, 2.6vh, 2.25rem); } }
+@media (min-width: 980px) and (max-height: 860px) { .cover .lede { font-size: var(--s0); } .cover .what { gap: 0.7rem; } }
 /* the ways in: one button, and two quieter links beside it */
 .apart > * + * { margin-top: 1rem; }
 .ways { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.5rem; font-size: var(--s-1); }
@@ -39,21 +43,23 @@ a, td.own, .lede b { transition: color var(--ink-t) var(--flow) var(--wd); }
 /* ---- the stage ----
    A line in its field.  It types by itself until someone writes; the field takes the tone read in it;
    the network that reads it hangs from the words. */
-.stage { padding: 1rem var(--edge-r) 0.75rem var(--edge-l); }
-.stage-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1.75rem; font-size: var(--s-1); min-height: 2.75rem; }
+/* All of it follows the window's height: from the heading to "Pull it apart" it takes about three quarters of a window. */
+.stage { --row: min(5.75rem, 9.5vh); --fall: clamp(232px, 33vh, 400px); padding: clamp(0.5rem, 1.4vh, 1rem) var(--edge-r) 0.35rem var(--edge-l); }
+@media (max-width: 640px) { .stage { --fall: clamp(284px, 34vh, 350px); } }
+.stage-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1.75rem; font-size: var(--s-1); min-height: 2.5rem; }
 .stage-head h2 { font-size: var(--s0); flex: none; }
 .stage-head p { flex: 1 1 18rem; min-width: 0; }
 .stage-head .do { display: flex; gap: 0.5rem; margin-left: auto; }
 #take { min-width: 11.5rem; }
 /* the press: the pad; before anyone has written, the line that types itself, in its place; and behind
    the pad the passes, laid out the same so every letter lands in register */
-.press { position: relative; container-type: inline-size; padding-left: var(--hang); margin-top: 0.5rem; }
+.press { position: relative; container-type: inline-size; padding-left: var(--hang); margin-top: clamp(0.15rem, 0.8vh, 0.5rem); }
 /* The type is as large as lets the line, with what the font will add to it, stand in one row: --cap letters
    across, each 0.6 of the size.  The script takes the smallest of four that holds it. */
 .press .pad, .press .live, .passes .pass {
-  --size: min(7rem, 12vh, calc(100cqi / (var(--cap, 34) * 0.604)));
+  --size: min(var(--row), calc(100cqi / (var(--cap, 34) * 0.604)));
   font-size: max(0.95rem, var(--size)); line-height: 1.38; white-space: pre-wrap; overflow-wrap: break-word; align-content: end;
-  min-height: calc(1.38 * min(7rem, 12vh, 100cqi / 9.67));                       /* (one row of the largest: nothing below moves for the size) */
+  min-height: calc(1.38 * min(var(--row), 100cqi / 9.67));                       /* (one row of the largest: nothing below moves for the size) */
 }
 .press .pad { position: relative; z-index: 1; outline: none; overflow: hidden; caret-color: var(--fg); }
 .pad > div { min-height: 1.38em; }
@@ -103,10 +109,20 @@ a, td.own, .lede b { transition: color var(--ink-t) var(--flow) var(--wd); }
 .pass[data-t="sarcasm"] { --c: var(--m-sarcasm); font-variation-settings: "NSAR" 1; --dx: -0.2em; --dy: 0.24em; }
 @media (prefers-reduced-motion: reduce) { .note, .passes, .pass, .pass > div { transition: none; } }
 /* the network, hung from the line */
-#fig { margin-top: 0.3rem; }
+#fig { margin-top: 0.15rem; }
 /* under it: the reading in words, and lines to try */
-.stage-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem clamp(2rem, 5vw, 5rem); align-items: start; padding-top: 0.9rem; }
-@media (min-width: 980px) { .stage-foot { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+.stage-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.35rem clamp(2rem, 5vw, 5rem); align-items: start; padding-top: 0.55rem; }
+/* (the lines to try stand in one row, under the reading and the hint) */
+@media (min-width: 980px) { .stage-foot { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } .stage-foot .chips { grid-column: 1 / -1; } }
+/* (on a phone that row slides sideways, from edge to edge; a line cut by the edge says that there are more) */
+@media (max-width: 640px) { .stage-foot .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--edge-r)) 0 calc(-1 * var(--edge-l)); padding: 0 var(--edge-r) 0 var(--edge-l); }
+  .stage-foot .chips button { flex: none; white-space: nowrap; }
+  /* (the longest reading is 32 letters, "reads as sarcasm, 100 out of 100": it stands in one row; the note under it has room for two) */
+  .stage-foot > div:first-child { container-type: inline-size; }                 /* (its own column, not the window: 100vw counts a scroll bar) */
+  .stage-foot .reads { font-size: min(var(--s2), calc(100cqi / 19.6)); line-height: 1.5rem; }
+  .stage-foot .heard { min-height: 3.2em; margin-top: 0.2rem; }
+  .stage-foot .also { column-gap: 0.6rem; } .stage-foot .also span[data-r]::before { width: 1.25rem; } }      /* (one row, with 100 in both) */
+@media (max-width: 350px) { .stage-foot .also > span:first-child { flex-basis: 100%; } }
 /* the reply in words, when the window is too narrow for the hairline (see sayCut) */
 #pad-says:not(:empty) { display: block; }
 @media (pointer: coarse) { #take kbd { display: none; } }
@@ -312,16 +328,14 @@ code { font: inherit; }
         <p class="also" id="reads-also" aria-hidden="true"><span>also read:</span><span data-r="worry">worry <b>0</b></span><span data-r="contrast">contrast <b>0</b></span></p>
         <p class="vh" id="announce" role="status"></p>
       </div>
-      <div>
-        <p class="small" id="pad-hint"><span id="pad-says"></span>Tab takes the hairline reply. Nothing you type leaves the page.</p>
-        <div class="chips" id="chips" role="group" aria-label="Lines to try">
-          <button type="button">thank y</button>
-          <button type="button">I will definately</button>
-          <button type="button">12 + 9 =</button>
-          <button type="button">what time is it?</button>
-          <button type="button">oh great, another meeting</button>
-          <button type="button">send it asap, we are late</button>
-        </div>
+      <p class="small" id="pad-hint"><span id="pad-says"></span>Tab takes the hairline reply. Nothing you type leaves the page.</p>
+      <div class="chips" id="chips" role="group" aria-label="Lines to try">
+        <button type="button">thank y</button>
+        <button type="button">I will definately</button>
+        <button type="button">12 + 9 =</button>
+        <button type="button">what time is it?</button>
+        <button type="button">oh great, another meeting</button>
+        <button type="button">send it asap, we are late</button>
       </div>
     </div>
     <details class="apart" id="apart">

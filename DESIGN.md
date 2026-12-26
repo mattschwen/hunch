@@ -19,7 +19,7 @@ colors:
 typography:
   display:
     fontFamily: "Hunch, ui-monospace, SF Mono, Menlo, Consolas, monospace"
-    fontSize: "clamp(2.35rem, min(5.4vw, 10vh), 6.25rem)"
+    fontSize: "clamp(2.35rem, min(4.6vw, 7.8vh), 5.75rem)"
     fontWeight: 400
     lineHeight: 0.98
     letterSpacing: "-0.03em"
@@ -179,7 +179,7 @@ White, mist, cream, mint, rose, sky, stone (light); night, black, plum, forest (
 
 ### Hierarchy
 Five sizes are tokens in `src/shell.css` (`--s-1` to `--s3`); a line on a field is sized by its field.
-- **Display** (400, `clamp(2.35rem, min(6.4vw, 11vh), 7rem)`, 0.98, -0.03em, 13ch): the one `h1` of a page. The home page's is a little smaller (`5.4vw`, `10vh`, 6.25rem), so that the stage under it shows in the first screen of a laptop. The specimen's `h1` is the name of the font, across the whole window.
+- **Display** (400, `clamp(2.35rem, min(6.4vw, 11vh), 7rem)`, 0.98, -0.03em, 13ch): the one `h1` of a page. The home page's is a little smaller (`4.6vw`, `7.8vh`, 5.75rem), so that the stage under it shows in the first screen of a laptop. The specimen's `h1` is the name of the font, across the whole window.
 - **Heading** (`--s3`: `clamp(2rem, 4.2vw, 3.9rem)`, 1.04, -0.02em): a part of a page. On a wide window it stands beside one short paragraph that says what it means (`.head`).
 - **Reading** (`--s2`: `clamp(1.35rem, 2.2vw, 2rem)`, 1.2): what a line reads as, in words, under the figure.
 - **Lede** (`--s1`: `clamp(1.05rem, 1.35vw, 1.25rem)`, 1.5, 52ch): the paragraph under a title, and names in a row.
@@ -270,18 +270,20 @@ The page moves as water does: a colour arrives, spreads and settles, and nothing
 - Buttons on a field are drawn in its own ink, and the first is filled with it. Links and chips are underlined in it.
 
 ### The stage (home)
+- **It fits the window.** On a laptop the claim, the line, its network and what it reads as stand in the first screen, and the stage takes at most four fifths of the height (88% on a phone). Its sizes follow the window's height: `--row` for the line (`9.5vh`), `--fall` for the network (`33vh`, never under 232px). A line in one row never changes the stage's height. The lines to try are one row; on a phone that row slides sideways.
 - One field in the first screen. From top to bottom: a small heading and one line on what to do; the line, which types itself until someone writes; the network hung from it; what it reads as in words, with "Take the reply" at the head of the field; lines to try; "Pull it apart"; and the floor, which is the font file drawn to scale.
 - **Pull it apart** (closed): the seven inks as toggles with their strengths, "Pull a print", "Misregister" and "Draw this tone". Misregister slides seven translucent passes of the line out of register, each drawn by the font at that tone's full strength.
 - **The font file, to scale:** one row of patches from edge to edge, each as wide as its share of the bytes of `Hunch-Regular.ttf` (measured from the file when the pages are built) and drawn as the page draws that part: solid for the letters, hairlines for what it says, the seven inks for the tones, the accent for the network. When the line above is whole, the parts that did something to it are at full strength and the others at 0.26; what is lit is read off the line, never listed by hand. The key under it is links to the parts of the page.
 
 ### The network, hung from the line (signature)
 - `HunchNetFigure(host, net, { fall: true, at, height, margin })`. Three rows, and in the hanging margin what each of them is: the marks of the words, the twelve sums, the seven tones and two readings.
-- **The path is the picture.** A sum's ribbon to the strongest tone is as wide as its share in that tone, and is made of the ribbons of the words that filled the sum. Where ribbons cross, the upper one has a rim of the ground. All of them together are 42px wide at full strength (26px on a phone) and never under 1.5px each. Three more kinds of wire may stand beside them, all thin: dashed for what pulls away from the tone, half ink for what feeds another tone at 20 or more, faint for a word's strongest wire that is not on the path.
+- **The path is the picture.** A sum's ribbon to the strongest tone is as wide as its share in that tone, and is made of the ribbons of the words that filled the sum. Where ribbons cross, the upper one has a rim of the ground. All of them together are 42px wide at full strength (28px where the figure is low, 26px on a phone) and never under 1.5px each. Three more kinds of wire may stand beside them, all thin: dashed for what pulls away from the tone, half ink for what feeds another tone at 20 or more, faint for a word's strongest wire that is not on the path.
 - **A sum is a disc or a ring.** A disc is above nothing and fills by its area; a ring is below it and gets thicker. A sum on the path is in full ink, any other in half.
 - **An arrow between two marks** says that the second word is weighed by the first. Only the three strongest cases are drawn.
 - **A tone** is its graph of the last 40 keys with the present strength as a bar at its end, its figure at 22px, its name at 14px. The strongest is set in reverse, and so is a reading at 50 or more.
-- **One sentence under the figure** says how to read it and names the tone: "Follow the wide lines from the words to sarcasm."
+- **One sentence under the figure** says how to read it and names the tone, in one row on a laptop: "Follow the wide lines from the words to sarcasm; dashed ones pull away. Press a word's mark or a tone to try it."
 - A line longer than twelve words shows the twelve that count most, in their order.
+- Where the line stands in more than one row the figure writes the words over their marks. Names never touch: where there is no room for all, those that count most are written. Every mark stays.
 - No lettering in it is under 13px. On a phone the names of the tones take turns in two rows, and the two readings are said under the figure in words.
 - **It can be played.** Pointing at a word leaves only that word's ribbons and says what the line would read as without it; a press lifts the word out. Pointing at a tone and pressing it pushes the line there. Along the graphs of the tones the figure goes back key by key. What a press did is said in the sentence under the figure, with "Put it back" beside it, so nothing new appears on the page for it. The marks, the tones and the graphs are real controls: two toolbars and a slider, by arrow keys as well.
 - **A lifted word** hangs over its own hole: two thirds of the field's ink, 0.66em up, a dashed rule where it stood. The hole keeps the word's width, so no other word moves. A press on the hanging word puts it back.

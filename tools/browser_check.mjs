@@ -1049,6 +1049,40 @@ try {
   check('a tone is named from 30 out of 100: a plain question with 13 of anger reads as even, with no path and no colour, and a sarcastic line as sarcasm',
     hello.most >= 10 && hello.most < 30 && !hello.named && !hello.ribbons && !hello.colour && /^No tone is strong/.test(hello.key) && /^even/.test(hello.says)
     && /sarcasm/.test(jab.named) && jab.ribbons > 0 && jab.colour === 'sarcasm' && /^sarcasm/.test(jab.says) && thrown.length === 0, Object.keys(plainly).map(k => '"' + k + '": ' + (plainly[k].says || JSON.stringify(plainly[k]))).join('; ') + (hello.named || hello.ribbons || !hello.says ? ' ' + JSON.stringify(hello) : ''));
+  // The stage fits the window: on a laptop the claim, the line, the network and what it reads as stand in the first screen, and
+  // the stage with all that is in it takes no more than four fifths of the height; and it is as high for one line as for another.
+  const fits = {};
+  for (const [w, h] of [[1000, 717], [1280, 720], [1440, 900], [390, 844], [360, 800]]) {
+    await desk(w, h);
+    await open('index.html', 2200);
+    const got = [];
+    for (const said of ['thank y', 'oh great, another meeting', 'How are you doing today?']) {
+      await page(`(() => { const p = document.getElementById('pad'); p.focus(); p.innerHTML = '<div><br></div>'; return true; })()`);
+      await caret('#pad > div');
+      await type(said, 10);
+      await sleep(1200);
+      got.push(await page(`(() => { scrollTo(0, 0); const at = e => document.querySelector(e).getBoundingClientRect(); return { stage: Math.round(at('#try').height), reads: Math.round(at('.reads').bottom), room: innerHeight, sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth }; })()`));
+    }
+    fits[w + ' by ' + h] = { ok: got.every(g => g.sideways <= 0 && g.stage <= g.room * (w < 600 ? 0.9 : 0.8) && (w < 600 || g.reads <= g.room)) && got.every(g => g.stage === got[0].stage), got };
+  }
+  const burst = Object.keys(fits).filter(k => !fits[k].ok);
+  check('the stage fits the window: on a laptop the line, its network and what it reads as are in the first screen, and the height is the same for any line', burst.length === 0 && thrown.length === 0,
+    (burst.length ? burst.map(k => k + ' ' + JSON.stringify(fits[k].got)) : Object.keys(fits).map(k => k + ': ' + Math.round(100 * fits[k].got[1].stage / fits[k].got[1].room) + '% of the height')).join('; '));
+  // Where a line takes two rows the figure writes the words itself: on a phone only those that have room, so that none runs into
+  // another, and the words that count most are among them.
+  const twoRows = {};
+  for (const [w, h] of [[390, 844], [1000, 717]]) {
+    await desk(w, h);
+    await open('index.html', 2200);
+    await page(`(() => { const p = document.getElementById('pad'); p.focus(); p.innerHTML = '<div><br></div>'; return true; })()`);
+    await caret('#pad > div');
+    await type('oh great, another meeting that could have been an email', 8);
+    await sleep(1600);
+    twoRows[w] = await page(`(() => { const on = [...document.querySelectorAll('#fig text.name[text-anchor="middle"]')].filter(e => e.getAttribute('y') === '-7' && Number(e.getAttribute('opacity')) > 0.5).map(e => { const r = e.getBoundingClientRect(); return [e.textContent, r.left, r.right]; }).sort((a, b) => a[1] - b[1]);
+      return { apart: document.getElementById('fig').classList.contains('apart'), names: on.map(e => e[0]), runs: on.filter((e, i) => i && e[1] < on[i - 1][2] + 2).length }; })()`);
+  }
+  check('of a line in two rows the network writes the names that have room, the words that count most first, and none runs into another',
+    Object.values(twoRows).every(t => t.apart && !t.runs && t.names.includes('another') && t.names.length >= 4) && twoRows[1000].names.length === 10 && thrown.length === 0, Object.keys(twoRows).map(k => k + ' px: ' + twoRows[k].names.join(' ') + (twoRows[k].runs ? ' (' + twoRows[k].runs + ' run together)' : '')).join('; '));
   // On a wide window the network stands at the side of the page, which makes room for it: nothing of the page is under it.  Its
   // button says whether it is open, it comes back as it was left, and on a phone it is a sheet over the foot of the window.
   const docked = {};

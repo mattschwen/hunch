@@ -30,7 +30,7 @@ CI runs the first group on every push.
 
 | Command | What it holds |
 | --- | --- |
-| `make browsers` | 100 checks in a headless Chrome: the pages load without script errors, answer, correct, read moods, keep the network exact, move in steps, keep their colour from one tone to the next, drop no frame while typing, take a reply with Tab |
+| `make browsers` | 102 checks in a headless Chrome: the pages load without script errors, answer, correct, read moods, keep the network exact, move in steps, keep their colour from one tone to the next, drop no frame while typing, take a reply with Tab |
 | `make probe BROWSER=safari` | 32 checks from inside the pages in Safari, the last a walk from page to page by the site's own links; also `firefox`, `chrome`, and `ios` for the iPhone Simulator |
 | `net-check.html` | open it in any browser: it says whether that browser applies `avar` version 2 and whether its numbers match |
 

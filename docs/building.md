@@ -48,7 +48,7 @@ network's sums and tones on 60 sentences, and the glyphs of 660 texts with repli
 ## In browsers
 
 ```bash
-make browsers                 # headless Chrome: 100 checks, about ten minutes
+make browsers                 # headless Chrome: 102 checks, about ten minutes
 make probe BROWSER=safari     # or firefox, chrome, ios (the iPhone Simulator): 30 checks each
 ```
 

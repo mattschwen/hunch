@@ -194,7 +194,8 @@
     // full each sum is, how strong each tone, how visible each case of word order (two to a word)
     var WY = 0, WA = MAXW, WH = 2 * MAXW, AC = 3 * MAXW, TN = AC + K, AR = TN + T, N = AR + MAXW * 2;
     var cur = new Float32Array(N), goal = new Float32Array(N), arcFrom = [], halves = [], wires = {};
-    var f = null, lastText = null, raf = 0, last = 0, prevWords = [], hist = [], apart = false;
+    var f = null, lastText = null, raf = 0, last = 0, prevWords = [], hist = [], apart = false, mute = [];      // (mute: the words whose names have no room)
+    var EVEN = 'No tone is strong in this line, so no path stands out.';
     var seen = null, trace = null, pinned = null, note = null, back = -1, holding = false;      // what is drawn, and what of it a reader points at
     css();
     host.classList.add('netfig');
@@ -216,10 +217,10 @@
         g.lab = g.small ? 60 : 54;
         g.tall = Math.max(42, Math.round(g.H * 0.18));
         g.bar = g.H - g.lab - g.tall;
-        g.R = g.small ? 10.5 : 15;
+        g.R = g.small ? 10.5 : g.H < 250 ? 12.5 : 15;
         g.word = 2;
         g.hid = Math.round(g.bar * 0.5) + 2;
-        g.budget = g.small ? 26 : 42;
+        g.budget = g.small ? 26 : Math.max(28, Math.min(42, Math.round(g.H * 0.14)));      // (a low figure has no room for broad bends)
         g.chars = 99;
         return g;
       }
@@ -263,11 +264,11 @@
 
     // How to read the drawing (a narrow one says no more than it must), and what can be pressed in it.
     function follow(name, dashed) {
-      return 'Follow the wide lines from the words to ' + name + '.' + (dashed && !(FALL && o.onword && f.g.W < 560) ? ' Dashed ones pull away from it.' : '');
+      return 'Follow the wide lines from the words to ' + name + (dashed && !(FALL && o.onword && f.g.W < 560) ? '; dashed ones pull away.' : '.');
     }
 
     function invite() {
-      return FALL && o.onword ? ' Press a word\u2019s mark to lift it out' + (o.ontone ? ', or a tone to push the line there.' : '.') : '';
+      return FALL && o.onword ? ' Press a word\u2019s mark' + (o.ontone ? ' or a tone to try it.' : ' to lift it out.') : '';
     }
 
     function build() {
@@ -284,7 +285,7 @@
       f.told = tag('span', '', f.key);         // what came of a press
       f.told.setAttribute('role', 'status');
       f.key.style.paddingLeft = g.inset + 'px';
-      put(f.key, 'data-room', follow('sarcasm', true) + invite());
+      put(f.key, 'data-room', [follow('sarcasm', true), EVEN].sort(function (a, b) { return b.length - a.length; })[0] + invite());
       f.thin = svg('g', {}, top);
       f.lead = svg('g', {}, top);
       for (i = 0; i < MAXW * 2; i++) { f.arcs.push(svg('path', { 'class': 'arc', opacity: 0, d: 'M0 0' }, top)); }
@@ -323,7 +324,8 @@
           }
         }
         if (g.notes) {                         // in the margin, what each row is
-          [[8, ['the thicker the', 'mark, the more', 'the word counts']], [g.hid - 19, ['twelve sums,', 'filled by the', 'words above']], [g.bar + g.tall - 27, ['seven tones and', 'two readings,', '0 to 100']]].forEach(function (n) {
+          (g.hid < 94 ? [[4, ['a thick mark', 'counts more']], [g.hid - 5, ['twelve sums']], [g.bar + g.tall - 2, ['seven tones', 'and 2 readings']]]     // (a low figure: in fewer words)
+            : [[8, ['the thicker the', 'mark, the more', 'the word counts']], [g.hid - 19, ['twelve sums,', 'filled by the', 'words above']], [g.bar + g.tall - 27, ['seven tones and', 'two readings,', '0 to 100']]]).forEach(function (n) {
             n[1].forEach(function (s, q) { svg('text', { x: 0, y: n[0] + 10 + q * 19, 'class': 'hint' }, top, s); });
           });
         }
@@ -567,7 +569,7 @@
           put(f.words[i], 'x', (x - (halves[i] || 0)).toFixed(1));
           put(f.words[i], 'width', (2 * (halves[i] || 0)).toFixed(1));
           put(f.words[i], 'height', (2 + (g.small ? 8 : 11) * cur[WH + i]).toFixed(1));
-          put(f.labels[i], 'x', x.toFixed(1)); put(f.labels[i], 'opacity', apart ? a.toFixed(3) : 0);
+          put(f.labels[i], 'x', x.toFixed(1)); put(f.labels[i], 'opacity', apart && !mute[i] ? a.toFixed(3) : 0);
         } else { put(f.words[i], 'y', (x + 5).toFixed(1)); }
         put(f.words[i], 'opacity', a.toFixed(3));
       }
@@ -611,7 +613,7 @@
     function place(i, n, w) {
       var at = FALL && o.at && !apart ? o.at(w) : null;
       if (at) { halves[i] = at[1]; return at[0] / f.g.W; }
-      halves[i] = 20;
+      halves[i] = Math.min(20, (f.g.W - f.g.inset) / n / 2 - 3);
       return FALL ? (f.g.inset + (f.g.W - f.g.inset) * (i + 0.5) / n) / f.g.W : (i + 0.5) / n;
     }
     function push(all, text) { all = all.slice(0, T); all.text = text; hist.push(all); if (hist.length > LEN) { hist.shift(); } }
@@ -702,6 +704,17 @@
           .forEach(function (r) { want('also', 't' + r[1] + '-' + j, 1.5, 0, 0, undefined, r[1], j); });
       }
       strong = Math.max.apply(null, [1e-6].concat(gave));
+      // The words' names, where the figure writes them itself: on a narrow one they have no room for all, and the words that
+      // count most keep theirs.  (Every mark stays, and says its word when it is pointed at.)
+      mute = [];
+      if (FALL && apart) {
+        z = [];
+        pick.map(function (w, i) { return i; }).sort(function (a, b) { return gave[pick[b]] - gave[pick[a]] || a - b; }).forEach(function (i) {
+          var x = place(i, n, pick[i]) * g.W, half = words[pick[i]].length * 4.2 + 4;
+          mute[i] = z.some(function (q) { return x - half < q[1] && x + half > q[0]; });
+          if (!mute[i]) { z.push([x - half, x + half]); }
+        });
+      }
       for (i = 0; i < MAXW; i++) {
         if (i >= n) { goal[WA + i] = goal[AR + 2 * i] = goal[AR + 2 * i + 1] = 0; continue; }
         w = pick[i];
@@ -777,7 +790,7 @@
       }
       if (!FALL) { for (j = 0; j < TT; j++) { if (j === lead) { host.style.setProperty('--nf-lead', HUES[j]); } } }
       z = Object.keys(wires).some(function (q) { return q[0] === 'a' && wires[q].gw; });
-      seen.rest = !n ? 'Type a line, and see what each word does.' : (lead < 0 ? 'No tone is strong in this line, so no path stands out.'
+      seen.rest = !n ? 'Type a line, and see what each word does.' : (lead < 0 ? EVEN
         : follow(NAMES[lead], z) + (many > n ? ' Drawn: the ' + n + ' words that count most.' : '')) +
         invite();
       if (past) { tracing(); go(first); return null; }

@@ -9,6 +9,22 @@ Entries before "Ready to open the source" refer to sections of the README that n
 Speed is [docs/performance.md](docs/performance.md), Limits [docs/limits.md](docs/limits.md), the
 network [docs/network.md](docs/network.md), and the rest are listed in [docs/README.md](docs/README.md).
 
+## The site after 5.73: the writing panel fits the window (25 December)
+
+The panel on the home page was as high as the window or higher: 745 px in a window of 717, 691 in one of
+720, and what the line reads as stood below the first screen in all of the seven sizes measured.
+
+- **One screen.** On a laptop the claim, the line, its network and what it reads as are in the first screen now.
+  The panel takes 75% of a window of 1000 by 717 (it was 104%), 70% of 1440 by 900 (82%) and 84% of a phone
+  (104%). The line and the drawing follow the window's height, and the claim above takes less of it.
+- **Less text in it.** The sentence under the drawing stands in one row, and so do the lines to try. On a phone
+  that row slides sideways.
+- **Nothing moves.** The panel is as high for "thank y" as for "oh great, another meeting". On a phone the reading,
+  the note under it and the two readings beside it broke into a second row for some lines and moved the page. A
+  Chrome check holds this and the height, in five window sizes.
+- **Words that ran together.** Of a line in two rows the drawing writes the words itself, and on a phone they ran
+  into one another. Only those that have room are written now, the ones that count most first.
+
 ## Hunch 5.73: accents, curly quotes and dashes take the tones (23 December)
 
 Until now the tones moved the 94 ASCII characters. The é of a joyful "café" and the ’ of an angry "don’t"
