@@ -385,6 +385,9 @@ How to read it:
   strongest wire off the path. All other wires are left out: a line of twelve
   words has about 250.
 - **A disc** is a sum above nothing, a ring one below it; the fuller, the stronger.
+- **No path** means that no tone is strong. A tone is named, and its path drawn, from 30 out of 100, where
+  the page also takes its colour. Plain lines have a little of this and that: "How are you doing today?" has
+  13 of anger, which the numbers show and nothing more.
 - **An arrow** from one word to a later one says that the second is weighed by the first.
 - **The graphs** show the last 40 keys. Worry and contrast are read too, but no letter is drawn by them.
 

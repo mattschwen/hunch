@@ -480,10 +480,10 @@ def shift(region, dx, dy, glyph):
 
 def tone_tuples(glyph, place, stem, clocks, drawn=None):
     """What the tone axes do to one outline.  place: the letter's place in the alphabet, which
-    sets where it rides on the wave.  clocks: the regions of the motion axes (see build.py).
+    sets where it rides on the wave, or None for a mark, which moves with the letter that wears it.
+    clocks: the regions of the motion axes (see build.py).
     drawn: {tone: [(x, y), ...]} a designer's drawing of this letter at that tone's extreme, point
     for point like the default outline: the difference is the tone's delta, in place of SHAPE's."""
-    C_UP, S_UP, S_DN, J_UP, J_DN = clocks
     if not len(glyph.coordinates):
         return []
     pts, nrm, out = list(glyph.coordinates), normals(glyph), []
@@ -496,6 +496,14 @@ def tone_tuples(glyph, place, stem, clocks, drawn=None):
             deltas = [(round(nx * grow + lean * (y - 250)), round(ny * grow + rise * max(0, y))) for (x, y), (nx, ny) in zip(pts, nrm)]
         if any(d != (0, 0) for d in deltas):
             out.append(TupleVariation({tag: (QUIET, 1, 1)}, deltas + [(0, 0)] * 4))
+    if place is None:
+        return out
+    return out + [shift(region, dx, dy, glyph) for region, dx, dy in stirring(place, clocks)]
+
+
+def stirring(place, clocks):
+    """How each tone moves a letter that stands `place` letters into the alphabet: [(region, dx, dy)]."""
+    C_UP, S_UP, S_DN, J_UP, J_DN = clocks
 
     def both(tag, clock):                                   # a tone times a clock: a region over two axes
         region = {tag: (QUIET, 1, 1)}
@@ -504,13 +512,26 @@ def tone_tuples(glyph, place, stem, clocks, drawn=None):
     phase, amp = place * math.pi / 2, 70
     c, s = amp * math.cos(phase), amp * math.sin(phase)
     flip = 1 if place % 2 == 0 else -1
-    out += [shift({'NJOY': (QUIET, 1, 1)}, 0, 0.35 * c, glyph),                  # joy: letters sit on a wave, and ride it
-            shift(both('NJOY', C_UP), 0, -2 * c, glyph), shift(both('NJOY', S_UP), 0, s, glyph),
-            shift(both('NJOY', S_DN), 0, -s, glyph),
-            shift(both('NCLM', C_UP), 0, -30, glyph),                        # calm breathes
-            shift(both('NANG', J_UP), 30, 0, glyph), shift(both('NANG', J_DN), -30, 0, glyph),      # anger shakes
-            shift(both('NSAD', C_UP), 0, -40, glyph),                        # sadness sinks and comes back
-            shift(both('NFEA', J_UP), 12 * flip, 20 * flip, glyph),          # fear: neighbours twitch apart
-            shift(both('NFEA', J_DN), -12 * flip, -20 * flip, glyph),
-            shift(both('NURG', C_UP), 34, 0, glyph)]                         # urgency lunges forward
+    return [({'NJOY': (QUIET, 1, 1)}, 0, 0.35 * c),                              # joy: letters sit on a wave, and ride it
+            (both('NJOY', C_UP), 0, -2 * c), (both('NJOY', S_UP), 0, s), (both('NJOY', S_DN), 0, -s),
+            (both('NCLM', C_UP), 0, -30),                                    # calm breathes
+            (both('NANG', J_UP), 30, 0), (both('NANG', J_DN), -30, 0),       # anger shakes
+            (both('NSAD', C_UP), 0, -40),                                    # sadness sinks and comes back
+            (both('NFEA', J_UP), 12 * flip, 20 * flip),                      # fear: neighbours twitch apart
+            (both('NFEA', J_DN), -12 * flip, -20 * flip),
+            (both('NURG', C_UP), 34, 0)]                                     # urgency lunges forward
+
+
+def worn_tuples(place, takes, clocks):
+    """What the tones do to a letter put together from a letter and a mark.  Both bring their own shapes, and the
+    letter its motion; here the mark goes where the letter goes.
+    takes: {tone: ((dx, dy) for the letter, (dx, dy) for the mark)}, how far each is moved from its place."""
+    out = []
+    for tag, tone in TONES:
+        deltas = [(round(x), round(y)) for x, y in takes[tone]]
+        if any(d != (0, 0) for d in deltas):
+            out.append(TupleVariation({tag: (QUIET, 1, 1)}, deltas + [(0, 0)] * 4))
+    for region, dx, dy in stirring(place, clocks):
+        if round(dx) or round(dy):
+            out.append(TupleVariation(region, [(0, 0), (round(dx), round(dy))] + [(0, 0)] * 4))
     return out

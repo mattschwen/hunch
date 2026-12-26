@@ -822,7 +822,7 @@ make setup &amp;&amp; make play</pre>
     if (!demo && (played || document.activeElement === pad)) { follow(text.trim() ? readingOf(text) : null, text); }      // (as on a key: see watchKey)
     showReading(text.trim() ? readingOf(text) : null, text);
     order = r.tones.map(function (v, j) { return j; }).sort(function (a, b) { return r.tones[b] - r.tones[a]; });
-    parts = order.filter(function (j) { return r.tones[j] >= 0.1; }).slice(1, 3).map(function (j) { return NAMES[j] + ' ' + Math.round(100 * r.tones[j]); });
+    parts = r.lead < 0 ? [] : order.filter(function (j) { return r.tones[j] >= 0.1; }).slice(1, 3).map(function (j) { return NAMES[j] + ' ' + Math.round(100 * r.tones[j]); });
     said = !text.trim() ? 'Type a line.'
       : (parts.length ? 'With ' + parts.join(' and ') + '. ' : '') +
         (r.links.length ? 'It weighs \u201c' + r.links[0][1] + '\u201d by the \u201c' + r.links[0][0] + '\u201d before it.' : parts.length ? '' : 'Each word is weighed, and the weights add up.');
@@ -990,6 +990,7 @@ make setup &amp;&amp; make play</pre>
   }
   addEventListener('resize', printLater);
   var also = Array.prototype.slice.call(byId('reads-also').querySelectorAll('span[data-r]'));
+  var named = -1;                              // the tone the last reading named
   function showReading(tones, text) {          // the line under the caret: what it reads as, its seven inks, and its two readings
     var best = -1, j, v, n, said, x = tones && text ? extrasOf(text) : null, too = [];
     READ_KEYS.forEach(function (name, q) {       // worry and contrast: a bar and a figure each, in ink from a half up
@@ -1003,8 +1004,10 @@ make setup &amp;&amp; make play</pre>
       inks[j].style.setProperty('--v', v.toFixed(2));
       n = String(Math.round(100 * v));
       if (inks[j].lastChild.textContent !== n) { inks[j].lastChild.textContent = n; }
-      if (tones && v >= 0.1 && (best < 0 || v > tones[best])) { best = j; }
+      if (tones && (best < 0 || v > tones[best])) { best = j; }
     }
+    if (best >= 0 && tones[best] < (best === named ? 0.26 : 0.3)) { best = -1; }      // (named where the page takes its colour, src/follow.js)
+    named = best;
     inks.forEach(function (b, k) { b.classList.toggle('lead', k === best); });
     said = !tones ? 'nothing yet: write a line' : best < 0 ? 'even: no tone is strong' : SAID[TONE_KEYS[best]] + ', ' + Math.round(100 * tones[best]) + ' out of 100';
     if (readsAs.textContent !== said) { readsAs.textContent = said; }

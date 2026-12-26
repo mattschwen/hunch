@@ -64,7 +64,7 @@ var card   = HunchNetFigure.panel(model);              // or: a small card in th
     var r = figure.show(text()), best = 0, j;
     lines.push(r.tones);
     for (j = 1; j < r.tones.length; j++) { if (r.tones[j] > r.tones[best]) { best = j; } }
-    reads.textContent = r.tones[best] >= 0.1 ? NAMES[best] + ', ' + Math.round(100 * r.tones[best]) + ' out of 100' : 'even: no tone is strong';
+    reads.textContent = r.tones[best] >= 0.3 ? NAMES[best] + ', ' + Math.round(100 * r.tones[best]) + ' out of 100' : 'even: no tone is strong';
   }
   Hunch.ready.then(function () {
     var net = Hunch.net, w = net.model();

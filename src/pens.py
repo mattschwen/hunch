@@ -59,6 +59,16 @@ FACES = {
     'sarcasm': {'pen': {'v': 134, 'h': 44, 'p': 1.3}, 'cap': {'round': 1}, 'xh': -24, 'width': 1.04, 'full': 1.05,
                 'dot': 1.3, 'rise': 0.05},
 }
+# The marks on letters (é, ñ, ő) are small: at a letter's weight a ring closes and a tilde is a lump.  So the heavy tones
+# draw them with a lighter and more even pen, and fear shakes them less.  What is not here is as in FACES.
+MARK_FACES = {
+    'joy': {'pen': {'v': 100, 'h': 92}},
+    'calm': {'pen': {'nib': 48, 'angle': 30, 'hair': 44, 'taper': 0.15}},
+    'anger': {'pen': {'v': 102, 'h': 88}, 'cap': {'spike': 0.2}, 'full': 1.1},
+    'fear': {'tremble': 7},
+    'urgent': {'pen': {'v': 92, 'h': 78}},
+    'sarcasm': {'pen': {'v': 104, 'h': 60, 'p': 1.3}},
+}
 HEAVIEST = 1.66 * S                  # a stem thicker than this clogs a 600-unit cell
 
 
@@ -134,22 +144,36 @@ def level(y, x, f, name):
     return y + bounce(f, name)
 
 
+def carried(p, f, name):
+    """Where a face takes a place on a letter: x-height, width, lean, droop, rise and lift, all but the tremble."""
+    x, y = p
+    xh = f.get('xh', 0)
+    if xh:
+        y += xh * min(1, max(0, (y - 200) / (XH - 200))) if y <= XH + 40 else xh
+    x = 300 + (x - 300) * f.get('width', 1)
+    x += f.get('slant', 0) * (y - 260)
+    y -= f.get('droop', 0) * (x - 300)
+    y += f.get('rise', 0) * max(0, y)
+    return (x, y + bounce(f, name))
+
+
+def worn(face, part, middle):
+    """Where a tone puts the two parts of a letter that wears a mark: ((x, y) for the letter, (x, y) for the mark), each
+    from where the part is drawn.  part: the letter's entry in PARTS (src/glyphs_ext.py); middle: of the mark, at home."""
+    letter, aside, mark, (dx, dy) = part
+    f = goes = FACES[face]
+    if mark == 'mk.tick':                      # a caron beside a tall letter keeps its distance: the tones thicken both
+        goes = dict(f, width=max(1.12, f.get('width', 1)))
+    x, y = sub(carried((300 + aside, 250), f, letter), carried((300, 250), f, letter))
+    a, b = sub(carried(add(middle, (dx, dy)), goes, letter), carried(middle, f, mark))
+    return (x, y), (a, b)
+
+
 def reshape(pc, f, name, k):
     """The skeleton in a face's proportions: x-height, width, lean, fullness of curves, droop, lift, bounce,
     tremble."""
-    up = bounce(f, name)
-
     def mp(p, i):
-        x, y = p
-        xh = f.get('xh', 0)
-        if xh:
-            y += xh * min(1, max(0, (y - 200) / (XH - 200))) if y <= XH + 40 else xh
-        x = 300 + (x - 300) * f.get('width', 1)
-        x += f.get('slant', 0) * (y - 260)
-        y -= f.get('droop', 0) * (x - 300)
-        y += f.get('rise', 0) * max(0, y)
-        y += up
-        return (x, y)
+        return carried(p, f, name)
 
     been = []
 
@@ -300,7 +324,9 @@ def offset(pc, pen, side, thin=None):
             continue
         q1 = isect(legs[0][0], legs[0][1], legs[1][0], legs[1][1]) or lerp(legs[0][2], legs[1][0], 0.5)
         q2 = isect(legs[1][2], legs[1][1], legs[2][2], legs[2][1]) or lerp(legs[1][2], legs[2][0], 0.5)
-        if kind == 'L' or math.dist(q1, q0) > 4 * (math.dist(q0, q3) + 40) or math.dist(q2, q3) > 4 * (math.dist(q0, q3) + 40):
+        # (legs that run almost side by side cross far away: a spike.  Then the curve keeps its own handles)
+        far = 1.25 * math.dist(q0, q3) + 40
+        if kind == 'L' or math.dist(q1, q0) > far or math.dist(q2, q3) > far:
             q1, q2 = (lerp(q0, q3, 1 / 3), lerp(q0, q3, 2 / 3)) if kind == 'L' else (add(q0, sub(c1, p0)), add(q3, sub(c2, p3)))
         out.append([q0, q1, q2, q3])
     return out
@@ -535,7 +561,8 @@ def fill(el, f, name, k, base=1.0):
     pc = reshape(pc, dict(f, tremble=f.get('tremble', 0) * 0.45), name, k)       # (a dot is small: it shakes less)
     cx = sum(c[0][0] for c in pc) / len(pc)
     cy = sum(c[0][1] for c in pc) / len(pc)
-    s = f.get('dot', 1) * base ** 0.6           # dots grow with the weight, a little less than the strokes
+    # dots grow with the weight, a little less than the strokes, and no further than the stem over them leaves room (! ?)
+    s = min(f.get('dot', 1) * base ** 0.6, 1.46 / base ** 0.25)
     sc = lambda p: (cx + (p[0] - cx) * s, cy + (p[1] - cy) * s)
     return [([sc(pc[0][0])] + [('C', sc(c[1]), sc(c[2]), sc(c[3])) for c in pc], False)]
 
@@ -593,10 +620,14 @@ def single(elements, weight=1.0, soft=False, xform=None, base=1.0, name='x'):
     return compile_faces({'default': cs})[0]
 
 
-def faces(name, elements, base=1.0):
+def faces(name, elements, base=1.0, mark=False):
     """The letter in every face.  Contours run as TrueType wants them (outlines clockwise, holes the other way),
     decided on the default face and kept for every face, so the points stay in the same order."""
-    made = {face: draw(name, elements, f, base) for face, f in FACES.items()}
+    made = {}
+    for face, f in FACES.items():
+        own = MARK_FACES.get(face) if mark else None
+        # (a mark that is heavy already takes only a part of the bold)
+        made[face] = draw(name, elements, dict(f, **own), 1 + 0.35 * (base - 1)) if own else draw(name, elements, f, base)
     kinds = lambda cs: [[sg[0] if isinstance(sg[0], str) else 'P' for sg in c] for c, _ in cs]
     for face, cs in made.items():
         assert kinds(cs) == kinds(made['default']), '%s: the %s face has other points than the default' % (name, face)
@@ -663,3 +694,9 @@ def _straight(p, sg):
     along = lambda q: (q[0] - a[0]) * u[0] + (q[1] - a[1]) * u[1]
     return off(b) < 0.5 and off(c) < 0.5 and -0.5 <= along(b) <= L + 0.5 and -0.5 <= along(c) <= L + 0.5
 
+
+def in_tones(name, elements, base=1.0, mark=False, spare=False):
+    """A character as the font carries it: (default glyph, {face: its points}).  spare: its curves may stray 2 units from
+    the drawing and not 1, which nobody sees and which leaves out one point in seven.  That is for all that is not ASCII:
+    it is most of the characters and little of the text, and the web font has to stay under 1.7 MB."""
+    return compile_faces(faces(name, elements, base, mark), 2.0 if spare else 1.0)

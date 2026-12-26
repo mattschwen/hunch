@@ -23,7 +23,7 @@ make pages      # specimen.html, notes.html, net-check.html and site/
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python src/build.py          # the regular face, about two minutes
 .venv/bin/python src/build.py bold     # the bold companion
-.venv/bin/python tools/shape.py --test # the font test suite: 435 tests, HarfBuzz
+.venv/bin/python tools/shape.py --test # the font test suite: 444 tests, HarfBuzz
 .venv/bin/python tools/prove.py        # the font against plain arithmetic; writes net-check.html
 .venv/bin/python tools/specimen.py     # the pages: specimen.html, notes.html, and site/
 ```
@@ -48,7 +48,7 @@ network's sums and tones on 60 sentences, and the glyphs of 660 texts with repli
 ## In browsers
 
 ```bash
-make browsers                 # headless Chrome: 99 checks, about ten minutes
+make browsers                 # headless Chrome: 100 checks, about ten minutes
 make probe BROWSER=safari     # or firefox, chrome, ios (the iPhone Simulator): 30 checks each
 ```
 

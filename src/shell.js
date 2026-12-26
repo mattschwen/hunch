@@ -214,7 +214,7 @@
     function reading(t) {                      // what a text reads as, in words
       var net = o.net(), tones = net.tones(net.sums(t)), best = 0, j;
       for (j = 1; j < NAMES.length; j++) { if (tones[j] > tones[best]) { best = j; } }
-      return tones[best] >= 0.1 ? NAMES[best] + ', ' + Math.round(100 * tones[best]) : '';
+      return tones[best] >= 0.3 ? NAMES[best] + ', ' + Math.round(100 * tones[best]) : '';
     }
     function word(i, quiet) {                  // quiet: nothing is said of it in the figure
       var t = now(), find = /\S+/g, m, n = 0, w, had, was, is;

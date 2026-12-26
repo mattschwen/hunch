@@ -1032,6 +1032,23 @@ try {
   const unread = Object.keys(drawnNet).filter(k => { const d = drawnNet[k], tone = k.includes('long') ? 'anger' : 'sarcasm'; return d.wires > 45 || d.wires < 6 || d.broad < (k.includes('panel') ? 4 : 5) || d.top !== tone || !d.key.includes('to ' + tone) || d.small < 12.9 || d.arrive < 2 || (k.includes('long') && !(d.names.includes('furious') && d.names.includes('ruined'))); });
   check('the network shows what made the line read as it does: broad ribbons that end at the strongest tone, few wires, no small lettering; of a long line, the words that count most',
     unread.length === 0 && thrown.length === 0, unread.length ? unread.map(k => k + ' ' + JSON.stringify(drawnNet[k])).join('; ').slice(0, 1200) : Object.keys(drawnNet).map(k => k + ': ' + drawnNet[k].wires + ' wires, the widest ' + drawnNet[k].broad.toFixed(1) + ' px').join('; '));
+  // A plain line has a little of this and that: "How are you doing today?" has 13 of anger.  The numbers say so, and nothing
+  // names it, draws a path to it or takes its colour; that begins at 30.
+  const plainly = {};
+  for (const said of ['How are you doing today?', 'oh great, another meeting']) {
+    await desk(1280);
+    await open('index.html', 2600);
+    await page(`(() => { const p = document.getElementById('pad'); p.focus(); p.innerHTML = '<div><br></div>'; return true; })()`);
+    await caret('#pad > div');
+    await type(said, 15);
+    await sleep(1500);
+    plainly[said] = await page(`(() => { const h = document.querySelector('#fig'); return { most: Math.max(...[...document.querySelectorAll('#fig text')].map(e => e.textContent).filter(t => /^\\d+$/.test(t)).map(Number)), named: [...h.querySelectorAll('text.name.top, text.top')].filter(e => Number(e.getAttribute('opacity') || 1) > 0).map(e => e.textContent).join(' '),
+      ribbons: h.querySelectorAll('.wire.lead').length, key: h.querySelector('.nf-key').textContent.slice(0, 60), says: document.getElementById('reads-as') ? document.getElementById('reads-as').textContent : '', colour: document.documentElement.getAttribute('data-tone') || '' }; })()`);
+  }
+  const [hello, jab] = Object.values(plainly);
+  check('a tone is named from 30 out of 100: a plain question with 13 of anger reads as even, with no path and no colour, and a sarcastic line as sarcasm',
+    hello.most >= 10 && hello.most < 30 && !hello.named && !hello.ribbons && !hello.colour && /^No tone is strong/.test(hello.key) && /^even/.test(hello.says)
+    && /sarcasm/.test(jab.named) && jab.ribbons > 0 && jab.colour === 'sarcasm' && /^sarcasm/.test(jab.says) && thrown.length === 0, Object.keys(plainly).map(k => '"' + k + '": ' + (plainly[k].says || JSON.stringify(plainly[k]))).join('; ') + (hello.named || hello.ribbons || !hello.says ? ' ' + JSON.stringify(hello) : ''));
   // On a wide window the network stands at the side of the page, which makes room for it: nothing of the page is under it.  Its
   // button says whether it is open, it comes back as it was left, and on a phone it is a sheet over the foot of the window.
   const docked = {};

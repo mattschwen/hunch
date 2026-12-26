@@ -294,7 +294,7 @@ Hunch.attach(el, { onMood: m =&gt; m.tones })
       el.lastChild.textContent = String(Math.round(100 * v));
       if (v >= 0.5) { el.setAttribute('data-on', ''); too.push(el.getAttribute('data-r')); } else { el.removeAttribute('data-on'); }
     });
-    readsAs.textContent = !text.trim() ? 'nothing yet: type a line' : (r.tones[best] >= 0.1
+    readsAs.textContent = !text.trim() ? 'nothing yet: type a line' : (r.lead >= 0
       ? LABEL[NAMES[best]] + ', ' + Math.round(100 * r.tones[best]) + ' out of 100'
       : 'even: no tone is strong') + (too.length ? '; also ' + too.join(' and ') : '');
   }

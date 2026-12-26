@@ -260,7 +260,7 @@ h1 { font-size: clamp(2.1rem, min(3.6vw, 6.5vh), 3.7rem); line-height: 1; letter
     }
     return known['$' + text];
   }
-  function strongest(t) { var j, b = 0; for (j = 1; j < 7; j++) { if (t[j] > t[b]) { b = j; } } return t[b] >= 0.1 ? b : -1; }
+  function strongest(t) { var j, b = 0; for (j = 1; j < 7; j++) { if (t[j] > t[b]) { b = j; } } return t[b] >= 0.3 ? b : -1; }
   function walk(text) {
     var words = text.split(/\s+/).filter(Boolean), at = [[0, 0, -1, '']], i, t, p;
     for (i = 0; i < words.length; i++) {

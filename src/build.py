@@ -86,7 +86,7 @@ def masters(glyf, names):
     return drawn, report
 from draw import W, UPM, S, CONTRAST, P, st, blob, ring, Fill
 from glyphs import GLYPHS, XH, CAP, squiggle
-import glyphs_ext  # noqa: F401  (adds accented letters and symbols to GLYPHS)
+from glyphs_ext import PARTS, MARK_GLYPHS, LIGHT   # (and adds accented letters and symbols to GLYPHS)
 from model import Model, MAXG, VALID
 import net
 from outlines import tt_glyph, notdef_glyph, shear, rotate
@@ -98,7 +98,7 @@ DIGITS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'
 CH = {c: c for c in LOWER + UPPER}
 CH["'"] = 'quotesingle'
 CH['’'] = 'quoteright'
-VERSION = '5.72'
+VERSION = '5.73'
 
 # characters the hairline voice can draw, and the glyph each is traced from
 GH = {c: c for c in LOWER}
@@ -335,12 +335,19 @@ def build(data_dir=None, out_dir=None, verbose=True, style='Regular'):
 
     # ---- the drawn face ------------------------------------------------
     # The letters the tones move are drawn by src/pens.py: the default face and one face for each tone from the
-    # same skeleton, point for point (see there).  The rest (accents, symbols) are drawn as before.
+    # same skeleton, point for point (see there).  An accented letter is its letter and a mark, put together (see
+    # PARTS in src/glyphs_ext.py): each brings its own faces, and the tones only have to move the mark along.
     import pens
     pen_faces = {}
+    for name, els in MARK_GLYPHS.items():
+        glyph_, pen_faces[name] = pens.in_tones(name, els, outlines.BASE, mark=True, spare=True)
+        add(name, glyph_, W)
     for name, (codes, els) in GLYPHS.items():
-        if els and codes and codes[0] < 128:
-            glyph_, pen_faces[name] = pens.compile_faces(pens.faces(name, els, outlines.BASE))
+        if name in PARTS:
+            letter, aside, mark, (x, y) = PARTS[name]
+            add(name, composite([(letter, aside), (mark, x, y)], glyphs), W)
+        elif els:
+            glyph_, pen_faces[name] = pens.in_tones(name, els, outlines.BASE, mark=name in LIGHT, spare=codes[0] >= 128)
             add(name, glyph_, W)
         else:
             add(name, tt_glyph(els), W)
@@ -370,7 +377,7 @@ def build(data_dir=None, out_dir=None, verbose=True, style='Regular'):
         cmap[code] = 'eol'
 
     motion = defaultdict(list)     # glyph -> [(axis region, (dx, dy) | per-point deltas)]
-    slanted = [nm for nm, (codes, els) in GLYPHS.items() if els]
+    slanted = [nm for nm, (codes, els) in GLYPHS.items() if els and nm not in PARTS] + list(MARK_GLYPHS)
 
     # ---- the hairline voice: zero width, pre-shifted to each position ----
     ghost_src = list(dict.fromkeys(GH.values()))
@@ -1622,10 +1629,13 @@ def build(data_dir=None, out_dir=None, verbose=True, style='Regular'):
         pts = glyf[name].coordinates
         variations.setdefault(name, []).append(
             TupleVariation(SLANT, [(round(lean * (y - 250)), 0) for x, y in pts] + zeros))
+    for name, (letter, aside, mark, (x, y)) in PARTS.items():      # (its two parts lean by themselves, each at home)
+        if y:
+            variations.setdefault(name, []).append(TupleVariation(SLANT, [(0, 0), (round(lean * y), 0)] + zeros))
     # The tone axes of the network move every typed outline into the tone's own face (src/pens.py); or, where a
     # designer has drawn a letter in a tone (design/masters), into that drawing.
     # Composites (word-initial twins, landing twins, the sets used for stress and asides) follow.
-    toned = [nm for nm, (codes, els) in GLYPHS.items() if els and codes and codes[0] < 128]
+    toned = [nm for nm, (codes, els) in GLYPHS.items() if els and nm not in PARTS] + list(MARK_GLYPHS)
     toned += ['%s.o%s' % (c, tag) for tag in ('w1', 'w2', 'w3', 'w4', 't1', 't2', 't3', 't4', 'rush', 'hush') for c in LET]
     drawn, drawn_report = masters(glyf, toned)
     for tone, (taken, refused) in drawn_report.items():
@@ -1634,10 +1644,20 @@ def build(data_dir=None, out_dir=None, verbose=True, style='Regular'):
     for name, by_face in pen_faces.items():      # the pens' faces, where no designer has drawn the letter
         for tone, pts in by_face.items():
             drawn.setdefault(name, {}).setdefault(tone, pts)
+    clocks = (C_UP, S_UP, S_DN, J_UP, J_DN)
     for name in toned:
         place = LOWER.index(name[0].lower()) if name[0].lower() in LOWER and (len(name) == 1 or name[1] == '.') else len(name)
         variations.setdefault(name, []).extend(
-            net.tone_tuples(glyf[name], place, S * outlines.BASE, (C_UP, S_UP, S_DN, J_UP, J_DN), drawn.get(name)))
+            net.tone_tuples(glyf[name], None if name in MARK_GLYPHS else place, S * outlines.BASE, clocks, drawn.get(name)))
+    for name, (letter, aside, mark, to) in PARTS.items():
+        xs, ys = zip(*glyf[mark].coordinates)
+        middle = ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)
+        takes = {}
+        for _, tone in net.TONES:              # how much further than its place each part goes
+            (x, y), (x1, y1) = pens.worn(tone, PARTS[name], middle)
+            takes[tone] = ((x - aside, y), (x1 - to[0], y1 - to[1]))
+        place = LOWER.index((letter if letter != 'dotlessi' else 'i').lower())
+        variations.setdefault(name, []).extend(net.worn_tuples(place, takes, clocks))
     # INKS: every point of a hairline outline moves outward, along the outline's normal, by half the
     # difference between the hairline and a typed stem.  Same points, so it interpolates cleanly;
     # letter shapes at full weight are a little blunter than the drawn ones, which a fast move hides.
@@ -1726,6 +1746,7 @@ def build(data_dir=None, out_dir=None, verbose=True, style='Regular'):
     plain = [nm for nm, (codes, els) in GLYPHS.items()
              if codes and (codes[0] < 128 or nm == 'ellipsis') and nm != 'space' and not chr(codes[0]).islower()]
     key_of.update({nm: nm for nm in plain})
+    key_of.update({nm: 'quotesingle' for nm in ('quoteright', 'quoteleft')})      # don’t is read as don't
     key_of.update({c + suffix: 'shout' for c in UPPER for suffix in ('.up', '.up.init')})     # (see CAPS)
     key_of.update({'rd.' + key: 'emo:' + key for key in READ_FACES})                       # (see READ_EMO)
     weighted, net_rows = net.widths(NET, key_of, supports, blocks, width_of)

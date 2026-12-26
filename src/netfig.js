@@ -66,6 +66,9 @@
   var HUES = ['var(--m-joy, #c98a00)', 'var(--m-calm, #1fa37a)', 'var(--m-anger, #e6333b)', 'var(--m-sad, #3b70e0)', 'var(--m-fear, #8c4fe0)',
               'var(--m-urgent, #e8590c)', 'var(--m-sarcasm, #c2255c)'];
   var READS = ['worry', 'contrast'], READ_HUE = 'var(--nf-ink, currentColor)';       // the readings: rows after the tones
+  // A tone is named from 30 out of 100, and one that is named keeps its name down to 26: where the page takes its colour
+  // (src/follow.js).  Under that a plain line has a little of this and that ("how are you doing today?" has 13 of anger).
+  var NAMED = 0.3, KEPT = 0.26;
   var MAXW = 12, styled = false, kept = {}, keeping = 0;
   var still = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -442,7 +445,7 @@
     function strongest(tones) {
       var best = 0, j;
       for (j = 1; j < TT; j++) { if (tones[j] > tones[best]) { best = j; } }
-      return tones[best] >= 0.1 ? best : -1;
+      return tones[best] >= NAMED ? best : -1;
     }
     function without(w) {                      // what the line would read as with word w taken out of it
       var a = seen.lead, t = outs(net.sums(seen.all.filter(function (word, i) { return i !== w; }).join(' '))), b = strongest(t), was = seen.tones, name = '\u201c' + bare(seen.all[w]) + '\u201d';
@@ -656,7 +659,7 @@
       }
       function pull(j, k) { return (sign[k] > 0 ? net.vp[j][k] : net.vn[j][k]) * act[k]; }       // what sum k puts into tone j
       for (j = 1; j < TT; j++) { if (tones[j] > tones[best]) { best = j; } }
-      lead = n && tones[best] >= 0.1 ? best : -1;
+      lead = n && tones[best] >= (seen && seen.lead === best ? KEPT : NAMED) ? best : -1;
       for (key in wires) { wires[key].gw = 0; }
       // the path to the strongest tone, from its end: each sum's share in it, and in that each word's
       if (lead >= 0) {
@@ -845,7 +848,7 @@
       }
       if (text !== seen && (text.trim() || time.last())) { seen = text; time.push(r.tones); }
       order = r.tones.map(function (v, j) { return j; }).sort(function (x, y) { return r.tones[y] - r.tones[x]; });
-      parts = order.filter(function (j) { return r.tones[j] >= 0.1; }).slice(0, 3);
+      parts = r.lead < 0 ? [] : order.filter(function (j) { return j === r.lead || r.tones[j] >= 0.1; }).slice(0, 3);
       say.textContent = '';
       if (!text.trim()) { say.textContent = 'Type a line.'; return; }
       // the category first: what the line reads as, then what else is in it
@@ -940,7 +943,7 @@
       for (k = 1; k < T; k++) { if (now[k] > now[best]) { best = k; } }
       for (k = 0; k < T; k++) {
         put(lines[k], 'points', hist.map(function (t, i) { return ((LEN - n + i) * step).toFixed(1) + ',' + yv(t[k]).toFixed(1); }).join(' '));
-        put(lines[k], 'stroke-width', k === best && now[k] >= 0.1 ? 3.5 : 2);
+        put(lines[k], 'stroke-width', k === best && now[k] >= NAMED ? 3.5 : 2);
         put(lines[k], 'stroke-opacity', now[k] >= 0.05 ? 1 : 0.45);
         if (now[k] >= 0.05) { at.push([yv(now[k]), k]); }
       }
@@ -953,7 +956,7 @@
         var t = names[a[1]], v = now[a[1]], label = NAMES[a[1]] + ' ' + Math.round(100 * v);
         put(t, 'y', (a[0] + 5).toFixed(1));
         put(t, 'opacity', 1);
-        put(t, 'class', a[1] === best && v >= 0.1 ? 'top' : '');
+        put(t, 'class', a[1] === best && v >= NAMED ? 'top' : '');
         if (t.hunchWord !== label) { t.hunchWord = label; t.textContent = label; }
       });
     }

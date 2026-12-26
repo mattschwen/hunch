@@ -65,7 +65,7 @@ folder for proofs, benches and screenshots.
 | `tools/specimen.py` | Rebuilds the demo page from `src/specimen.html`, Hunch Notes from `src/notes.html` and the website from `src/site.html`. |
 | `tools/serve.py` | Serves the demo and bridges it to the outside models. Gives out no hidden file and answers this machine only. |
 | `tools/check_serve.py` | Holds `tools/serve.py` and `tools/play.py` to that, on a folder with a made-up key (`make serve-check`, part of `make check`, and CI). |
-| `tools/check_letters.py` | Draws every letter in every tone and both weights from `src/` and looks for closed counters and cracks (`make letters`, part of `make check`, and CI). |
+| `tools/check_letters.py` | Draws every letter in every tone and both weights from `src/` and looks for closed counters, cracks and parts that run together (`make letters`, part of `make check`, and CI). |
 | `tools/film.py` | Renders `dist/hunch-demo.gif` from the font, without a browser. |
 | `tools/preview.py` | Draws `dist/preview.png`, the picture a shared link to the site shows, with the same renderer. |
 | `build/bench/` | The measuring bench behind [Speed and memory](performance.md), a local working folder that is not in the repository: a bare page (`harness.html`), older copies of the script, and the Playwright scripts in `scripts/`. |

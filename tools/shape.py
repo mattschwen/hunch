@@ -683,8 +683,40 @@ MOVES = [
 ]
 
 
+CURLED = ("don't", "I can't do this", "it's fine", "he'll be late", "my memory's hazy", "the customers' orders", "Sun's out",
+          "you're a star", "they've gone", "we'd rather not", "I'm so happy", "the boiler's dead again")
+
+
+def world_tests():
+    """What is not in ASCII, as the network reads it and as the tones draw it."""
+    sys.path.insert(0, os.path.join(ROOT, 'src'))
+    from glyphs import GLYPHS
+    from glyphs_ext import PARTS
+    bad = 0
+
+    def tell(ok, what):
+        print('%s %s' % ('ok  ' if ok else 'FAIL', what))
+        return not ok
+    apart = [t for t in CURLED if net_sums(t) != net_sums(t.replace("'", '\u2019'))]
+    bad += tell(not apart, 'a line with \u2019 reads as the same line with \' (%d lines)%s' % (len(CURLED), ': not ' + ', '.join(apart) if apart else ''))
+    tones = _meta['net']['tones'][:7]
+    drawn = [(n, chr(codes[0])) for n, (codes, els) in GLYPHS.items() if els and codes and codes[0] >= 128]
+    for tone in tones:
+        # (a tone may leave a small dot where it is and only change its size, so both are looked at)
+        still = [c for n, c in drawn if box(n, **{tone: 1}) == box(n) and pose(n, **{tone: 1}) == pose(n)]
+        bad += tell(not still, '%s draws every character past ASCII its own way (%d)%s' % (tone, len(drawn), ': not ' + ' '.join(still) if still else ''))
+    off = []
+    for n, (letter, aside, mark, to) in PARTS.items():       # a letter rides the wave with its mark, as it rides without
+        a, b = moved(letter, NJOY=1, TIMC=1), moved(letter, NJOY=1)
+        c, d = moved(n, NJOY=1, TIMC=1), moved(n, NJOY=1)
+        if abs((a[1] - b[1]) - (c[1] - d[1])) > 1:
+            off.append(chr(GLYPHS[n][0][0]))
+    bad += tell(not off, 'joy moves an accented letter and its mark together, as it moves the letter (%d)%s' % (len(PARTS), ': not ' + ' '.join(off) if off else ''))
+    return bad
+
+
 def run_tests():
-    bad = told_tests() + net_tests()
+    bad = told_tests() + net_tests() + world_tests()
     for name, axes, want in MOVES:
         got = moved(name, **axes)
         ok = (got != (0, 0)) if want is None else got == want

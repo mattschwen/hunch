@@ -94,7 +94,7 @@ Then take what you need from the examples (start them with `make play`, or read 
 ```bash
 make setup      # once
 make fonts      # dist/Hunch-Regular.* and dist/Hunch-Bold.* (about two minutes each)
-make check      # 435 font tests, the proofs, the docs links, the local servers, the letters
+make check      # 444 font tests, the proofs, the docs links, the local servers, the letters
 make play       # see your change
 ```
 

@@ -54,6 +54,24 @@ def reg(name, code, els):
     g(name, *codes)(lambda: els)
 
 
+# The letters that are another letter and a mark, as the font puts them together: name -> (letter, how far it moves
+# to the side, mark, how far the mark moves).  A mark is drawn once in every tone (src/pens.py), and the letters that
+# wear it place it, so an accented letter takes every tone its letter takes, and a designer's drawing of the letter
+# with it.  The same letters stand in GLYPHS as whole skeletons, for whoever wants the drawing in one piece.
+PARTS, MARK_GLYPHS = {}, {}
+# Drawn in the marks' lighter pens too, for they are as small or as close: at a letter's weight their parts run together.
+LIGHT = ('approxequal', 'plusminus', 'section', 'trademark', 'onesuperior', 'twosuperior', 'threesuperior',
+         'onequarter', 'onehalf', 'threequarters', 'perthousand', 'dieresis', 'macron', 'acute', 'cedilla', 'circumflex',
+         'caron', 'breve', 'dotaccent', 'ring', 'ogonek', 'tilde', 'hungarumlaut')
+
+
+def wear(name, code, letter, mark, els, dx=0, dy=0, aside=0):
+    """A letter wearing a mark.  els: the mark's skeleton at home; dx, dy: from there to its place on this letter."""
+    MARK_GLYPHS.setdefault(mark, els)
+    PARTS[name] = (letter, aside, mark, (dx, dy))
+    reg(name, code, (move(base(letter), aside) if aside else base(letter)) + move(MARK_GLYPHS[mark], dx, dy))
+
+
 # ---------------------------------------------------------------- marks (drawn for lowercase, centred on x = 300)
 def m_grave():
     return [st(P().M(214, 760).L(322, 630), MW)]
@@ -116,12 +134,12 @@ def above(mark, cx=300, cap=False):
 
 
 def cedilla(cx=300):
-    return move([st(P().M(300, 8).L(300, -50).C(364, -50, 364, -108).C(364, -166, 300, -166).L(240, -166), 58)],
+    return move([st(P().M(300, 24).L(300, -50).C(364, -50, 364, -108).C(364, -166, 300, -166).L(240, -166), 58)],
                 cx - 300)
 
 
 def ogonek(x):
-    return [st(P().M(x, 14).B(x - 66, -32, x - 86, -150, x + 34, -150), 58)]
+    return [st(P().M(x + 14, 28).B(x - 60, -28, x - 86, -150, x + 34, -150), 58)]
 
 
 def commabelow(cx=300):
@@ -150,10 +168,10 @@ reg('ae', 0xE6, _ae())
 
 def _AE():
     w = S * 0.9
-    return [st(P().M(40, -20).L(296, 722), w, clip=CBAND),
-            st(P().M(545, yc).L(304, yc).L(304, yb).L(545, yb), w),
-            st(P().M(304, 362).L(508, 362), w),
-            st(P().M(140, 205).L(304, 205), w)]
+    return [st(P().M(40, -20).L(296, 722), w, clip=CBAND, most=92),
+            st(P().M(545, yc).L(304, yc).L(304, yb).L(545, yb), w, most=92),
+            st(P().M(304, 362).L(508, 362), w, most=92),
+            st(P().M(140, 205).L(304, 205), w, most=92)]
 
 
 reg('AE', 0xC6, _AE())
@@ -250,35 +268,35 @@ ABOVE = [
     ('Zacute', 0x179, 'Z', 'acute'), ('Zdotaccent', 0x17B, 'Z', 'dotaccent'), ('Zcaron', 0x17D, 'Z', 'caron'),
 ]
 for name, code, b, mark, *cx in ABOVE:
-    reg(name, code, base(b) + above(mark, cx[0] if cx else 300, cap=b.isupper()))
+    wear(name, code, b, 'mk.' + mark + ('.cap' if b.isupper() else ''), above(mark, cap=b.isupper()), (cx[0] if cx else 300) - 300)
 
 # an acute on the tall l sits where a capital's would
-reg('lacute', 0x13A, base('l') + above('acute', 250, cap=True))
+wear('lacute', 0x13A, 'l', 'mk.acute.cap', above('acute', cap=True), -44, 18)
 # carons beside tall letters
-reg('dcaron', 0x10F, move(base('d'), -40) + tick(556, 752))
-reg('tcaron', 0x165, base('t') + tick(420, 762))
-reg('lcaron', 0x13E, base('l') + tick(420, 752))
-reg('Lcaron', 0x13D, base('L') + tick(300, 705))
+wear('dcaron', 0x10F, 'd', 'mk.tick', tick(420, 752), 140, aside=-50)
+wear('tcaron', 0x165, 't', 'mk.tick', tick(420, 752), 0, 10)
+wear('lcaron', 0x13E, 'l', 'mk.tick', tick(420, 752))
+wear('Lcaron', 0x13D, 'L', 'mk.tick', tick(420, 752), -120, -47)
 
 # marks below
 BELOW = [
-    ('ccedilla', 0xE7, 'c', cedilla(306)), ('Ccedilla', 0xC7, 'C', cedilla(310)),
-    ('scedilla', 0x15F, 's', cedilla(300)), ('Scedilla', 0x15E, 'S', cedilla(302)),
-    ('tcommaaccent', 0x163, 't', commabelow(375)), ('Tcommaaccent', 0x162, 'T', commabelow(300)),
-    ('uni021B', 0x21B, 't', commabelow(375)), ('uni021A', 0x21A, 'T', commabelow(300)),
-    ('scommaaccent', 0x219, 's', commabelow(300)), ('Scommaaccent', 0x218, 'S', commabelow(302)),
-    ('kcommaaccent', 0x137, 'k', commabelow(300)), ('Kcommaaccent', 0x136, 'K', commabelow(300)),
-    ('lcommaaccent', 0x13C, 'l', commabelow(385)), ('Lcommaaccent', 0x13B, 'L', commabelow(320)),
-    ('ncommaaccent', 0x146, 'n', commabelow(300)), ('Ncommaaccent', 0x145, 'N', commabelow(300)),
-    ('rcommaaccent', 0x157, 'r', commabelow(185)), ('Rcommaaccent', 0x156, 'R', commabelow(300)),
-    ('Gcommaaccent', 0x122, 'G', commabelow(305)),
-    ('aogonek', 0x105, 'a', ogonek(484)), ('Aogonek', 0x104, 'A', ogonek(520)),
-    ('eogonek', 0x119, 'e', ogonek(405)), ('Eogonek', 0x118, 'E', ogonek(470)),
-    ('iogonek', 0x12F, 'i', ogonek(335)), ('Iogonek', 0x12E, 'I', ogonek(335)),
-    ('uogonek', 0x173, 'u', ogonek(490)), ('Uogonek', 0x172, 'U', ogonek(345)),
+    ('ccedilla', 0xE7, 'c', cedilla, 306), ('Ccedilla', 0xC7, 'C', cedilla, 310),
+    ('scedilla', 0x15F, 's', cedilla, 300), ('Scedilla', 0x15E, 'S', cedilla, 302),
+    ('tcommaaccent', 0x163, 't', commabelow, 375), ('Tcommaaccent', 0x162, 'T', commabelow, 300),
+    ('uni021B', 0x21B, 't', commabelow, 375), ('uni021A', 0x21A, 'T', commabelow, 300),
+    ('scommaaccent', 0x219, 's', commabelow, 300), ('Scommaaccent', 0x218, 'S', commabelow, 302),
+    ('kcommaaccent', 0x137, 'k', commabelow, 300), ('Kcommaaccent', 0x136, 'K', commabelow, 300),
+    ('lcommaaccent', 0x13C, 'l', commabelow, 385), ('Lcommaaccent', 0x13B, 'L', commabelow, 320),
+    ('ncommaaccent', 0x146, 'n', commabelow, 300), ('Ncommaaccent', 0x145, 'N', commabelow, 300),
+    ('rcommaaccent', 0x157, 'r', commabelow, 185), ('Rcommaaccent', 0x156, 'R', commabelow, 300),
+    ('Gcommaaccent', 0x122, 'G', commabelow, 305),
+    ('aogonek', 0x105, 'a', ogonek, 484), ('Aogonek', 0x104, 'A', ogonek, 520),
+    ('eogonek', 0x119, 'e', ogonek, 405), ('Eogonek', 0x118, 'E', ogonek, 470),
+    ('iogonek', 0x12F, 'i', ogonek, 335), ('Iogonek', 0x12E, 'I', ogonek, 335),
+    ('uogonek', 0x173, 'u', ogonek, 490), ('Uogonek', 0x172, 'U', ogonek, 345),
 ]
-for name, code, b, els in BELOW:
-    reg(name, code, base(b) + els)
+for name, code, b, mark, x in BELOW:
+    wear(name, code, b, 'mk.' + mark.__name__, mark(300), x - 300)
 
 # the marks on their own
 reg('dieresis', 0xA8, above('dieresis'))
@@ -314,8 +332,8 @@ reg('registered', 0xAE, [st(ring(300, 350, 252, 268), 50),
                          st(P().M(228, 218).L(228, 482), 50),
                          st(P().M(228, 482).L(312, 482).C(390, 482, 390, 414).C(390, 346, 312, 346).L(228, 346), 50),
                          st(P().M(312, 346).L(396, 218), 50)])
-reg('trademark', 0x2122, [st(P().M(34, 668).L(272, 668), 54), st(P().M(153, 668).L(153, 380), 54),
-                          st(P().M(322, 380).L(322, 695).L(441, 470).L(560, 695).L(560, 380), 52,
+reg('trademark', 0x2122, [st(P().M(30, 668).L(258, 668), 54), st(P().M(144, 668).L(144, 380), 54),
+                          st(P().M(332, 380).L(332, 695).L(449, 470).L(566, 695).L(566, 380), 52,
                              clip=(-50, 380, 650, 695))])
 reg('ordfeminine', 0xAA, move(scaled(base('a'), 0.58, 0.58, 300, 0, w=60), 0, 395))
 reg('ordmasculine', 0xBA, move(scaled(base('o'), 0.58, 0.58, 300, 0, w=60), 0, 395))
@@ -337,8 +355,18 @@ reg('paragraph', 0xB6, [Fill(P().M(336, 700).L(252, 700).C(58, 700, 58, 512).C(5
                         st(P().M(336, 700).L(336, -110), 70), st(P().M(474, 700).L(474, -110), 70)])
 
 
+def small(digit, k, ox, w):
+    """A digit made small.  Its strokes are cut at the baseline as the large one's are; the top is left open, or the
+    start of a 2, which is close to it at this size, is cut along it into a hair."""
+    els = scaled(base(digit), k, k, ox, 0, w=w)
+    for el in els:
+        if el.clip and digit == 'two':
+            el.clip = el.clip[:3] + (el.clip[3] + 200,)
+    return els
+
+
 def superior(digit):
-    return move(scaled(base(digit), 0.56, 0.56, 300, 0, w=58), 0, 312)
+    return move(small(digit, 0.56, 300, 58), 0, 312)
 
 
 reg('onesuperior', 0xB9, superior('one'))
@@ -347,8 +375,8 @@ reg('threesuperior', 0xB3, superior('three'))
 
 
 def fraction(top, bottom):
-    num = move(scaled(base(top), 0.45, 0.45, 0, 0, w=50), 14, 388)
-    den = move(scaled(base(bottom), 0.45, 0.45, 0, 0, w=50), 318, 0)
+    num = move(small(top, 0.45, 0, 50), 14, 388)
+    den = move(small(bottom, 0.45, 0, 50), 318, 0)
     return num + den + [st(P().M(118, -20).L(482, 720), 52, clip=CBAND)]
 
 

@@ -9,6 +9,26 @@ Entries before "Ready to open the source" refer to sections of the README that n
 Speed is [docs/performance.md](docs/performance.md), Limits [docs/limits.md](docs/limits.md), the
 network [docs/network.md](docs/network.md), and the rest are listed in [docs/README.md](docs/README.md).
 
+## Hunch 5.73: accents, curly quotes and dashes take the tones (23 December)
+
+Until now the tones moved the 94 ASCII characters. The é of a joyful "café" and the ’ of an angry "don’t"
+stayed in the plain face. The network, the word list and the replies are those of 5.71.
+
+- **Every character takes the tones,** all 314. An accented letter is now its letter and a mark, put together in
+  the font: it takes every tone its letter takes, rides the same wave, and follows a designer's own drawing of
+  the letter. A mark is drawn with a lighter pen in the heavy tones, or a ring closes and a tilde is a lump.
+- **’ is read as '.** The straight apostrophe had a small weight of its own in the network and the curly one had
+  none, so 27 of 700 lines with an apostrophe read up to 6 out of 100 apart. They read the same now.
+- **`make letters` covers all of it:** 5,024 drawings, and a new question, whether two parts of a character run
+  together. It found faults that 5.72 has too, all mended: in Bold the dot of `!` and `?` melted into the stem in
+  joy and sarcasm, and the caron of `ď` touched it. The hook of `ę` `į` `ų` was a hair, `²` and `½` had a stray
+  one at the top.
+- **A faint tone is not named any more.** "How are you doing today?" was said to read as anger, 13 out of 100,
+  with its path drawn in black. The pages, the word map and the drawing of the network now name a tone from 30
+  up, where the page takes its colour, and say "even: no tone is strong" below that. The numbers still show 13.
+- **Size.** The web fonts are 1,680,120 and 1,698,124 bytes, 3% more. Whole drawings of every character came to
+  1.73 and 1.75 MB. The curves of what is not ASCII may stray 2 units from the drawing, where a letter's may 1.
+
 ## Hunch 5.72: every letter whole in every tone (22 December)
 
 The infinity sign was two solid blobs and the sarcastic z had bars as thin as a hair. Looking for more of
